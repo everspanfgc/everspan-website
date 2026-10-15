@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 type ImagePlaceholderProps = {
   label: string;
   variant?: string;
@@ -36,9 +38,9 @@ const imageByVariant: Record<string, { src: string; alt: string; position?: stri
     position: "center 42%",
   },
   bent: {
-    src: "https://images.unsplash.com/photo-1768677903496-becc4be07258?auto=format&fit=crop&w=1100&q=82",
-    alt: "Construction worker working around reinforcement bars",
-    position: "center 58%",
+    src: "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=84",
+    alt: "Construction site with workers handling building materials",
+    position: "center 52%",
   },
   fibres: {
     src: "https://images.unsplash.com/photo-1772305336606-989a457ffbae?auto=format&fit=crop&w=1100&q=82",
@@ -104,17 +106,19 @@ const fallbackImage = {
 };
 
 export function ImagePlaceholder({ label, variant = "default", className = "" }: ImagePlaceholderProps) {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const image = imageByVariant[variant] ?? fallbackImage;
 
   return (
     <div className={`image-placeholder image-placeholder--${variant} ${className}`}>
       <img
-        className="image-placeholder-photo"
+        className={`image-placeholder-photo${imageLoaded ? " is-loaded" : ""}`}
         src={image.src}
         alt={image.alt || label}
-        loading={variant === "hero" ? "eager" : "lazy"}
+        loading={ ["hero", "rebar", "profiles", "fibres", "bent"].includes(variant) ? "eager" : "lazy" }
         fetchPriority={variant === "hero" ? "high" : "auto"}
         decoding="async"
+        onLoad={() => setImageLoaded(true)}
         style={{ objectPosition: image.position ?? "center" }}
       />
       <span className="image-shade" aria-hidden="true" />

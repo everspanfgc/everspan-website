@@ -13,6 +13,12 @@ export function ThemeToggle() {
     const dark = savedTheme === "dark";
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     setIsDark(dark);
+
+    const observer = new MutationObserver(() => {
+      setIsDark(document.documentElement.dataset.theme === "dark");
+    });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => observer.disconnect();
   }, []);
 
   function toggleTheme() {

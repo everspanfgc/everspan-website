@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useId, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import {
-  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
@@ -16,20 +15,19 @@ import {
   Construction,
   Feather,
   Layers3,
-  MapPin,
   MessageCircle,
   MoveRight,
   ShieldCheck,
   Wrench,
 } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
 import { ImagePlaceholder } from "@/components/image-placeholder";
-import { applications, insightIdeas, products, siteConfig } from "@/lib/site-data";
+import { insightIdeas, siteConfig } from "@/lib/site-data";
 
 /* -------------------------------------------------------------------------- */
-/* Helpers                                                                    */
+/* Decorative brand graphics reused in the existing About and Contact blocks. */
 /* -------------------------------------------------------------------------- */
-
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 function seeded(seed: number) {
   let s = seed >>> 0;
@@ -38,17 +36,6 @@ function seeded(seed: number) {
     return s / 4294967296;
   };
 }
-
-const hexToRgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-function mixColor(a: string, b: string, t: number) {
-  const A = hexToRgb(a);
-  const B = hexToRgb(b);
-  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`;
-}
-
-/* -------------------------------------------------------------------------- */
-/* GFRP rod graphic (brand blues, helical wrap that keeps turning)            */
-/* -------------------------------------------------------------------------- */
 
 function Rod({ len = 560, d = 38, dur = 1.6 }: { len?: number; d?: number; dur?: number }) {
   const raw = useId();
@@ -76,14 +63,10 @@ function Rod({ len = 560, d = 38, dur = 1.6 }: { len?: number; d?: number; dur?:
         <rect width={len} height={d} fill="#1456A0" />
         <g className="xp-stripes" style={{ "--step": `${step.toFixed(2)}px`, "--dur": `${dur}s` } as CSSProperties}>
           <g stroke="#09265D" strokeOpacity=".62" strokeWidth={(d * 0.11).toFixed(2)}>
-            {xs.map((x) => (
-              <line key={x} x1={x.toFixed(2)} y1={-2} x2={(x + slant).toFixed(2)} y2={d + 2} />
-            ))}
+            {xs.map((x) => <line key={x} x1={x.toFixed(2)} y1={-2} x2={(x + slant).toFixed(2)} y2={d + 2} />)}
           </g>
           <g stroke="#BFD9FF" strokeOpacity=".4" strokeWidth={(d * 0.035).toFixed(2)}>
-            {xs.map((x) => (
-              <line key={x} x1={(x + step * 0.32).toFixed(2)} y1={-2} x2={(x + step * 0.32 + slant).toFixed(2)} y2={d + 2} />
-            ))}
+            {xs.map((x) => <line key={x} x1={(x + step * 0.32).toFixed(2)} y1={-2} x2={(x + step * 0.32 + slant).toFixed(2)} y2={d + 2} />)}
           </g>
         </g>
         <rect width={len} height={d} fill={`url(#${id}g)`} />
@@ -91,10 +74,6 @@ function Rod({ len = 560, d = 38, dur = 1.6 }: { len?: number; d?: number; dur?:
     </svg>
   );
 }
-
-/* -------------------------------------------------------------------------- */
-/* Fibre cross-section (decorative inset in the About section)                */
-/* -------------------------------------------------------------------------- */
 
 const FIBRES = (() => {
   const r = seeded(99);
@@ -106,7 +85,9 @@ const FIBRES = (() => {
     const rad = Math.sqrt(r()) * 88;
     const x = 100 + Math.cos(a) * rad;
     const y = 100 + Math.sin(a) * rad;
-    if (pts.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 >= 5.8 * 5.8)) pts.push({ x, y, r: 1.9 + r() * 0.9 });
+    if (pts.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 >= 5.8 * 5.8)) {
+      pts.push({ x, y, r: 1.9 + r() * 0.9 });
+    }
   }
   return pts;
 })();
@@ -123,9 +104,7 @@ function FibreInset() {
         </defs>
         <circle cx="100" cy="100" r="98" fill="url(#xpMatrix)" />
         <g fill="#DCEBFF" fillOpacity=".92">
-          {FIBRES.map((p, i) => (
-            <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} />
-          ))}
+          {FIBRES.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} />)}
         </g>
       </svg>
       <span>Inside a composite bar. Illustrative.</span>
@@ -134,762 +113,800 @@ function FibreInset() {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Time test: scroll-driven comparison of steel and GFRP reinforcement        */
+/* Hero slideshow. The image, highlighted headline and benefit row are linked. */
 /* -------------------------------------------------------------------------- */
 
-const BX = [30, 415];
-const BY = 90;
-const BW = 355;
-const BH = 300;
-const BAR = 325;
-const BOT = BY + BH;
-const barsX = (x0: number) => [0, 1, 2, 3].map((i) => x0 + 55 + i * 82);
-const STEEL_X = barsX(BX[0]);
-const GFRP_X = barsX(BX[1]);
-const SPALL = `150,${BOT} 235,${BOT} 228,362 205,350 165,356`;
+type Benefit = { title: string; detail: string; icon: LucideIcon };
+type HeroSlide = {
+  id: string;
+  product: string;
+  phrase: string;
+  variant: string;
+  description: string;
+  benefits: Benefit[];
+};
 
-type Crack = { d: string; t0: number; span: number; stain?: number };
-const CRACKS: Crack[] = (() => {
-  const r = seeded(42);
-  const jag = (x: number, y0: number, y1: number, j: number) => {
-    let d = `M${x} ${y0}`;
-    let cx = x;
-    for (let y = y0 + 12; y < y1 + 12; y += 12) {
-      cx += (r() - 0.5) * j;
-      d += ` L${cx.toFixed(1)} ${Math.min(y, y1)}`;
-    }
-    return d;
-  };
-  const hjag = (x0: number, x1: number, y: number, j: number) => {
-    let d = `M${x0} ${y}`;
-    let cy = y;
-    for (let x = x0 + 14; x < x1 + 14; x += 14) {
-      cy += (r() - 0.5) * j;
-      d += ` L${Math.min(x, x1)} ${cy.toFixed(1)}`;
-    }
-    return d;
-  };
-  const list: Crack[] = STEEL_X.map((x, k) => ({ d: jag(x, BAR, BOT, 16), t0: 0.2 + k * 0.06, span: 0.32, stain: x }));
-  list.push({ d: hjag(STEEL_X[0] - 18, STEEL_X[3] + 18, BAR + 14, 5), t0: 0.44, span: 0.3 });
-  list.push({ d: `M${STEEL_X[1]} ${BAR} L${STEEL_X[1] + 26} ${BAR + 28} L${STEEL_X[1] + 22} ${BAR + 50}`, t0: 0.5, span: 0.25 });
-  list.push({ d: `M${STEEL_X[2]} ${BAR} L${STEEL_X[2] - 20} ${BAR + 26} L${STEEL_X[2] - 26} ${BAR + 52}`, t0: 0.54, span: 0.25 });
-  return list;
-})();
-
-const MILESTONES = [
-  { y: 0, title: "Day one", text: "Two slabs, poured the same way, with the same cover over the bars." },
-  { y: 8, title: "Water and salts move in", text: "Moisture and chlorides slowly work through the concrete cover toward the reinforcement." },
-  { y: 22, title: "Steel starts to rust", text: "Rust takes up more room than the steel it came from, so it pushes on the concrete around it. A GFRP bar has nothing to rust." },
-  { y: 38, title: "Cracks open up", text: "Cracks reach the surface and let in more water and more salt, which speeds things up." },
-  { y: 52, title: "Cover breaks away", text: "Pieces of concrete come loose and the steel is exposed. On the GFRP side the bars are unchanged." },
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "rebar",
+    product: "GFRP rebar",
+    phrase: "traditional rebar.",
+    variant: "rebar",
+    description: "Explore GFRP and FRP construction products for modern infrastructure, civil works and industrial projects.",
+    benefits: [
+      { title: "Corrosion-aware solutions", detail: "Reinforcement that does not rust like steel", icon: ShieldCheck },
+      { title: "Lightweight materials", detail: "Designed for easier handling", icon: Feather },
+      { title: "Built for service life", detail: "Explore low-maintenance options", icon: BadgeCheck },
+      { title: "Concrete reinforcement", detail: "For suitable slabs and structures", icon: Wrench },
+    ],
+  },
+  {
+    id: "profiles",
+    product: "GFRP profiles",
+    phrase: "conventional profiles.",
+    variant: "profiles",
+    description: "Explore lightweight composite profiles for structural frames, outdoor fabrication and industrial environments.",
+    benefits: [
+      { title: "Rust-free material", detail: "Suitable for demanding environments", icon: ShieldCheck },
+      { title: "Lightweight sections", detail: "Easier handling and installation", icon: Feather },
+      { title: "Low maintenance", detail: "Selected profiles need no routine painting", icon: BadgeCheck },
+      { title: "Versatile shapes", detail: "Options for frames, sheds and supports", icon: Wrench },
+    ],
+  },
+  {
+    id: "fiber",
+    product: "concrete reinforcement fibre",
+    phrase: "ordinary concrete mixes.",
+    variant: "fibres",
+    description: "Explore dispersed reinforcement fibres intended for concrete crack-control and performance needs.",
+    benefits: [
+      { title: "Distributed reinforcement", detail: "Fibres mixed through the concrete", icon: ShieldCheck },
+      { title: "Crack-control support", detail: "Performance depends on the mix design", icon: Feather },
+      { title: "Material options", detail: "Glass fibre and polypropylene options", icon: BadgeCheck },
+      { title: "Multiple applications", detail: "Flooring, plaster and concrete works", icon: Wrench },
+    ],
+  },
+  {
+    id: "bent",
+    product: "GFRP bent elements",
+    phrase: "standard bar shapes.",
+    variant: "bent",
+    description: "Explore custom-shaped GFRP reinforcement options for project drawings and construction requirements.",
+    benefits: [
+      { title: "Corrosion-resistant", detail: "Composite reinforcement for concrete", icon: ShieldCheck },
+      { title: "Custom shapes", detail: "Formed to suitable project requirements", icon: Feather },
+      { title: "Consistent geometry", detail: "Shape options for repeatable layouts", icon: BadgeCheck },
+      { title: "Project-led supply", detail: "Discuss drawings and requirements", icon: Wrench },
+    ],
+  },
 ];
 
-const START = 0.04;
-const SPAN = 0.86;
+/* -------------------------------------------------------------------------- */
+/* Four provisional calculators. DEMO rates only; replace after client approval. */
+/* -------------------------------------------------------------------------- */
 
-function TimeTest() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
-  const [p, setP] = useState(0);
-  const [swap, setSwap] = useState(false);
-  const [shown, setShown] = useState(0);
+type ProductId = "rebar" | "profiles" | "fiber" | "bent";
+type CalculatorProduct = { id: ProductId; name: string; description: string; referenceName: string; icon: LucideIcon };
+type CalculationResult = { cost: number; referenceCost: number; savings: number; savingsAmount: number; inputSummary: string; referenceName: string };
 
-  useEffect(() => {
-    let raf = 0;
-    const calc = () => {
-      raf = 0;
-      const el = sectionRef.current;
-      const stick = stickyRef.current;
-      if (!el || !stick) return;
-      const r = el.getBoundingClientRect();
-      const total = r.height - stick.offsetHeight;
-      if (total <= 0) return;
-      setP(clamp((clamp(-r.top / total) - START) / SPAN));
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(calc);
-    };
-    calc();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, []);
+const CALCULATOR_PRODUCTS: CalculatorProduct[] = [
+  { id: "rebar", name: "GFRP Rebar", description: "Diameter, length and quantity", referenceName: "standard steel reinforcement bars", icon: Layers3 },
+  { id: "profiles", name: "GFRP Profiles", description: "Section, length and quantity", referenceName: "conventional steel structural profiles", icon: Construction },
+  { id: "fiber", name: "Concrete Reinforcement Fiber", description: "Fibre type, dosage and volume", referenceName: "conventional concrete reinforcement fibre", icon: Feather },
+  { id: "bent", name: "GFRP Bent Elements", description: "Diameter, length and quantity", referenceName: "standard steel bent reinforcement bars", icon: Wrench },
+];
 
-  const years = p * 60;
-  let milestone = 0;
-  MILESTONES.forEach((m, i) => {
-    if (years >= m.y) milestone = i;
-  });
+const formatINR = (value: number) => new Intl.NumberFormat("en-IN", {
+  style: "currency", currency: "INR", maximumFractionDigits: 0,
+}).format(value);
 
-  // Cross-fade the caption when the milestone changes.
-  useEffect(() => {
-    if (milestone === shown) return;
-    setSwap(true);
-    const t = window.setTimeout(() => {
-      setShown(milestone);
-      setSwap(false);
-    }, 180);
-    return () => window.clearTimeout(t);
-  }, [milestone, shown]);
+function ProductCalculator({ product }: { product: CalculatorProduct }) {
+  const [diameter, setDiameter] = useState(12);
+  const [length, setLength] = useState(6);
+  const [quantity, setQuantity] = useState(400);
+  const [profileType, setProfileType] = useState("medium");
+  const [fiberType, setFiberType] = useState("glass");
+  const [volume, setVolume] = useState(30);
+  const [dosage, setDosage] = useState(1);
+  const [result, setResult] = useState<CalculationResult | null>(null);
 
-  const onScrub = (value: number) => {
-    setP(value / 60); // works even where the page itself can't scroll (e.g. embedded previews)
-    const el = sectionRef.current;
-    const stick = stickyRef.current;
-    if (!el || !stick) return;
-    const r = el.getBoundingClientRect();
-    const total = r.height - stick.offsetHeight;
-    const top = window.scrollY + r.top + (START + (value / 60) * SPAN) * total;
-    window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+  const calculate = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    let cost = 0;
+    let referenceCost = 0;
+    let inputSummary = "";
+
+    if (product.id === "rebar") {
+      const rates: Record<number, { everspan: number; reference: number }> = {
+        8: { everspan: 12, reference: 16 },
+        10: { everspan: 17, reference: 22 },
+        12: { everspan: 23, reference: 30 },
+        16: { everspan: 34, reference: 44 },
+        20: { everspan: 45, reference: 58 },
+      };
+      cost = rates[diameter].everspan * length * quantity;
+      referenceCost = rates[diameter].reference * length * quantity;
+      inputSummary = `${diameter} mm diameter, ${length} m per bar, ${quantity} bars`;
+    } else if (product.id === "profiles") {
+      const rates: Record<string, { everspan: number; reference: number; label: string }> = {
+        light: { everspan: 150, reference: 190, label: "Light section" },
+        medium: { everspan: 235, reference: 300, label: "Medium section" },
+        heavy: { everspan: 340, reference: 425, label: "Heavy section" },
+      };
+      cost = rates[profileType].everspan * length * quantity;
+      referenceCost = rates[profileType].reference * length * quantity;
+      inputSummary = `${rates[profileType].label}, ${length} m per piece, ${quantity} pieces`;
+    } else if (product.id === "fiber") {
+      const rates: Record<string, { everspan: number; reference: number; label: string }> = {
+        glass: { everspan: 235, reference: 285, label: "AR glass fibre" },
+        pp: { everspan: 110, reference: 140, label: "PP fibre" },
+      };
+      cost = rates[fiberType].everspan * dosage * volume;
+      referenceCost = rates[fiberType].reference * dosage * volume;
+      inputSummary = `${rates[fiberType].label}, ${dosage} kg/m³ dosage, ${volume} m³ concrete`;
+    } else {
+      const rates: Record<number, { everspan: number; reference: number }> = {
+        8: { everspan: 16, reference: 21 },
+        10: { everspan: 22, reference: 28 },
+        12: { everspan: 30, reference: 39 },
+        16: { everspan: 43, reference: 55 },
+        20: { everspan: 56, reference: 70 },
+      };
+      // A provisional fabrication allowance is included in these illustrative bent-element rates.
+      cost = rates[diameter].everspan * length * quantity;
+      referenceCost = rates[diameter].reference * length * quantity;
+      inputSummary = `${diameter} mm diameter, ${length} m per element, ${quantity} elements`;
+    }
+
+    const roundedCost = Math.round(cost);
+    const roundedReferenceCost = Math.round(referenceCost);
+    const savingsAmount = roundedReferenceCost - roundedCost;
+    const savings = roundedReferenceCost > 0
+      ? Math.round((savingsAmount / roundedReferenceCost) * 100)
+      : 0;
+    const referenceName = product.id === "fiber" && fiberType === "pp"
+      ? "conventional polypropylene concrete fibre benchmark"
+      : product.referenceName;
+    setResult({ cost: roundedCost, referenceCost: roundedReferenceCost, savings, savingsAmount, inputSummary, referenceName });
   };
 
-  const sp = clamp((p - 0.82) / 0.18);
-  const status =
-    p < 0.14 ? "Sound" : p < 0.37 ? "Salts reaching the bars" : p < 0.63 ? "Rust is swelling" : p < 0.86 ? "Concrete cracking" : "Cover breaking away";
+  const productTitle = product.name;
+  const amountLabel = result && result.savingsAmount >= 0 ? "indicative savings" : "indicative extra cost";
+  const whatsappMessage = result
+    ? `Hi Everspan, I used the ${productTitle} calculator on your website. Inputs: ${result.inputSummary}. Illustrative ${productTitle} estimate: ${formatINR(result.cost)}. Illustrative comparison against ${result.referenceName}: ${formatINR(result.referenceCost)}. Indicative difference: ${result.savings}% (${amountLabel}: ${formatINR(Math.abs(result.savingsAmount))}). These are preview calculations; please confirm actual pricing, specifications and availability.`
+    : "";
+  const whatsappHref = result
+    ? `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
+    : undefined;
 
   return (
-    <section className="xp-time" id="time" ref={sectionRef} aria-label="Interactive comparison of steel and GFRP reinforcement over time">
-      <div className="xp-time-sticky container" ref={stickyRef}>
-        <div className="xp-time-copy">
-          <div className="eyebrow eyebrow--light">
-            <span className="eyebrow-line" /> WHY COMPOSITE REINFORCEMENT
-          </div>
-          <h2>
-            Same slab. Same weather. <span>Different reinforcement.</span>
-          </h2>
-          <div className="xp-year">
-            <b>{Math.round(years)}</b>
-            <small>years in service</small>
-          </div>
-          <div className={`xp-cap${swap ? " is-swapping" : ""}`}>
-            <h3>{MILESTONES[shown].title}</h3>
-            <p>{MILESTONES[shown].text}</p>
-          </div>
-          <div className="xp-scrub">
-            <label className="xp-sr" htmlFor="xp-years">
-              Years in service
-            </label>
-            <input id="xp-years" type="range" min={0} max={60} step={1} value={Math.round(years)} onChange={(e) => onScrub(Number(e.target.value))} />
-            <div>
-              <span>Scroll or drag to move through time</span>
-              <span>60 years</span>
+    <div className="calculator-preview">
+      <div className="calculator-preview-head">
+        <div className="calculator-icon"><Calculator size={20} /></div>
+        <div>
+          <span>EV TOOL · DEMO CALCULATION</span>
+          <strong>{product.name}</strong>
+        </div>
+        <span className="preview-status">DEMO</span>
+      </div>
+
+      <form onSubmit={calculate} className="calculator-form">
+        {product.id === "rebar" && (
+          <>
+            <div className="calculator-input-group">
+              <label htmlFor="rebar-diameter">Bar diameter</label>
+              <select id="rebar-diameter" value={diameter} onChange={(e) => { setDiameter(Number(e.target.value)); setResult(null); }}>
+                {[8, 10, 12, 16, 20].map((d) => <option key={d} value={d}>{d} mm</option>)}
+              </select>
             </div>
+            <div className="calculator-input-grid">
+              <div className="calculator-input-group">
+                <label htmlFor="rebar-length">Length per bar (m)</label>
+                <input id="rebar-length" type="number" min="0.5" max="100" step="0.5" required value={length} onChange={(e) => { setLength(Number(e.target.value)); setResult(null); }} />
+              </div>
+              <div className="calculator-input-group">
+                <label htmlFor="rebar-quantity">Number of bars</label>
+                <input id="rebar-quantity" type="number" min="1" max="100000" step="1" required value={quantity} onChange={(e) => { setQuantity(Number(e.target.value)); setResult(null); }} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {product.id === "profiles" && (
+          <>
+            <div className="calculator-input-group">
+              <label htmlFor="profile-type">Profile size class</label>
+              <select id="profile-type" value={profileType} onChange={(e) => { setProfileType(e.target.value); setResult(null); }}>
+                <option value="light">Light section</option>
+                <option value="medium">Medium section</option>
+                <option value="heavy">Heavy section</option>
+              </select>
+            </div>
+            <div className="calculator-input-grid">
+              <div className="calculator-input-group">
+                <label htmlFor="profile-length">Length per piece (m)</label>
+                <input id="profile-length" type="number" min="0.5" max="100" step="0.5" required value={length} onChange={(e) => { setLength(Number(e.target.value)); setResult(null); }} />
+              </div>
+              <div className="calculator-input-group">
+                <label htmlFor="profile-quantity">Number of pieces</label>
+                <input id="profile-quantity" type="number" min="1" max="100000" step="1" required value={quantity} onChange={(e) => { setQuantity(Number(e.target.value)); setResult(null); }} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {product.id === "fiber" && (
+          <>
+            <div className="calculator-input-group">
+              <label htmlFor="fiber-type">Fibre type</label>
+              <select id="fiber-type" value={fiberType} onChange={(e) => { setFiberType(e.target.value); setResult(null); }}>
+                <option value="glass">AR glass fibre</option>
+                <option value="pp">Polypropylene (PP) fibre</option>
+              </select>
+            </div>
+            <div className="calculator-input-grid">
+              <div className="calculator-input-group">
+                <label htmlFor="fiber-dosage">Dosage (kg/m³)</label>
+                <input id="fiber-dosage" type="number" min="0.1" max="100" step="0.1" required value={dosage} onChange={(e) => { setDosage(Number(e.target.value)); setResult(null); }} />
+              </div>
+              <div className="calculator-input-group">
+                <label htmlFor="fiber-volume">Concrete volume (m³)</label>
+                <input id="fiber-volume" type="number" min="0.1" max="100000" step="0.1" required value={volume} onChange={(e) => { setVolume(Number(e.target.value)); setResult(null); }} />
+              </div>
+            </div>
+          </>
+        )}
+
+        {product.id === "bent" && (
+          <>
+            <div className="calculator-input-group">
+              <label htmlFor="bent-diameter">Bar diameter</label>
+              <select id="bent-diameter" value={diameter} onChange={(e) => { setDiameter(Number(e.target.value)); setResult(null); }}>
+                {[8, 10, 12, 16, 20].map((d) => <option key={d} value={d}>{d} mm</option>)}
+              </select>
+            </div>
+            <div className="calculator-input-grid">
+              <div className="calculator-input-group">
+                <label htmlFor="bent-length">Length per element (m)</label>
+                <input id="bent-length" type="number" min="0.2" max="100" step="0.1" required value={length} onChange={(e) => { setLength(Number(e.target.value)); setResult(null); }} />
+              </div>
+              <div className="calculator-input-group">
+                <label htmlFor="bent-quantity">Number of elements</label>
+                <input id="bent-quantity" type="number" min="1" max="100000" step="1" required value={quantity} onChange={(e) => { setQuantity(Number(e.target.value)); setResult(null); }} />
+              </div>
+            </div>
+          </>
+        )}
+
+        <button type="submit" className="button button--primary calculator-submit">
+          Calculate estimate <ArrowRight size={16} />
+        </button>
+      </form>
+
+      {result ? (
+        <div className="calculator-results" aria-live="polite">
+          <div className="calculator-result-metrics">
+            <div className="calculator-result-cost">
+              <span>ILLUSTRATIVE {product.name.toUpperCase()} COST</span>
+              <strong>{formatINR(result.cost)}</strong>
+              <small>Demo rate only</small>
+            </div>
+            <div className="calculator-result-savings">
+              <span>INDICATIVE DIFFERENCE</span>
+              <strong>{result.savings >= 0 ? `${result.savings}%` : `${Math.abs(result.savings)}% higher`}</strong>
+              <small>Versus the reference product</small>
+            </div>
+            <div className="calculator-result-amount">
+              <span>{result.savingsAmount >= 0 ? "INDICATIVE COST SAVED" : "INDICATIVE EXTRA COST"}</span>
+              <strong>{formatINR(Math.abs(result.savingsAmount))}</strong>
+              <small>Illustrative difference only</small>
+            </div>
+          </div>
+          <div className="calculator-reference-line">Compared with <strong>{result.referenceName}</strong>: {formatINR(result.referenceCost)} (illustrative benchmark)</div>
+          <a className="button button--whatsapp-estimate" href={whatsappHref} target="_blank" rel="noreferrer">
+            <MessageCircle size={17} /> Discuss this estimate on WhatsApp <ArrowUpRight size={16} />
+          </a>
+        </div>
+      ) : (
+        <div className="calculator-empty-state">
+          <CircleDollarSign size={19} />
+          <span>Enter your project details, then calculate to see an illustrative estimate and WhatsApp enquiry option.</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HeroSection() {
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [outgoingSlide, setOutgoingSlide] = useState<number | null>(null);
+  const slide = HERO_SLIDES[activeSlide];
+
+  // Warm the four hero images before the first transition to avoid a blank flash
+  // while a new image is fetched from the remote image host.
+  useEffect(() => {
+    const sources = [
+      "https://images.unsplash.com/photo-1768677903496-becc4be07258?auto=format&fit=crop&w=1100&q=82",
+      "https://images.unsplash.com/photo-1745162451436-2593789f3c94?auto=format&fit=crop&w=1100&q=82",
+      "https://images.unsplash.com/photo-1772305336606-989a457ffbae?auto=format&fit=crop&w=1100&q=82",
+      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=84",
+    ];
+    const images = sources.map((src) => {
+      const image = new window.Image();
+      image.src = src;
+      return image;
+    });
+    return () => { images.forEach((image) => { image.onload = null; image.onerror = null; }); };
+  }, []);
+
+  useEffect(() => {
+    // Advance after each slide; manual navigation restarts the timer.
+    const timer = window.setTimeout(() => {
+      setOutgoingSlide(activeSlide);
+      setActiveSlide((current) => (current + 1) % HERO_SLIDES.length);
+    }, 4800);
+    return () => window.clearTimeout(timer);
+  }, [activeSlide]);
+
+  useEffect(() => {
+    if (outgoingSlide === null) return;
+    const timer = window.setTimeout(() => setOutgoingSlide(null), 900);
+    return () => window.clearTimeout(timer);
+  }, [outgoingSlide, activeSlide]);
+
+  const selectSlide = (nextIndex: number) => {
+    if (nextIndex === activeSlide) return;
+    setOutgoingSlide(activeSlide);
+    setActiveSlide(nextIndex);
+  };
+
+  const moveSlide = (direction: -1 | 1) => {
+    selectSlide((activeSlide + direction + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  return (
+    <section className="hero-section" aria-label="Everspan composite construction products">
+      <div className="hero-orb hero-orb--one" aria-hidden="true" />
+      <div className="hero-orb hero-orb--two" aria-hidden="true" />
+      <div className="container hero-grid">
+        <div className="hero-copy">
+          <div className="eyebrow"><span className="eyebrow-line" /> ADVANCED COMPOSITE SOLUTIONS</div>
+          <h1 aria-label={`Build beyond the limits of ${slide.phrase}`}>
+            <span className="hero-title-static" aria-hidden="true">
+              <span>Build beyond the</span>
+              <span>limits of</span>
+            </span>
+            <span key={slide.id} className="hero-title-changing" aria-live="polite">{slide.phrase}</span>
+          </h1>
+          <p className="hero-description" key={`${slide.id}-description`}>{slide.description}</p>
+          <div className="hero-actions">
+            <a href="#products" className="button button--primary">Explore products <ArrowUpRight size={17} /></a>
+            <a href="#contact" className="button button--text">Discuss a project <MoveRight size={18} /></a>
           </div>
         </div>
 
-        <div className="xp-scene-wrap">
-          <svg
-            className="xp-scene"
-            viewBox="0 0 800 470"
-            role="img"
-            aria-label="Cross-section of two concrete slabs. The steel-reinforced slab rusts, cracks and loses cover over time. The GFRP-reinforced slab stays unchanged."
-          >
-            <defs>
-              <filter id="xpSoft" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="3" />
-              </filter>
-              <pattern id="xpAgg" width="52" height="52" patternUnits="userSpaceOnUse">
-                <circle cx="8" cy="10" r="3" fill="#6F7C90" opacity=".45" />
-                <circle cx="30" cy="6" r="2" fill="#fff" opacity=".4" />
-                <circle cx="42" cy="22" r="3.6" fill="#6F7C90" opacity=".38" />
-                <circle cx="18" cy="32" r="2.2" fill="#fff" opacity=".42" />
-                <circle cx="34" cy="44" r="2.8" fill="#6F7C90" opacity=".45" />
-                <circle cx="6" cy="46" r="1.8" fill="#fff" opacity=".38" />
-                <circle cx="24" cy="20" r="1.4" fill="#566178" opacity=".5" />
-              </pattern>
-              <pattern id="xpHelix" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
-                <line x1="0" y1="0" x2="0" y2="7" stroke="#09265D" strokeOpacity=".6" strokeWidth="2.4" />
-              </pattern>
-            </defs>
+        <div className="hero-media-wrap">
+          <div className="hero-media-frame">
+            <div className="hero-slide-image-stack" aria-label={`${slide.product} featured image`}>
+              {outgoingSlide !== null && (
+                <div key={`outgoing-${HERO_SLIDES[outgoingSlide].id}`} className="hero-slide-image-wrap hero-slide-image-wrap--outgoing" aria-hidden="true">
+                  <ImagePlaceholder label={`${HERO_SLIDES[outgoingSlide].product} product / application photograph`} variant={HERO_SLIDES[outgoingSlide].variant} className="hero-image-placeholder" />
+                </div>
+              )}
+              <div key={`incoming-${slide.id}`} className="hero-slide-image-wrap hero-slide-image-wrap--incoming">
+                <ImagePlaceholder label={`${slide.product} product / application photograph`} variant={slide.variant} className="hero-image-placeholder" />
+              </div>
+            </div>
+            <div className="hero-media-index"><i /> PRODUCT SPOTLIGHT <span>{String(activeSlide + 1).padStart(2, "0")}/{String(HERO_SLIDES.length).padStart(2, "0")}</span></div>
+            <div className="hero-floating-card">
+              <div className="hero-floating-icon"><Layers3 size={20} /></div>
+              <div><strong>{slide.product}</strong><span>Explore product possibilities</span></div>
+              <ArrowUpRight size={17} className="floating-card-arrow" />
+            </div>
+            <div className="hero-slide-controls" aria-label="Hero slideshow controls">
+              <button type="button" onClick={() => moveSlide(-1)} aria-label="Previous featured product"><ChevronLeft size={18} /></button>
+              <div className="hero-slide-dots" role="group" aria-label="Choose featured product">
+                {HERO_SLIDES.map((item, index) => (
+                  <button key={item.id} type="button" className={index === activeSlide ? "is-active" : ""} onClick={() => selectSlide(index)} aria-label={`Show ${item.product}`} aria-pressed={index === activeSlide} />
+                ))}
+              </div>
+              <button type="button" onClick={() => moveSlide(1)} aria-label="Next featured product"><ChevronRight size={18} /></button>
+            </div>
+          </div>
+          <div className="hero-side-label">ENGINEERED FOR MODERN CONSTRUCTION</div>
+        </div>
+      </div>
 
-            {[0, 1].map((k) => (
-              <g key={k}>
-                <rect x={BX[k]} y={BY} width={BW} height={BH} rx="8" fill="#C5CFDC" />
-                <rect x={BX[k]} y={BY} width={BW} height={BH} rx="8" fill="url(#xpAgg)" />
-              </g>
-            ))}
-
-            <text x={BX[0]} y="56" fill="#fff" fontSize="21" fontWeight="700" fontFamily="Montserrat, Inter, Arial, sans-serif">
-              Steel reinforcement
-            </text>
-            <text x={BX[0]} y="78" fill="#F0A57A" fontSize="14" fontWeight="600" fontFamily="Inter, Arial, sans-serif">
-              {status}
-            </text>
-            <text x={BX[1]} y="56" fill="#fff" fontSize="21" fontWeight="700" fontFamily="Montserrat, Inter, Arial, sans-serif">
-              GFRP reinforcement
-            </text>
-            <text x={BX[1]} y="78" fill="#9FC2F3" fontSize="14" fontWeight="600" fontFamily="Inter, Arial, sans-serif">
-              Bars unchanged
-            </text>
-
-            <polygon points={SPALL} fill="#06152A" opacity={Math.min(1, sp * 6)} />
-
-            {CRACKS.map((c, i) =>
-              c.stain !== undefined ? (
-                <ellipse key={`s${i}`} cx={c.stain} cy={BOT} rx="22" ry="8" fill="#A8552B" filter="url(#xpSoft)" opacity={clamp((p - c.t0) / c.span) * 0.75} />
-              ) : null,
-            )}
-
-            {STEEL_X.map((x, k) => {
-              const q = clamp((p - 0.1 - k * 0.03) / 0.5);
-              return <circle key={`h${k}`} cx={x} cy={BAR} r={12 + q * 28} fill="#A8552B" opacity={q * 0.7} filter="url(#xpSoft)" />;
-            })}
-            {STEEL_X.map((x, k) => {
-              const q = clamp((p - 0.08 - k * 0.03) / 0.55);
-              return <circle key={`b${k}`} cx={x} cy={BAR} r={11 + q * 3.5} fill={mixColor("#8E9BAE", "#A8552B", q)} stroke="#5B6678" strokeWidth="1.5" />;
-            })}
-
-            {GFRP_X.map((x) => (
-              <g key={x}>
-                <circle cx={x} cy={BAR} r="11" fill="#84B9FF" />
-                <circle cx={x} cy={BAR} r="11" fill="url(#xpHelix)" />
-                <circle cx={x} cy={BAR} r="11" fill="none" stroke="#1456A0" strokeWidth="1.5" />
-              </g>
-            ))}
-
-            {CRACKS.map((c, i) => {
-              const q = clamp((p - c.t0) / c.span);
-              return (
-                <path
-                  key={`c${i}`}
-                  d={c.d}
-                  pathLength={1}
-                  fill="none"
-                  stroke="#1B2536"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeDasharray="1"
-                  strokeDashoffset={1 - q}
-                  opacity={q > 0 ? 1 : 0}
-                />
-              );
-            })}
-
-            <g
-              style={{
-                transformBox: "fill-box",
-                transformOrigin: "50% 0",
-                transform: `translateY(${(sp * 90).toFixed(1)}px) rotate(${(sp * 18).toFixed(1)}deg)`,
-                opacity: 1 - clamp((sp - 0.45) * 1.9),
-              }}
-            >
-              <polygon points={SPALL} fill="#C5CFDC" />
-              <polygon points={SPALL} fill="url(#xpAgg)" />
-              <polygon points={SPALL} fill="none" stroke="#4B5870" strokeWidth="2" strokeOpacity={sp > 0 ? 1 : 0} />
-            </g>
-          </svg>
-          <p className="xp-fine">
-            Illustrative sketch of corrosion-induced cracking in steel-reinforced concrete. Actual performance depends on environment, design, installation and applicable specifications.
-          </p>
+      <div className="container hero-benefits" aria-live="polite">
+        <div className="hero-benefits-heading"><span>WHY COMPOSITES</span><span className="hero-benefits-current">{slide.product}</span></div>
+        <div className="hero-benefits-grid" key={`${slide.id}-benefits`}>
+          {slide.benefits.map((benefit) => {
+            const Icon = benefit.icon;
+            return (
+              <div className="hero-benefit-card" key={benefit.title}>
+                <div className="hero-benefit-icon"><Icon size={21} strokeWidth={1.6} /></div>
+                <div><strong>{benefit.title}</strong><span>{benefit.detail}</span></div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Product panels                                                             */
-/* -------------------------------------------------------------------------- */
+const FEATURED_PRODUCTS = [
+  {
+    name: "GFRP Rebar",
+    category: "CONCRETE REINFORCEMENT",
+    short: "Lightweight, non-corrosive reinforcement for suitable concrete applications.",
+    variant: "rebar",
+    href: "#contact",
+  },
+  {
+    name: "GFRP Profiles",
+    category: "STRUCTURAL PROFILES",
+    short: "Composite profile options for frames, outdoor structures and fabrication.",
+    variant: "profiles",
+    href: "#contact",
+  },
+  {
+    name: "Concrete Reinforcement Fiber",
+    category: "CONCRETE TECHNOLOGY",
+    short: "Dispersed fibre options for concrete crack-control and performance needs.",
+    variant: "fibres",
+    href: "#contact",
+  },
+  {
+    name: "GFRP Bent Elements",
+    category: "CUSTOM REINFORCEMENT",
+    short: "Shaped reinforcement elements for suitable project drawings and layouts.",
+    variant: "bent",
+    href: "#contact",
+  },
+];
 
-function ProductPanels() {
-  const [active, setActive] = useState(0);
+function ProductsSection() {
   return (
-    <div className="xp-panels">
-      {products.map((product, i) => (
-        <a
-          key={product.name}
-          href={product.href}
-          className={`xp-panel${i === active ? " is-active" : ""}`}
-          onMouseEnter={() => setActive(i)}
-          onFocus={() => setActive(i)}
-          onClick={(e) => {
-            // On touch devices the first tap opens the panel; the second follows the link.
-            if (i !== active) {
-              e.preventDefault();
-              setActive(i);
-            }
-          }}
-          aria-label={`${product.name}. ${product.short}`}
-        >
-          <ImagePlaceholder label={`${product.name} product image`} variant={product.variant} className="xp-panel-img" />
-          <span className="xp-panel-num">{String(i + 1).padStart(2, "0")}</span>
-          <span className="xp-panel-vname">{product.name}</span>
-          <div className="xp-panel-body">
-            <span className="xp-tag">{product.tag}</span>
-            <h3>{product.name}</h3>
-            <p>{product.short}</p>
-            <span className="xp-panel-link">
-              Explore product <ArrowRight size={15} />
-            </span>
+    <section className="section products-section" id="products">
+      <div className="container">
+        <div className="section-heading-row">
+          <div>
+            <div className="eyebrow eyebrow--blue">PRODUCT PORTFOLIO</div>
+            <h2>Materials for a more <span>considered build.</span></h2>
           </div>
-        </a>
-      ))}
-    </div>
-  );
-}
-
-/* -------------------------------------------------------------------------- */
-/* Calculator preview (inputs work; pricing stays pending client approval)    */
-/* -------------------------------------------------------------------------- */
-
-const DIAMETERS = [8, 10, 12, 16, 20];
-
-function CalculatorPreview() {
-  const [dia, setDia] = useState(12);
-  const [len, setLen] = useState(6);
-  const [qty, setQty] = useState(400);
-  const total = new Intl.NumberFormat("en-IN").format(len * qty);
-
-  return (
-    <div className="calculator-preview" aria-label="Calculator preview">
-      <div className="calculator-preview-head">
-        <div className="calculator-icon">
-          <Calculator size={20} />
+          <div className="section-heading-aside">
+            <p>Explore four featured Everspan product families for reinforcement, infrastructure and structural applications.</p>
+          </div>
         </div>
-        <div>
-          <span>EV TOOL · COST PLANNING</span>
-          <strong>Cost comparison</strong>
-        </div>
-        <span className="preview-status">PREVIEW</span>
-      </div>
-
-      <div className="xp-field">
-        <div className="xp-field-label" id="xp-dia-label">
-          Bar diameter
-        </div>
-        <div className="xp-seg" role="radiogroup" aria-labelledby="xp-dia-label">
-          {DIAMETERS.map((d) => (
-            <button key={d} type="button" role="radio" aria-checked={dia === d} className={dia === d ? "is-on" : ""} onClick={() => setDia(d)}>
-              {d} mm
-            </button>
+        <div className="featured-product-grid">
+          {FEATURED_PRODUCTS.map((product, index) => (
+            <a className="featured-product-card" href={product.href} key={product.name}>
+              <div className="featured-product-image-wrap">
+                <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
+                <span className="featured-product-index">{String(index + 1).padStart(2, "0")}</span>
+                <span className="featured-product-image-arrow"><ArrowUpRight size={19} /></span>
+              </div>
+              <div className="featured-product-copy">
+                <h3>{product.name}</h3>
+                <span className="featured-product-link">View product <ArrowRight size={16} /></span>
+              </div>
+            </a>
           ))}
         </div>
-      </div>
-      <div className="xp-field">
-        <label className="xp-field-label" htmlFor="xp-len">
-          Length per bar <output>{len} m</output>
-        </label>
-        <input id="xp-len" type="range" min={1} max={12} step={0.5} value={len} onChange={(e) => setLen(Number(e.target.value))} />
-      </div>
-      <div className="xp-field">
-        <label className="xp-field-label" htmlFor="xp-qty">
-          Number of bars <output>{new Intl.NumberFormat("en-IN").format(qty)}</output>
-        </label>
-        <input id="xp-qty" type="range" min={10} max={2000} step={10} value={qty} onChange={(e) => setQty(Number(e.target.value))} />
-      </div>
-
-      <div className="xp-total">
-        <span>TOTAL RUNNING LENGTH</span>
-        <strong>{total} m</strong>
-        <small>
-          {new Intl.NumberFormat("en-IN").format(qty)} bars · {dia} mm · {len} m each
-        </small>
-      </div>
-
-      <div className="preview-result-row">
-        <div>
-          <span>ESTIMATED PRODUCT COST</span>
-          <strong>₹ — — —</strong>
-        </div>
-        <div>
-          <span>POTENTIAL SAVINGS</span>
-          <strong>— %</strong>
+        <div className="featured-products-footer">
+          <span>Explore the complete Everspan product range.</span>
+          <a href="#contact" className="button button--primary featured-products-view-all">View all products <ArrowUpRight size={18} /></a>
         </div>
       </div>
-      <div className="preview-foot">
-        <CircleDollarSign size={16} />
-        <span>Indicative estimates. Final pricing is confirmed by the Everspan team.</span>
-      </div>
-    </div>
+    </section>
   );
 }
 
-/* -------------------------------------------------------------------------- */
-/* Page                                                                       */
-/* -------------------------------------------------------------------------- */
+function CalculatorSection() {
+  const [activeProductId, setActiveProductId] = useState<ProductId>("rebar");
+  const selectedProduct = CALCULATOR_PRODUCTS.find((product) => product.id === activeProductId) ?? CALCULATOR_PRODUCTS[0];
+
+  return (
+    <section className="calculator-section" id="calculator">
+      <div className="container calculator-section-inner">
+        <div className="calculator-section-intro">
+          <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PLAN WITH CLARITY</div>
+          <h2>Estimate your requirement. <span>Explore the numbers.</span></h2>
+        </div>
+
+        <div className="calculator-workspace">
+          <aside className="calculator-product-picker" aria-label="Choose a product calculator">
+            <div className="calculator-picker-label">SELECT A PRODUCT</div>
+            {CALCULATOR_PRODUCTS.map((product, index) => {
+              const Icon = product.icon;
+              return (
+                <button key={product.id} type="button" className={`calculator-product-option${product.id === activeProductId ? " is-active" : ""}`} data-product={product.id} onClick={() => setActiveProductId(product.id)} aria-pressed={product.id === activeProductId}>
+                  <span className="calculator-option-number">0{index + 1}</span>
+                  <span className="calculator-option-icon"><Icon size={20} /></span>
+                  <span className="calculator-option-copy">
+                    <strong>{product.name}</strong>
+                    <small>{product.description}</small>
+                  </span>
+                  <ChevronRight size={19} className="calculator-option-arrow" />
+                </button>
+              );
+            })}
+          </aside>
+          <div className="calculator-active-tool">
+            <ProductCalculator key={selectedProduct.id} product={selectedProduct} />
+          </div>
+        </div>
+        <p className="calculator-global-disclaimer"><strong>Preview disclaimer:</strong> All displayed rates, reference costs and savings are illustrative placeholders for design testing. They are not Everspan prices, engineering advice or a quotation. The client must approve the formulas and benchmark rates before this calculator is used publicly.</p>
+      </div>
+    </section>
+  );
+}
 
 export default function HomePage() {
-  const applicationTrackRef = useRef<HTMLDivElement>(null);
-  const heroMediaRef = useRef<HTMLDivElement>(null);
-  const [appProgress, setAppProgress] = useState(0);
-
-  const scrollApplications = (direction: -1 | 1) => {
-    const track = applicationTrackRef.current;
-    if (!track) return;
-    const firstCard = track.querySelector<HTMLElement>(".application-card");
-    const cardWidth = firstCard?.getBoundingClientRect().width ?? 320;
-    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 18;
-    track.scrollBy({ left: direction * (cardWidth + gap), behavior: "smooth" });
-  };
-
-  const onApplicationsScroll = () => {
-    const track = applicationTrackRef.current;
-    if (!track) return;
-    const max = track.scrollWidth - track.clientWidth;
-    setAppProgress(max > 0 ? track.scrollLeft / max : 0);
-  };
-
-  const onHeroMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const el = heroMediaRef.current;
-    if (!el) return;
-    const b = el.getBoundingClientRect();
-    const x = (e.clientX - b.left) / b.width - 0.5;
-    const y = (e.clientY - b.top) / b.height - 0.5;
-    el.style.setProperty("--rx", `${(-y * 6).toFixed(2)}deg`);
-    el.style.setProperty("--ry", `${(x * 8).toFixed(2)}deg`);
-  };
-  const onHeroLeave = () => {
-    const el = heroMediaRef.current;
-    if (!el) return;
-    el.style.setProperty("--rx", "0deg");
-    el.style.setProperty("--ry", "0deg");
-  };
-
   const whatsappHref = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(
     "Hi Everspan, I would like to discuss a product requirement. Please get in touch.",
   )}`;
 
   return (
     <main id="home">
-      {/* ------------------------------ HERO ------------------------------ */}
-      <section className="hero-section">
-        <div className="hero-orb hero-orb--one" aria-hidden="true" />
-        <div className="hero-orb hero-orb--two" aria-hidden="true" />
-        <div className="container hero-grid">
-          <div className="hero-copy">
-            <div className="eyebrow xp-rise" style={{ "--d": "0s" } as CSSProperties}>
-              <span className="eyebrow-line" /> ADVANCED COMPOSITE SOLUTIONS
-            </div>
-            <h1 aria-label="Build beyond the limits of traditional materials.">
-              <span className="xp-ln" aria-hidden="true">
-                <span style={{ "--i": 0 } as CSSProperties}>Build beyond the limits of</span>
-              </span>
-              <span className="xp-ln" aria-hidden="true">
-                <span style={{ "--i": 1 } as CSSProperties}>
-                  <em>traditional materials.</em>
-                </span>
-              </span>
-            </h1>
-            <p className="hero-description xp-rise" style={{ "--d": ".55s" } as CSSProperties}>
-              Explore GFRP and FRP construction products designed for modern infrastructure, civil works and industrial applications.
-            </p>
-            <div className="hero-actions xp-rise" style={{ "--d": ".7s" } as CSSProperties}>
-              <a href="#products" className="button button--primary">
-                Explore products <ArrowUpRight size={17} />
-              </a>
-              <a href="#contact" className="button button--text">
-                Discuss a project <MoveRight size={18} />
-              </a>
-            </div>
-            <div className="hero-note xp-rise" style={{ "--d": ".85s" } as CSSProperties}>
-              <span className="hero-note-dot" /> Supporting construction needs from Hubballi, Karnataka
-            </div>
-          </div>
+      <HeroSection />
+      <ProductsSection />
+      <CalculatorSection />
 
-          <div className="hero-media-wrap" ref={heroMediaRef} onPointerMove={onHeroMove} onPointerLeave={onHeroLeave}>
-            <div className="hero-media-frame">
-              <ImagePlaceholder label="Construction / product hero photograph" variant="hero" className="hero-image-placeholder" />
-              <div className="hero-media-index">
-                <i /> MATERIALS FOR WHAT&apos;S NEXT
-              </div>
-              <div className="xp-chip">
-                <MapPin size={14} /> Hubballi, Karnataka
-              </div>
-              <div className="hero-floating-card">
-                <div className="hero-floating-icon">
-                  <Layers3 size={20} />
-                </div>
-                <div>
-                  <strong>GFRP &amp; FRP solutions</strong>
-                  <span>For a range of project needs</span>
-                </div>
-                <ArrowUpRight size={17} className="floating-card-arrow" />
-              </div>
-            </div>
-            <div className="hero-side-label">ENGINEERED FOR MODERN CONSTRUCTION</div>
-          </div>
-        </div>
-        <div className="container hero-bottomline">
-          <span>COMPOSITE MATERIALS</span>
-          <span>CONSTRUCTION SYSTEMS</span>
-          <span>PROJECT-LED SOLUTIONS</span>
-          <ArrowDownRight size={17} />
-        </div>
-      </section>
 
-      {/* ---------------------------- BENEFITS ---------------------------- */}
-      <section className="benefit-strip" aria-label="Product benefits">
-        <div className="container benefit-grid">
-          <div className="benefit-item">
-            <ShieldCheck size={22} />
-            <div>
-              <strong>Corrosion-aware solutions</strong>
-              <span>Options for demanding environments</span>
-            </div>
-          </div>
-          <div className="benefit-item">
-            <Feather size={22} />
-            <div>
-              <strong>Lightweight materials</strong>
-              <span>Designed for easier handling</span>
-            </div>
-          </div>
-          <div className="benefit-item">
-            <BadgeCheck size={22} />
-            <div>
-              <strong>Built for service life</strong>
-              <span>Explore low-maintenance options</span>
-            </div>
-          </div>
-          <div className="benefit-item">
-            <Wrench size={22} />
-            <div>
-              <strong>Application-led range</strong>
-              <span>Products for varied project needs</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* --------------------------- TIME TEST ---------------------------- */}
-      <TimeTest />
-
-      {/* ----------------------------- PRODUCTS --------------------------- */}
-      <section className="section products-section" id="products">
-        <div className="container">
-          <div className="section-heading-row">
-            <div>
-              <div className="eyebrow eyebrow--blue">PRODUCT PORTFOLIO</div>
-              <h2>
-                Materials for a more <span>considered build.</span>
-              </h2>
-            </div>
-            <div className="section-heading-aside">
-              <p>Explore selected GFRP and FRP product families for reinforcement, infrastructure and structural applications.</p>
-              <a href="#contact" className="text-link">
-                Ask about a product <ArrowUpRight size={16} />
-              </a>
-            </div>
-          </div>
-          <ProductPanels />
-          <div className="section-end-link">
-            <span>Need help identifying the right material?</span>
-            <a href="#contact" className="button button--outline">
-              Talk to our team <ArrowUpRight size={16} />
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* -------------------------- APPLICATIONS -------------------------- */}
-      <section className="section applications-section" id="applications">
-        <div className="container">
-          <div className="section-heading-row applications-heading">
-            <div>
-              <div className="eyebrow eyebrow--blue">WHERE OUR PRODUCTS FIT</div>
-              <h2>
-                One portfolio. <span>Many applications.</span>
-              </h2>
-            </div>
-            <p>Find product possibilities by the kind of project you are planning. Final suitability should be confirmed against your project specifications.</p>
-          </div>
-          <div className="application-carousel-toolbar">
-            <div className="application-carousel-hint">
-              <span className="application-live-dot" /> Explore by project type <span className="application-carousel-divider" /> Swipe or use the arrows
-            </div>
-            <div className="application-carousel-controls" aria-label="Application carousel controls">
-              <button type="button" onClick={() => scrollApplications(-1)} aria-label="Previous applications">
-                <ChevronLeft size={20} />
-              </button>
-              <button type="button" onClick={() => scrollApplications(1)} aria-label="Next applications">
-                <ChevronRight size={20} />
-              </button>
-            </div>
-          </div>
-          <div className="application-grid application-carousel-track" ref={applicationTrackRef} onScroll={onApplicationsScroll} aria-label="Project applications">
-            {applications.map((application) => (
-              <a className="application-card" href="#contact" key={application.title}>
-                <div className="application-card-top">
-                  <span>APPLICATION AREA</span>
-                  <ArrowUpRight size={18} />
-                </div>
-                <ImagePlaceholder label={`${application.title} project image`} variant={application.variant} className="application-image-placeholder" />
-                <div className="application-card-copy">
-                  <h3>{application.title}</h3>
-                  <p>{application.description}</p>
-                  <span className="application-more">
-                    Discuss this application <ChevronRight size={15} />
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-          <div className="xp-progress" aria-hidden="true">
-            <i style={{ transform: `scaleX(${Math.max(0.12, appProgress)})` }} />
-          </div>
-          <div className="application-footnote">
-            <span className="footnote-mark">i</span>
-            <p>Application examples shown for orientation. Material selection and performance depend on project design, installation conditions and applicable specifications.</p>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------ ABOUT ----------------------------- */}
       <section className="section about-section" id="about">
+
         <div className="container about-grid">
+
           <div className="about-visual-column">
+
             <ImagePlaceholder label="Everspan facility / quality inspection" variant="about" className="about-image-placeholder" />
+
             <FibreInset />
+
             <div className="about-image-caption">
+
               <span className="caption-mark" /> BUILT AROUND PRACTICAL PROJECT NEEDS
+
             </div>
+
           </div>
+
           <div className="about-copy">
+
             <div className="eyebrow eyebrow--blue">WHY EVERSPAN</div>
+
             <h2>
+
               Modern construction needs <span>better material choices.</span>
+
             </h2>
+
             <p className="about-lead">
+
               Every project has its own demands. Everspan brings together composite product options for construction teams looking for practical alternatives and fit-for-purpose solutions.
+
             </p>
+
             <div className="about-points">
+
               <div>
+
                 <span className="about-point-icon">
+
                   <Check size={16} />
+
                 </span>
+
                 <div>
+
                   <strong>Product-focused guidance</strong>
+
                   <p>Start with the application, project conditions and the requirements that matter on site.</p>
+
                 </div>
+
               </div>
+
               <div>
+
                 <span className="about-point-icon">
+
                   <Check size={16} />
+
                 </span>
+
                 <div>
+
                   <strong>A range of composite solutions</strong>
+
                   <p>Explore reinforcement, structural profiles, fibres and infrastructure products in one place.</p>
+
                 </div>
+
               </div>
+
               <div>
+
                 <span className="about-point-icon">
+
                   <Check size={16} />
+
                 </span>
+
                 <div>
+
                   <strong>Support for specification conversations</strong>
+
                   <p>Share your dimensions, drawings or project context to begin a more useful discussion.</p>
+
                 </div>
+
               </div>
+
             </div>
+
             <a href="#contact" className="button button--primary">
+
               Get to know Everspan <ArrowUpRight size={17} />
+
             </a>
+
             <p className="content-note">Company history, quality process, certifications and project credentials will be added after client verification.</p>
+
           </div>
+
         </div>
+
       </section>
 
-      {/* --------------------------- CALCULATOR --------------------------- */}
-      <section className="calculator-section" id="calculator">
-        <div className="container calculator-shell">
-          <div className="calculator-copy">
-            <div className="eyebrow eyebrow--light">
-              <span className="eyebrow-line" /> PLAN WITH CLARITY
-            </div>
-            <h2>
-              Understand the cost. <span>See the difference.</span>
-            </h2>
-            <p>Use the upcoming savings calculator to estimate product cost and compare it with a reference material cost using your project dimensions.</p>
-            <a href="#contact" className="button button--white">
-              Ask about your project <ArrowUpRight size={17} />
-            </a>
-            <div className="calculator-disclaimer">Calculator values and savings comparisons will be based on pricing rules approved by Everspan.</div>
-          </div>
-          <CalculatorPreview />
-        </div>
-      </section>
-
-      {/* ----------------------------- INSIGHTS --------------------------- */}
-      <section className="section insights-section" id="insights">
-        <div className="container">
-          <div className="section-heading-row">
-            <div>
-              <div className="eyebrow eyebrow--blue">INSIGHTS &amp; GUIDES</div>
-              <h2>
-                Clear answers for <span>better decisions.</span>
-              </h2>
-            </div>
-            <div className="section-heading-aside">
-              <p>Practical product explainers and application guides will help customers evaluate materials with more confidence.</p>
-              <a href="#contact" className="text-link">
-                Suggest a topic <ArrowUpRight size={16} />
-              </a>
-            </div>
-          </div>
-          <div className="insight-grid">
-            {insightIdeas.map((insight) => (
-              <article className="insight-card" key={insight.title}>
-                <ImagePlaceholder label={`Editorial image for ${insight.title}`} variant={insight.variant} className="insight-image-placeholder" />
-                <div className="insight-card-copy">
-                  <div className="insight-meta">
-                    <span>{insight.category}</span>
-                    <span>{insight.time}</span>
-                  </div>
-                  <h3>{insight.title}</h3>
-                  <p className="insight-note">Draft topic for the future Everspan knowledge centre</p>
-                  <a href="#contact" aria-label={`Ask about: ${insight.title}`} className="insight-arrow">
-                    <ArrowUpRight size={18} />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-          <div className="insights-admin-note">
-            <BookOpenText size={17} />
-            <span>Blog publishing will be connected to the Everspan admin dashboard in a later build phase.</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------ CONTACT --------------------------- */}
       <section className="section contact-section" id="contact">
+
         <div className="container contact-panel">
+
           <div className="xp-contact-rod" aria-hidden="true">
+
             <Rod len={760} d={54} dur={2.4} />
+
           </div>
+
           <div className="contact-panel-copy">
+
             <div className="eyebrow eyebrow--light">
+
               <span className="eyebrow-line" /> LET&apos;S TALK ABOUT YOUR PROJECT
+
             </div>
+
             <h2>
+
               Have a requirement? <span>Let&apos;s find the right fit.</span>
+
             </h2>
+
             <p>Share your product requirement, dimensions or application with our team. We&apos;ll help you take the next step.</p>
+
             <div className="contact-actions">
+
               <a href={whatsappHref} target="_blank" rel="noreferrer" className="button button--white">
+
                 <MessageCircle size={17} /> Start a WhatsApp chat
+
               </a>
+
               <a href={`mailto:${siteConfig.email}`} className="contact-email-link">
+
                 Or email our team <ArrowUpRight size={15} />
+
               </a>
+
             </div>
+
           </div>
+
           <div className="contact-panel-aside">
+
             <div className="contact-aside-number">LOCAL SUPPORT</div>
+
             <Construction size={32} strokeWidth={1.3} />
+
             <p>GFRP &amp; FRP product enquiries</p>
+
             <span>Hubballi, Karnataka, India</span>
+
             <a href={`tel:${siteConfig.phone}`}>
+
               {siteConfig.phoneDisplay} <ArrowUpRight size={15} />
+
             </a>
+
           </div>
+
         </div>
+
       </section>
+
+      <section className="section insights-section" id="insights">
+
+        <div className="container">
+
+          <div className="section-heading-row">
+
+            <div>
+
+              <div className="eyebrow eyebrow--blue">INSIGHTS &amp; GUIDES</div>
+
+              <h2>
+
+                Clear answers for <span>better decisions.</span>
+
+              </h2>
+
+            </div>
+
+            <div className="section-heading-aside">
+
+              <p>Practical product explainers and application guides will help customers evaluate materials with more confidence.</p>
+
+              <a href="/blogs" className="button button--primary view-all-blogs">
+
+                View all blogs <ArrowUpRight size={17} />
+
+              </a>
+
+            </div>
+
+          </div>
+
+          <div className="insight-grid">
+
+            {insightIdeas.map((insight) => (
+
+              <article className="insight-card" key={insight.title}>
+
+                <ImagePlaceholder label={`Editorial image for ${insight.title}`} variant={insight.variant} className="insight-image-placeholder" />
+
+                <div className="insight-card-copy">
+
+                  <div className="insight-meta">
+
+                    <span>{insight.category}</span>
+
+                    <span>{insight.time}</span>
+
+                  </div>
+
+                  <h3>{insight.title}</h3>
+
+                  <p className="insight-note">Draft topic for the future Everspan knowledge centre</p>
+
+                  <a href="#contact" aria-label={`Ask about: ${insight.title}`} className="insight-arrow">
+
+                    <ArrowUpRight size={18} />
+
+                  </a>
+
+                </div>
+
+              </article>
+
+            ))}
+
+          </div>
+
+          <div className="insights-admin-note">
+
+            <BookOpenText size={17} />
+
+            <span>Blog publishing will be connected to the Everspan admin dashboard in a later build phase.</span>
+
+          </div>
+
+        </div>
+
+      </section>
+
     </main>
   );
 }
