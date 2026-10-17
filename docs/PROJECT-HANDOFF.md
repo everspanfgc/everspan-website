@@ -6,7 +6,7 @@ This document records the repository state observed during the handoff. It separ
 
 Everspan is a B2B construction-materials lead-generation website, not an ecommerce store. The goal is to introduce the company and product families and direct prospects to an enquiry conversation.
 
-The homepage, header, and footer are the currently completed areas. The inspected app route tree contains only the root route (`app/page.tsx`). Several navigation entries point to planned pages that do not yet exist. Do not treat a link as evidence of a completed page.
+The homepage, header, and footer are established areas. The GFRP Rebar detail page, seven other catalogue product pages, and catalogue-based FAQs are implemented. Other product navigation entries remain planned pages. Do not treat a link as evidence of a completed page.
 
 The repository is a homepage-first Next.js App Router project:
 
@@ -26,9 +26,16 @@ app/
   globals.css              Brand tokens, responsive styles, themes and animations
   layout.tsx               Root layout, metadata, shared header/footer/contact control
   page.tsx                 Homepage and its interactive sections
+  products/
+    gfrp-rebar/page.tsx    GFRP Rebar product detail page
+    [slug]/page.tsx        Static catalogue product detail routes
+  faqs/page.tsx            Catalogue-based product FAQs
 components/
   floating-whatsapp.tsx    WhatsApp contact CTA
+  gfrp-rebar-hero-image.tsx GFRP Rebar image with missing-asset fallback
+  catalogue-product-page.tsx Shared product detail page for catalogue products
   image-placeholder.tsx    Replaceable image placeholder
+  product-calculator.tsx   Reusable provisional product calculator
   site-footer.tsx          Shared footer
   site-header.tsx          Responsive navigation and interactions
   theme-toggle.tsx         Light/dark preview toggle
@@ -44,7 +51,7 @@ The homepage source currently contains:
 
 1. Hero with an automatically advancing four-slide product spotlight, image cross-fades, changing headline/benefits, manual controls, and reduced-motion handling.
 2. Featured product cards populated from six provisional entries in `lib/site-data.ts`.
-3. Four calculator previews for rebar, profiles, concrete fibre, and bent elements. The UI itself states that rates, reference costs, and savings are illustrative placeholders; formulas and comparison rates require approval.
+3. Four calculator previews for rebar, profiles, concrete fibre, and bent elements, rendered through `components/product-calculator.tsx`. The UI itself states that rates, reference costs, and savings are illustrative placeholders; formulas and comparison rates require approval.
 4. About section with placeholder facility imagery and provisional company copy.
 5. Contact/enquiry section with WhatsApp, email, and telephone actions.
 6. Insights preview populated with editorial ideas, not published/approved articles.
@@ -59,9 +66,9 @@ The theme toggle stores the selected preview theme in local storage. Keep the he
 
 ## Site structure: implemented versus planned
 
-**Implemented:** the root homepage and shared header/footer described above.
+**Implemented:** the root homepage, shared header/footer, GFRP Rebar detail page, seven catalogue product detail pages, and `/faqs`.
 
-**Planned/linked but not implemented in the inspected route tree:** product index and product details, product-specific calculator destinations, blogs and CMS, resources, FAQs, catalogue PDF, quote-request processing, and any supporting backend/admin/database. The catalogue path in the menu is a link, not confirmation that the PDF exists.
+**Planned/linked but not implemented:** product index and other product details not covered by the supplied catalogue/posters, blogs and CMS, resources, catalogue PDF hosting, quote-request processing, and any supporting backend/admin/database. The supplied catalogue and posters supported seven additional product families beyond rebar; no verified details were supplied for an eighth additional product.
 
 The header currently groups the 15 planned product detail paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Keep these paths as a record of current navigation intent only; confirm final catalog, naming, grouping, and priorities with the client before building pages or promising a product.
 
@@ -69,14 +76,14 @@ The header currently groups the 15 planned product detail paths below into reinf
 
 | # | Current menu name | Planned URL path | Status |
 |---|---|---|---|
-| 1 | GFRP Rebar | `/products/gfrp-rebar` | Linked in header; page not present |
-| 2 | GFRP Bent Element | `/products/gfrp-bent-element` | Linked in header; page not present |
-| 3 | GFRP Profile | `/products/gfrp-profile` | Linked in header; page not present |
-| 4 | Concrete Fibers | `/products/concrete-fibers` | Linked in header; page not present |
-| 5 | GFRP Mesh | `/products/gfrp-mesh` | Linked in header; page not present |
-| 6 | FRP Mesh for Plastering | `/products/frp-mesh-for-plastering` | Linked in header; page not present |
-| 7 | FRP Manhole Covers | `/products/frp-manhole-covers` | Linked in header; page not present |
-| 8 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Linked in header; page not present |
+| 1 | GFRP Rebar | `/products/gfrp-rebar` | Implemented |
+| 2 | GFRP Bent Element | `/products/gfrp-bent-element` | Implemented |
+| 3 | GFRP Profile | `/products/gfrp-profile` | Implemented |
+| 4 | Concrete Fibers | `/products/concrete-fibers` | Implemented |
+| 5 | GFRP Mesh | `/products/gfrp-mesh` | Implemented |
+| 6 | FRP Mesh for Plastering | `/products/frp-mesh-for-plastering` | Implemented from supplied poster |
+| 7 | FRP Manhole Covers | `/products/frp-manhole-covers` | Implemented |
+| 8 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Implemented from supplied poster |
 | 9 | FRP Benches | `/products/frp-benches` | Linked in header; page not present |
 | 10 | FRP Cable Tray | `/products/frp-cable-tray` | Linked in header; page not present |
 | 11 | FRP Moulded Grating | `/products/frp-moulded-grating` | Linked in header; page not present |

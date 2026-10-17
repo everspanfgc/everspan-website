@@ -129,7 +129,7 @@ export function SiteHeader() {
     <>
       <div className="es-promo-ticker" aria-label="Everspan highlights">
         <div className="es-ticker-track">
-          {[0, 1].map((copy) => (
+          {[0, 1, 2, 3, 4, 5].map((copy) => (
             <div className="es-ticker-group" key={copy} aria-hidden={copy === 1 ? true : undefined}>
               {tickerItems.map((item) => (
                 <span className="es-ticker-item" key={item}>
