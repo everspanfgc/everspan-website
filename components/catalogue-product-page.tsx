@@ -11,6 +11,14 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
   const calculator = product.calculatorId
     ? CALCULATOR_PRODUCTS.find((item) => item.id === product.calculatorId)
     : undefined;
+  const containHeroImage = product.slug === "concrete-fibers" || product.slug === "frp-jali-bathroom";
+  const cropHeroImage = [
+    "frp-manhole-covers",
+    "frp-mesh-for-plastering",
+    "gfrp-mesh",
+    "gfrp-profile",
+  ].includes(product.slug);
+  const heroImageClassName = `gfrp-hero-image${containHeroImage ? " gfrp-hero-image--contain" : ""}${cropHeroImage ? ` gfrp-hero-image--${product.slug}` : ""}`;
 
   return (
     <main className="gfrp-rebar-page catalogue-product-page">
@@ -42,7 +50,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             </div>
           </div>
           <div className="gfrp-hero-media catalogue-hero-media">
-            <div className="gfrp-hero-image">
+            <div className={heroImageClassName}>
               <Image src={product.image} alt={product.imageAlt} fill priority sizes="(max-width: 800px) 100vw, 52vw" />
             </div>
             <span className="gfrp-image-caption">{product.name}</span>
@@ -80,12 +88,12 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
       </section>
 
       {product.tables && (
-        <section className="gfrp-specs-section catalogue-specs-section" aria-label="Catalogue specifications">
+        <section className="gfrp-specs-section catalogue-specs-section" aria-label="Product specifications">
           <div className="container catalogue-tables-grid">
             {product.tables.map((table) => (
               <div className="catalogue-table-block" key={table.title}>
                 <div className="gfrp-section-heading">
-                  <p className="eyebrow eyebrow--blue">CATALOGUE INFORMATION</p>
+                  <p className="eyebrow eyebrow--blue">PRODUCT INFORMATION</p>
                   <h2>{table.title}</h2>
                 </div>
                 <div className="gfrp-table-scroll" role="region" aria-label={table.title} tabIndex={0}>
@@ -152,7 +160,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
           <div>
             <p className="eyebrow eyebrow--blue">NEED MORE INFORMATION?</p>
             <h2 id={`${product.slug}-faq-heading`}>Questions about {product.name}?</h2>
-            <p>Browse the product FAQs for catalogue-based details and common project questions.</p>
+            <p>Explore answers to common questions about this product and its applications.</p>
           </div>
           <Link href={`/faqs#${product.slug}`} className="button button--outline">
             Explore product FAQs <ArrowUpRight size={17} />

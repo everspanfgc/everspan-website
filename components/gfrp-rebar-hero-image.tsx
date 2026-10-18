@@ -10,7 +10,6 @@ export function GfrpRebarHeroImage() {
     return (
       <div className="gfrp-image-fallback" role="img" aria-label="GFRP Rebar product image unavailable">
         <strong>GFRP Rebar</strong>
-        <span>Product image will appear here when the catalogue asset is available.</span>
       </div>
     );
   }
@@ -18,7 +17,7 @@ export function GfrpRebarHeroImage() {
   return (
     <Image
       src="/images/products/gfrp-rebar/hero.jpg"
-      alt="Everspan GFRP rebar for concrete reinforcement"
+      alt="GFRP Rebar"
       fill
       priority
       sizes="(max-width: 800px) 100vw, 52vw"

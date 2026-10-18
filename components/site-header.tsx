@@ -196,14 +196,11 @@ export function SiteHeader() {
               </div>
 
               <div className={`es-nav-dropdown es-nav-products${openMenu === "products" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("products")} onMouseLeave={() => setOpenMenu(null)}>
-                <div className="es-nav-split">
-                  <Link href="/products" className="es-nav-label" onClick={closeMenus}>Products</Link>
-                  <button type="button" className="es-nav-arrow-button" aria-label="Open products menu" aria-expanded={openMenu === "products"} onClick={() => toggleMenu("products")}>
-                    <MenuArrow open={openMenu === "products"} />
-                  </button>
-                </div>
-                <div className="es-dropdown-panel es-mega-menu">
-                  <Link href="/products" className="es-dropdown-link es-all-products-link" onClick={closeMenus}>View All Products <ArrowUpRight size={16} /></Link>
+                <button type="button" className="es-nav-trigger" aria-haspopup="true" aria-expanded={openMenu === "products"} aria-controls="products-menu" onClick={() => { setSearchOpen(false); setOpenMenu("products"); }}>
+                  <span>Products</span><MenuArrow open={openMenu === "products"} />
+                </button>
+                <div className="es-dropdown-panel es-mega-menu" id="products-menu">
+                  <Link href="/#products" className="es-dropdown-link es-all-products-link" onClick={closeMenus}>Browse featured products <ArrowUpRight size={16} /></Link>
                   <div className="es-product-menu-groups">
                     {productGroups.map((group) => (
                       <div className="es-product-menu-group" key={group.title}>
@@ -283,7 +280,7 @@ export function SiteHeader() {
             </details>
             <details className="es-mobile-disclosure">
               <summary>Products <ChevronDown size={16} /></summary>
-              <Link href="/products" className="es-mobile-all-link" onClick={closeMenus}>View all products <ArrowUpRight size={14} /></Link>
+              <Link href="/#products" className="es-mobile-all-link" onClick={closeMenus}>Browse featured products <ArrowUpRight size={14} /></Link>
               {productGroups.map((group) => (
                 <div className="es-mobile-product-group" key={group.title}>
                   <span>{group.title}</span>

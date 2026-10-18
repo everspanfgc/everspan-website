@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
   return {
     title: product.name,
-    description: `${product.subtitle} Explore Everspan ${product.name} information, applications and catalogue details.`,
+    description: `${product.subtitle} Explore Everspan ${product.name} information and applications.`,
   };
 }
 

@@ -29,8 +29,8 @@ const rebarSizes = [
 
 const benefits = [
   { title: "Corrosion resistant", detail: "A non-corrosive alternative to steel for concrete reinforcement." },
-  { title: "High strength", detail: "Catalogue tensile strength: 1100 MPa." },
-  { title: "Lightweight", detail: "The catalogue states approximately 4x lighter than steel." },
+  { title: "High strength", detail: "Tensile strength: 1100 MPa." },
+  { title: "Lightweight", detail: "Approximately 4x lighter than steel." },
   { title: "Long service life", detail: "A durable reinforcement option for concrete applications." },
   { title: "Non-conductive", detail: "Non-conductive reinforcement material." },
   { title: "Easy handling", detail: "Lightweight material for easier handling." },
@@ -78,7 +78,7 @@ export default function GfrpRebarPage() {
             <div className="gfrp-hero-image">
               <GfrpRebarHeroImage />
             </div>
-            <span className="gfrp-image-caption">GFRP Rebar · Catalogue image</span>
+            <span className="gfrp-image-caption">GFRP Rebar</span>
           </div>
         </div>
       </section>
@@ -133,11 +133,11 @@ export default function GfrpRebarPage() {
         <div className="container">
           <div className="gfrp-section-heading">
             <p className="eyebrow eyebrow--blue">SIZE & STRENGTH</p>
-            <h2 id="gfrp-sizes-heading">Available catalogue <span>sizes.</span></h2>
+            <h2 id="gfrp-sizes-heading">Available <span>sizes.</span></h2>
           </div>
           <div className="gfrp-table-scroll" role="region" aria-label="GFRP rebar size and strength values" tabIndex={0}>
             <table className="gfrp-size-table">
-              <caption>Catalogue diameter, tensile strength and ultimate tensile load values for GFRP rebar.</caption>
+              <caption>Diameter, tensile strength and ultimate tensile load values for GFRP rebar.</caption>
               <thead>
                 <tr>
                   <th scope="col">Diameter</th>
@@ -201,6 +201,19 @@ export default function GfrpRebarPage() {
         </div>
       </section>
 
+      <section className="catalogue-faq-cta" aria-labelledby="gfrp-faq-heading">
+        <div className="container catalogue-faq-panel">
+          <div>
+            <p className="eyebrow eyebrow--blue">GFRP REBAR FAQs</p>
+            <h2 id="gfrp-faq-heading">Need a little more detail?</h2>
+            <p>Find answers about GFRP Rebar, its sizes and calculator assumptions.</p>
+          </div>
+          <Link href="/faqs#gfrp-rebar" className="button button--outline">
+            Explore GFRP Rebar FAQs <ArrowUpRight size={17} />
+          </Link>
+        </div>
+      </section>
+
       <section className="gfrp-quote-section" id="quote" aria-labelledby="gfrp-quote-heading">
         <div className="container gfrp-quote-panel">
           <div className="gfrp-quote-copy">
@@ -214,19 +227,6 @@ export default function GfrpRebarPage() {
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           </div>
-        </div>
-      </section>
-
-      <section className="catalogue-faq-cta" aria-labelledby="gfrp-faq-heading">
-        <div className="container catalogue-faq-panel">
-          <div>
-            <p className="eyebrow eyebrow--blue">GFRP REBAR FAQs</p>
-            <h2 id="gfrp-faq-heading">Need a little more detail?</h2>
-            <p>Find catalogue-based answers about GFRP Rebar, its sizes and calculator assumptions.</p>
-          </div>
-          <Link href="/faqs#gfrp-rebar" className="button button--outline">
-            Explore GFRP Rebar FAQs <ArrowUpRight size={17} />
-          </Link>
         </div>
       </section>
     </main>
