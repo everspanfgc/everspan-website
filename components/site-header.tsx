@@ -200,7 +200,6 @@ export function SiteHeader() {
                   <span>Products</span><MenuArrow open={openMenu === "products"} />
                 </button>
                 <div className="es-dropdown-panel es-mega-menu" id="products-menu">
-                  <Link href="/#products" className="es-dropdown-link es-all-products-link" onClick={closeMenus}>Browse featured products <ArrowUpRight size={16} /></Link>
                   <div className="es-product-menu-groups">
                     {productGroups.map((group) => (
                       <div className="es-product-menu-group" key={group.title}>
@@ -280,7 +279,6 @@ export function SiteHeader() {
             </details>
             <details className="es-mobile-disclosure">
               <summary>Products <ChevronDown size={16} /></summary>
-              <Link href="/#products" className="es-mobile-all-link" onClick={closeMenus}>Browse featured products <ArrowUpRight size={14} /></Link>
               {productGroups.map((group) => (
                 <div className="es-mobile-product-group" key={group.title}>
                   <span>{group.title}</span>
