@@ -1,0 +1,34 @@
+name: Verify Hosting SSH
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-ssh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH credentials
+        env:
+          HOSTING_SSH_PRIVATE_KEY: ${{ secrets.HOSTING_SSH_PRIVATE_KEY }}
+          HOSTING_KNOWN_HOSTS: ${{ secrets.HOSTING_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$HOSTING_SSH_PRIVATE_KEY" > ~/.ssh/everspan_github_actions
+          printf '%s\n' "$HOSTING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/everspan_github_actions ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/everspan_github_actions > /dev/null
+          echo "SSH credentials loaded successfully"
+
+      - name: Verify Hosting.com connection
+        run: |
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            'echo SSH_KEY_AUTH_OK && test -d ~/public_html && echo DEPLOY_PATH_OK'
