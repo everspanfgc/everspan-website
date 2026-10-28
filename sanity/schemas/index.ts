@@ -1,0 +1,6 @@
+import { blockContent } from "./block-content";
+import { blogPost } from "./blog-post";
+import { faq } from "./faq";
+import { application } from "./application";
+
+export const schemaTypes = [blockContent, blogPost, faq, application];

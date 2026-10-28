@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Mail, MapPin, Phone, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/lib/site-data";
 
@@ -9,20 +10,21 @@ export function SiteFooter() {
         <div className="footer-brand">
           <Image src="/images/everspan-logo.png" alt="Everspan" width={340} height={90} className="footer-logo" />
           <p>Composite construction products for projects that demand thoughtful material choices.</p>
-          <a className="footer-text-link" href="#products">Explore products <ArrowUpRight size={15} /></a>
+          <Link className="footer-text-link" href="/#products">Explore products <ArrowUpRight size={15} /></Link>
         </div>
         <div className="footer-column">
           <h3>Explore</h3>
-          <a href="#products">Products</a>
-          <a href="#applications">Applications</a>
-          <a href="#calculator">Savings calculator</a>
-          <a href="#insights">Insights</a>
+          <Link href="/#products">Products</Link>
+          <Link href="/applications/">Applications</Link>
+          <Link href="/#calculator">Savings calculator</Link>
+          <Link href="/#insights">Insights</Link>
+          <Link href="/faqs/">Customer care</Link>
         </div>
         <div className="footer-column">
           <h3>Company</h3>
-          <a href="#about">About Everspan</a>
-          <a href="#contact">Get a quote</a>
-          <a href="#contact">Contact</a>
+          <Link href="/#about">About Everspan</Link>
+          <Link href="/contact/">Get a quote</Link>
+          <Link href="/contact/">Contact</Link>
         </div>
         <div className="footer-column footer-contact">
           <h3>Talk to our team</h3>

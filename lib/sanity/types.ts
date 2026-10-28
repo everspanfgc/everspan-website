@@ -1,0 +1,53 @@
+import type { TypedObject } from "@portabletext/types";
+
+export type SanityImageData = {
+  assetId: string;
+  alt?: string;
+};
+
+export type ProjectSpecification = {
+  label: string;
+  value: string;
+};
+
+export type ApplicationDocument = {
+  _id: string;
+  title: string;
+  slug: string;
+  category: string;
+  location?: string;
+  projectSize?: string;
+  tags?: string[];
+  specifications?: ProjectSpecification[];
+  cardDescription?: string;
+  body?: TypedObject[];
+  coverImage: SanityImageData;
+  gallery?: SanityImageData[];
+  seoTitle?: string;
+  seoDescription?: string;
+  _updatedAt: string;
+};
+
+export type BlogPostDocument = {
+  _id: string;
+  title: string;
+  slug: string;
+  coverImage: SanityImageData;
+  socialImage?: SanityImageData;
+  excerpt: string;
+  body: TypedObject[];
+  author: string;
+  category: string;
+  publishedAt: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  _updatedAt: string;
+};
+
+export type FaqDocument = {
+  _id: string;
+  question: string;
+  answer: TypedObject[];
+  category: string;
+  displayOrder: number;
+};

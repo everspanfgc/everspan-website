@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronDown,
+  Download,
   Instagram,
   Linkedin,
   Mail,
@@ -19,7 +20,7 @@ import {
 import { siteConfig } from "@/lib/site-data";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-type MenuKey = "products" | "calculators" | "catalogues" | "company";
+type MenuKey = "products" | "company";
 
 type ProductLink = { name: string; href: string; note?: string };
 type ProductGroup = { title: string; items: ProductLink[] };
@@ -55,17 +56,6 @@ const productGroups: ProductGroup[] = [
       { name: "Gypsum Plaster", href: "/products/gypsum-plaster" },
     ],
   },
-];
-
-const calculatorLinks: ProductLink[] = [
-  { name: "GFRP Rebar Calculator", href: "/products/gfrp-rebar#calculator" },
-  { name: "GFRP Profile Calculator", href: "/products/gfrp-profile#calculator" },
-  { name: "Concrete Fiber Calculator", href: "/products/concrete-fibers#calculator" },
-  { name: "GFRP Bent Element Calculator", href: "/products/gfrp-bent-element#calculator" },
-];
-
-const catalogueLinks = [
-  { name: "Everspan Product Catalogue (PDF)", href: "/catalogues/everspan-product-catalogue.pdf" },
 ];
 
 const companyLinks: ProductLink[] = [
@@ -184,7 +174,7 @@ export function SiteHeader() {
             </div>
 
             <nav className="es-main-nav" aria-label="Main navigation">
-              <Link href="/" className="es-nav-label" onClick={closeMenus}>Home</Link>
+              <Link href="/#home" className="es-nav-label" onClick={closeMenus}>Home</Link>
 
               <div className={`es-nav-dropdown es-nav-company${openMenu === "company" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("company")} onMouseLeave={() => setOpenMenu(null)}>
                 <button type="button" className="es-nav-trigger" aria-expanded={openMenu === "company"} onClick={() => toggleMenu("company")}>
@@ -216,35 +206,17 @@ export function SiteHeader() {
                 </div>
               </div>
 
-              <div className={`es-nav-dropdown es-nav-calculator${openMenu === "calculators" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("calculators")} onMouseLeave={() => setOpenMenu(null)}>
-                <div className="es-nav-split">
-                  <Link href="/#calculator" className="es-nav-label" onClick={closeMenus}>Calculator</Link>
-                  <button type="button" className="es-nav-arrow-button" aria-label="Open calculator menu" aria-expanded={openMenu === "calculators"} onClick={() => toggleMenu("calculators")}>
-                    <MenuArrow open={openMenu === "calculators"} />
-                  </button>
-                </div>
-                <div className="es-dropdown-panel es-compact-menu">
-                  <DropdownLinkList items={calculatorLinks} close={closeMenus} />
-                </div>
-              </div>
-
-              <div className={`es-nav-dropdown es-nav-catalogues${openMenu === "catalogues" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("catalogues")} onMouseLeave={() => setOpenMenu(null)}>
-                <button type="button" className="es-nav-trigger" aria-expanded={openMenu === "catalogues"} onClick={() => toggleMenu("catalogues")}>
-                  <span>View Catalogue</span><MenuArrow open={openMenu === "catalogues"} />
-                </button>
-                <div className="es-dropdown-panel es-compact-menu">
-                  {catalogueLinks.map((item) => (
-                    <a key={item.name} href={item.href} target="_blank" rel="noreferrer" className="es-dropdown-link" onClick={closeMenus}>
-                      <span>{item.name}</span><ArrowUpRight size={14} aria-hidden="true" />
-                    </a>
-                  ))}
-                </div>
-              </div>
+              <Link href="/applications" className="es-nav-label" onClick={closeMenus}>Applications</Link>
+              <Link href="/#calculator" className="es-nav-label" onClick={closeMenus}>Calculators</Link>
+              <Link href="/contact" className="es-nav-label" onClick={closeMenus}>Contact Us</Link>
 
               <button type="button" className={`es-search-button${searchOpen ? " is-active" : ""}`} aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
                 {searchOpen ? <X size={19} /> : <Search size={20} />}
               </button>
-              <Link href="/#contact" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
+              <Link href="/contact" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
+              <a href="/catalogue/EverSpan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
+                <Download size={16} aria-hidden="true" /><span>Download Catalogue</span>
+              </a>
             </nav>
           </div>
 
@@ -272,7 +244,7 @@ export function SiteHeader() {
 
         {mobileOpen ? (
           <nav className="es-mobile-panel" aria-label="Mobile navigation">
-            <Link className="es-mobile-direct-link" href="/" onClick={closeMenus}>Home</Link>
+            <Link className="es-mobile-direct-link" href="/#home" onClick={closeMenus}>Home</Link>
             <details className="es-mobile-disclosure">
               <summary>Company <ChevronDown size={16} /></summary>
               <DropdownLinkList items={companyLinks} close={closeMenus} />
@@ -286,15 +258,13 @@ export function SiteHeader() {
                 </div>
               ))}
             </details>
-            <details className="es-mobile-disclosure">
-              <summary>Calculator <ChevronDown size={16} /></summary>
-              <DropdownLinkList items={calculatorLinks} close={closeMenus} />
-            </details>
-            <details className="es-mobile-disclosure">
-              <summary>View Catalogue <ChevronDown size={16} /></summary>
-              {catalogueLinks.map((item) => <a key={item.name} href={item.href} target="_blank" rel="noreferrer" onClick={closeMenus}>{item.name}</a>)}
-            </details>
-            <a href="/#contact" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
+            <Link className="es-mobile-direct-link" href="/applications" onClick={closeMenus}>Applications</Link>
+            <Link className="es-mobile-direct-link" href="/#calculator" onClick={closeMenus}>Calculators</Link>
+            <Link className="es-mobile-direct-link" href="/contact" onClick={closeMenus}>Contact Us</Link>
+            <a href="/contact" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
+            <a href="/catalogue/EverSpan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
+              Download Catalogue <Download size={16} />
+            </a>
             <div className="es-mobile-contact-row">
               <a href={`tel:${siteConfig.phone}`} aria-label="Call Everspan"><Phone size={16} /> Call</a>
               <a href={`mailto:${siteConfig.email}`} aria-label="Email Everspan"><Mail size={16} /> Email</a>

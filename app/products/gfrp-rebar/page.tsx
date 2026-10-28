@@ -4,12 +4,13 @@ import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
 import { ProductCalculator } from "@/components/product-calculator";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { REBAR_CALCULATOR } from "@/lib/product-calculators";
 import { siteConfig } from "@/lib/site-data";
 
 export const metadata: Metadata = {
   title: "GFRP Rebar",
-  description: "Explore Everspan GFRP rebar for concrete reinforcement, including product benefits, technical properties, available sizes and an illustrative calculator.",
+  description: "Explore Everspan GFRP rebar for concrete reinforcement, including product benefits, technical properties, available sizes and an illustrative quantity calculator.",
 };
 
 const rebarSizes = [
@@ -190,13 +191,13 @@ export default function GfrpRebarPage() {
           <div className="calculator-section-intro">
             <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
             <h2 id="gfrp-calculator-heading">GFRP Rebar <span>calculator.</span></h2>
-            <p>Enter the bar diameter, length and quantity to view an illustrative estimate.</p>
+            <p>Enter the bar diameter, length and quantity to view an illustrative total length.</p>
           </div>
           <div className="gfrp-calculator-wrap">
             <ProductCalculator product={REBAR_CALCULATOR} />
           </div>
           <p className="calculator-global-disclaimer">
-            <strong>Preview disclaimer:</strong> All displayed rates, reference costs and savings are illustrative placeholders for design testing. They are not Everspan prices, engineering advice or a quotation. Actual prices must be confirmed by the client before the calculator is treated as commercially accurate; the formulas and benchmark rates also require client approval.
+            <strong>Preview disclaimer:</strong> This calculation multiplies the entered bar length by the number of bars. It does not provide prices or engineering advice; confirm specifications and quantities with the project design and product guidance.
           </p>
         </div>
       </section>
@@ -222,7 +223,10 @@ export default function GfrpRebarPage() {
             <p>Contact Everspan to discuss your project requirements and request a quote.</p>
           </div>
           <div className="gfrp-quote-actions">
-            <a className="button button--white" href={`mailto:${siteConfig.email}`}>
+            <a className="button button--white" href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent("Hi Everspan, I am interested in GFRP Rebar. Please share product and project details.")}`} target="_blank" rel="noreferrer">
+              <WhatsAppIcon size={19} /> Ask about GFRP Rebar on WhatsApp
+            </a>
+            <a className="button button--white" href="/contact">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>

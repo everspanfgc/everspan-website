@@ -1,0 +1,123 @@
+import { defineField, defineType } from "sanity";
+
+export const blogPost = defineType({
+  name: "blogPost",
+  title: "Blog Post",
+  type: "document",
+  groups: [
+    { name: "content", title: "Article", default: true },
+    { name: "seo", title: "Search & social" },
+  ],
+  fields: [
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "string",
+      group: "content",
+      description: "Use a clear article title. The website generates the URL from this title.",
+      validation: (Rule) => Rule.required().min(5).max(120),
+    }),
+    defineField({
+      name: "slug",
+      title: "URL slug",
+      type: "slug",
+      group: "content",
+      options: { source: "title", maxLength: 96 },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "coverImage",
+      title: "Cover image",
+      type: "image",
+      group: "content",
+      options: { hotspot: true },
+      description: "Upload a landscape image for article cards and the top of the article.",
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Image description (alt text)",
+          type: "string",
+          description: "Describe what is visible for visitors using assistive technology.",
+          validation: (Rule) => Rule.required().max(180),
+        }),
+      ],
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "excerpt",
+      title: "Short summary",
+      type: "text",
+      rows: 3,
+      group: "content",
+      validation: (Rule) => Rule.required().min(20).max(240),
+    }),
+    defineField({
+      name: "body",
+      title: "Article",
+      type: "blockContent",
+      group: "content",
+      description: "Write with the editor toolbar; use Heading 2 and Heading 3 to structure sections.",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "author",
+      title: "Author",
+      type: "string",
+      group: "content",
+      validation: (Rule) => Rule.required().max(80),
+    }),
+    defineField({
+      name: "category",
+      title: "Category",
+      type: "string",
+      group: "content",
+      options: {
+        list: ["Product information", "Applications", "Materials", "Project guidance"],
+      },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "publishedAt",
+      title: "Publication date",
+      type: "datetime",
+      group: "content",
+      initialValue: () => new Date().toISOString(),
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "seoTitle",
+      title: "SEO title",
+      type: "string",
+      group: "seo",
+      description: "Optional. When blank, the article title is used.",
+      validation: (Rule) => Rule.max(65),
+    }),
+    defineField({
+      name: "seoDescription",
+      title: "Meta description",
+      type: "text",
+      rows: 2,
+      group: "seo",
+      description: "Optional. When blank, the short summary is used.",
+      validation: (Rule) => Rule.max(160),
+    }),
+    defineField({
+      name: "socialImage",
+      title: "Social-sharing image",
+      type: "image",
+      group: "seo",
+      options: { hotspot: true },
+      fields: [
+        defineField({
+          name: "alt",
+          title: "Image description (alt text)",
+          type: "string",
+          validation: (Rule) => Rule.max(180),
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    select: { title: "title", subtitle: "category", media: "coverImage" },
+  },
+});

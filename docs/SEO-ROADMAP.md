@@ -4,18 +4,18 @@
 
 Do SEO for pages and facts that exist and can be substantiated. Everspan is a B2B construction-materials lead-generation site, not a store. Search work must support clear product discovery and qualified enquiries, not fabricate authority, availability, or measurable outcomes.
 
-The route tree currently contains only the homepage. The header advertises planned product and other routes, but those routes are not implemented. Avoid optimizing or submitting non-existent destinations as if they were live.
+The route tree includes the homepage, implemented product pages, contact, and Sanity-managed blog, FAQ, and application pages. Other header destinations remain planned and must not be treated as live until a route exists.
 
 ## Appropriate now: homepage and technical foundations
 
-These tasks can be considered for the live homepage, subject to client approval of the underlying information:
+These tasks apply to the live routes, subject to client approval of the underlying information:
 
-- Review the homepage title, description, Open Graph title/description, locale, robots directives, and metadata base. `app/layout.tsx` currently has site-wide metadata, including product/location wording; verify each claim and confirm the canonical production domain before treating it as final.
+- Review page titles, descriptions, Open Graph metadata, locale, robots directives, and metadata base. `app/layout.tsx` contains site-wide metadata, including product/location wording; verify each claim. The configured canonical production URL is `https://everspan.in`.
 - Make the homepage's purpose and enquiry path clear using factual, client-approved copy. Use one clear main heading, descriptive section headings, meaningful image alternatives, and visible contact actions.
 - Replace placeholder images with approved assets and use descriptive, accurate alt text. Do not keyword-stuff alt text or describe an image that is not present.
 - Check responsive rendering, accessibility, loading performance, image dimensions, keyboard behavior, and reduced-motion behavior as part of general technical quality.
-- Maintain correct status codes and avoid broken internal links. The menu currently points to routes not present in `app/`; create their pages before treating them as search landing pages. Until then, ensure navigation behavior is intentional and do not publish a sitemap listing those routes.
-- Confirm the public hostname and deployment before setting canonical URLs, Search Console properties, or production indexing. Keep any production-domain or tracking changes coordinated with the client.
+- Maintain correct status codes and avoid broken internal links. Only include implemented, canonical routes in the generated sitemap; do not treat planned menu links as live destinations.
+- Keep the generated canonical URLs, sitemap, and robots sitemap reference on `https://everspan.in`. Search Console properties, production indexing, and deployment verification are separate work.
 - Add privacy-conscious analytics/search measurement only after ownership, consent/privacy requirements, and client approval are clear.
 
 Do not promise rankings, traffic, leads, or SEO results. Do not publish unsupported comparative, geographic, certification, or performance claims.
@@ -26,11 +26,11 @@ Do not promise rankings, traffic, leads, or SEO results. Do not publish unsuppor
 |---|---|
 | Unique metadata, canonical URL, internal linking and indexable landing content for each product | Implemented page and approved product name, description, applications, specifications, images, claims, and enquiry path |
 | Product schema or other product-specific structured data | A real product detail page and complete, approved facts matching what users can see; do not use ecommerce price/availability fields without an approved real offer |
-| Blog/article SEO, article schema, author/date metadata, topic clusters, blog sitemap | Working blog routes/CMS and reviewed, original, approved articles with real authorship and publication dates |
+| Blog/article SEO, article schema, author/date metadata, topic clusters | Working blog routes and reviewed, original, approved articles with real authorship and publication dates |
 | FAQ content/schema and answer-engine targeting | A live FAQ or relevant page and client-approved answers to real questions; markup must match visible content |
 | Local landing pages, local business schema, local citations, service-area wording | Verified business identity, address/contact details, actual service areas, and approval for the intended local strategy |
 | Google Business Profile setup/verification and ongoing GBP maintenance | Separate client action and account access/ownership; not included in this coding task unless explicitly agreed |
-| Sitemap coverage for product/blog/resource pages | Those routes exist, are canonical, indexable, and ready for publication |
+| Sitemap coverage for product, blog, and application pages | The route exists, is canonical, indexable, and ready for publication; verify generated `out/sitemap.xml` after each build |
 | Link-building, ongoing content/technical SEO, reporting, recurring optimization | Explicit agreement on scope, ownership, budget, access, cadence, and success measures |
 | Project/case-study SEO, testimonials, trust or certification signals | Verifiable project/customer permission and approved records; never create illustrative evidence that looks real |
 

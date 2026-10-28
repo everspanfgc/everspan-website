@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { ProductCalculator } from "@/components/product-calculator";
+import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { CALCULATOR_PRODUCTS } from "@/lib/product-calculators";
 import type { CatalogueProduct } from "@/lib/product-catalogue";
 import { siteConfig } from "@/lib/site-data";
@@ -19,6 +20,8 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
     "gfrp-profile",
   ].includes(product.slug);
   const heroImageClassName = `gfrp-hero-image${containHeroImage ? " gfrp-hero-image--contain" : ""}${cropHeroImage ? ` gfrp-hero-image--${product.slug}` : ""}`;
+  const whatsappMessage = `Hi Everspan, I am interested in ${product.name}. Please share product and project details.`;
+  const whatsappHref = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 
   return (
     <main className="gfrp-rebar-page catalogue-product-page">
@@ -143,13 +146,13 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             <div className="calculator-section-intro">
               <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
               <h2 id={`${product.slug}-calculator`}>{product.name} <span>calculator.</span></h2>
-              <p>Enter your project details to view an illustrative estimate.</p>
+              <p>Enter project details to view an illustrative quantity preview.</p>
             </div>
             <div className="gfrp-calculator-wrap">
               <ProductCalculator product={calculator} />
             </div>
             <p className="calculator-global-disclaimer">
-              <strong>Preview disclaimer:</strong> Rates, reference costs and savings are illustrative placeholders. They are not Everspan prices, engineering advice or a quotation. Actual prices, formulas and reference rates require client approval.
+              <strong>Preview disclaimer:</strong> This calculation only multiplies the project inputs entered above; it does not provide prices, engineering advice or an approved dosage recommendation. Confirm specifications and dosage with the project design and product guidance.
             </p>
           </div>
         </section>
@@ -176,7 +179,10 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             <p>Contact Everspan to discuss your project requirements and request a quote.</p>
           </div>
           <div className="gfrp-quote-actions">
-            <a className="button button--white" href={`mailto:${siteConfig.email}`}>
+            <a className="button button--white" href={whatsappHref} target="_blank" rel="noreferrer">
+              <WhatsAppIcon size={19} /> Ask about this product on WhatsApp
+            </a>
+            <a className="button button--white" href="/contact">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>

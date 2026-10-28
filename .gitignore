@@ -2,8 +2,13 @@
 /.next
 /out
 /build
+/dist
 .DS_Store
 *.log
 .env*
 !.env.example
 .vercel/
+/tsconfig.tsbuildinfo
+/everspan-deploy.zip
+/tsconfig.tsbuildinfo
+/.sanity/runtime/

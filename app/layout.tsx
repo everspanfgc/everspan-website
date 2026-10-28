@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { siteConfig } from "@/lib/site-data";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { FloatingWhatsApp } from "@/components/floating-whatsapp";
+import { siteUrl } from "@/lib/sanity/config";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.website),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Everspan | GFRP & FRP Construction Products in Hubballi",
     template: "%s | Everspan",
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
     index: true,
     follow: true,
   },
+  alternates: { canonical: "/" },
 };
 
 export const viewport: Viewport = {
