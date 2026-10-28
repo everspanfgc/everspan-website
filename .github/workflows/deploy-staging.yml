@@ -1,0 +1,80 @@
+name: Build and Stage Everspan
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: everspan-staging
+  cancel-in-progress: false
+
+jobs:
+  build-and-stage:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static website
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: cmpbwv81
+          NEXT_PUBLIC_SANITY_DATASET: production
+          NEXT_PUBLIC_SANITY_API_VERSION: '2025-02-19'
+          NEXT_PUBLIC_SITE_URL: https://everspan.in
+        run: |
+          npm run build
+          test -f out/index.html
+          echo "STATIC_BUILD_OK"
+
+      - name: Configure SSH
+        env:
+          HOSTING_SSH_PRIVATE_KEY: ${{ secrets.HOSTING_SSH_PRIVATE_KEY }}
+          HOSTING_KNOWN_HOSTS: ${{ secrets.HOSTING_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          test -n "$HOSTING_SSH_PRIVATE_KEY"
+          test -n "$HOSTING_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$HOSTING_SSH_PRIVATE_KEY" > ~/.ssh/everspan_github_actions
+          printf '%s\n' "$HOSTING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/everspan_github_actions ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/everspan_github_actions > /dev/null
+          ssh-keygen -F 190.92.174.187 -f ~/.ssh/known_hosts > /dev/null
+          echo "SSH_CONFIGURATION_OK"
+
+      - name: Create staging directory
+        run: |
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            'mkdir -p ~/everspan-staging && echo STAGING_DIRECTORY_OK'
+
+      - name: Upload static files to staging
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/everspan_github_actions -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22" \
+            out/ everspan3@190.92.174.187:~/everspan-staging/
+
+      - name: Verify staged files
+        run: |
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes \
+            -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            'test -s ~/everspan-staging/index.html && echo STAGING_DEPLOY_OK && du -sh ~/everspan-staging'
