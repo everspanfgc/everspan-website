@@ -1,0 +1,382 @@
+name: Publish Sanity content and deploy Everspan
+
+on:
+  repository_dispatch:
+    types: [sanity-publish]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Deployment destination
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      expected_manifest: ${{ steps.manifest.outputs.expected_manifest }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Require the protected main branch
+        run: test "$GITHUB_REF" = refs/heads/main
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and validate the published Sanity export
+        env:
+          NEXT_PUBLIC_SANITY_PROJECT_ID: cmpbwv81
+          NEXT_PUBLIC_SANITY_DATASET: production
+          NEXT_PUBLIC_SANITY_API_VERSION: '2025-02-19'
+          NEXT_PUBLIC_SITE_URL: https://everspan.in
+        run: |
+          set -eu
+          npm run build
+          npm run validate:export -- --write-manifest="$RUNNER_TEMP/export-manifest.txt"
+
+      - name: Publish the validated export manifest
+        id: manifest
+        run: |
+          set -eu
+          entries="$(paste -sd ' ' "$RUNNER_TEMP/export-manifest.txt")"
+          echo "expected_manifest=$entries" >> "$GITHUB_OUTPUT"
+
+      - name: Upload validated static export
+        uses: actions/upload-artifact@v4
+        with:
+          name: everspan-static-export
+          path: out/
+          if-no-files-found: error
+          retention-days: 1
+
+  staging:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'staging' }}
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: everspan-staging
+      cancel-in-progress: false
+    steps:
+      - name: Download validated export
+        uses: actions/download-artifact@v4
+        with:
+          name: everspan-static-export
+          path: out
+
+      - name: Configure SSH
+        env:
+          HOSTING_SSH_PRIVATE_KEY: ${{ secrets.HOSTING_SSH_PRIVATE_KEY }}
+          HOSTING_KNOWN_HOSTS: ${{ secrets.HOSTING_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          test -n "$HOSTING_SSH_PRIVATE_KEY"
+          test -n "$HOSTING_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$HOSTING_SSH_PRIVATE_KEY" > ~/.ssh/everspan_github_actions
+          printf '%s\n' "$HOSTING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/everspan_github_actions ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/everspan_github_actions > /dev/null
+          ssh-keygen -F 190.92.174.187 -f ~/.ssh/known_hosts > /dev/null
+          echo "SSH_CONFIGURATION_OK"
+
+      - name: Create staging directory
+        run: |
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            'mkdir -p "$HOME/everspan-staging"'
+
+      - name: Upload validated export to staging
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/everspan_github_actions -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22" \
+            out/ everspan3@190.92.174.187:~/everspan-staging/
+
+      - name: Verify the staged deployment
+        env:
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.expected_manifest }}
+        run: |
+          set -eu
+          for entry in $EXPECTED_MANIFEST; do
+            [[ "$entry" =~ ^(blog|application|product):[a-z0-9]+(-[a-z0-9]+)*$ || "$entry" =~ ^asset:[A-Za-z0-9._/-]+$ ]]
+          done
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $EXPECTED_MANIFEST" <<'REMOTE'
+          set -eu
+          stage="$HOME/everspan-staging"
+          test -s "$stage/index.html"
+          test -s "$stage/sitemap.xml"
+          test -s "$stage/robots.txt"
+          for entry in "$@"; do
+            case "$entry" in
+              product:*) test -s "$stage/products/${entry#product:}/index.html" ;;
+              blog:*) test -s "$stage/blogs/${entry#blog:}/index.html" ;;
+              application:*) test -s "$stage/applications/${entry#application:}/index.html" ;;
+              asset:*) test -s "$stage/${entry#asset:}" ;;
+              *) exit 1 ;;
+            esac
+          done
+          echo STAGING_DEPLOY_OK
+          REMOTE
+
+  production:
+    if: ${{ github.event_name == 'repository_dispatch' || (github.event_name == 'workflow_dispatch' && inputs.target == 'production') }}
+    needs: build
+    runs-on: ubuntu-latest
+    concurrency:
+      group: everspan-production
+      cancel-in-progress: false
+    steps:
+      - name: Download validated export
+        uses: actions/download-artifact@v4
+        with:
+          name: everspan-static-export
+          path: out
+
+      - name: Configure SSH
+        env:
+          HOSTING_SSH_PRIVATE_KEY: ${{ secrets.HOSTING_SSH_PRIVATE_KEY }}
+          HOSTING_KNOWN_HOSTS: ${{ secrets.HOSTING_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          test -n "$HOSTING_SSH_PRIVATE_KEY"
+          test -n "$HOSTING_KNOWN_HOSTS"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$HOSTING_SSH_PRIVATE_KEY" > ~/.ssh/everspan_github_actions
+          printf '%s\n' "$HOSTING_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/everspan_github_actions ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/everspan_github_actions > /dev/null
+          ssh-keygen -F 190.92.174.187 -f ~/.ssh/known_hosts > /dev/null
+          echo "SSH_CONFIGURATION_OK"
+
+      - name: Prepare a unique production release
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $RELEASE_ID" <<'REMOTE'
+          set -eu
+          release_id="$1"
+          case "$release_id" in *[!0-9-]*|'') exit 1 ;; esac
+          release="$HOME/everspan-release-$release_id"
+          current="$HOME/public_html"
+          test ! -e "$release"
+          test ! -L "$release"
+          test -d "$current"
+          test ! -L "$current"
+          printf '%s\n' "Existing public_html top-level entries:"
+          find "$current" -mindepth 1 -maxdepth 1 -print
+          mkdir "$release"
+          for entry in "$current"/.[!.]* "$current"/..?*; do
+            if [ -e "$entry" ] || [ -L "$entry" ]; then
+              cp -a -- "$entry" "$release/"
+            fi
+          done
+          for entry in "$current/cgi-bin" "$current/error_docs" "$current/php.ini" "$current/web.config"; do
+            if [ -e "$entry" ] || [ -L "$entry" ]; then
+              cp -a -- "$entry" "$release/"
+            fi
+          done
+          echo "PRODUCTION_RELEASE_DIRECTORY_READY"
+          REMOTE
+
+      - name: Upload export to the unique release directory
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/everspan_github_actions -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22" \
+            --exclude='.*' --exclude='cgi-bin' --exclude='error_docs' --exclude='php.ini' --exclude='web.config' \
+            out/ "everspan3@190.92.174.187:~/everspan-release-$RELEASE_ID/"
+
+      - name: Verify the remote release before promotion
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.expected_manifest }}
+        run: |
+          set -eu
+          for entry in $EXPECTED_MANIFEST; do
+            [[ "$entry" =~ ^(blog|application|product):[a-z0-9]+(-[a-z0-9]+)*$ || "$entry" =~ ^asset:[A-Za-z0-9._/-]+$ ]]
+          done
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $RELEASE_ID $EXPECTED_MANIFEST" <<'REMOTE'
+          set -eu
+          release_id="$1"
+          shift
+          case "$release_id" in *[!0-9-]*|'') exit 1 ;; esac
+          release="$HOME/everspan-release-$release_id"
+          test -s "$release/index.html"
+          test -s "$release/sitemap.xml"
+          test -s "$release/robots.txt"
+          for entry in "$@"; do
+            case "$entry" in
+              product:*) test -s "$release/products/${entry#product:}/index.html" ;;
+              blog:*) test -s "$release/blogs/${entry#blog:}/index.html" ;;
+              application:*) test -s "$release/applications/${entry#application:}/index.html" ;;
+              asset:*) test -s "$release/${entry#asset:}" ;;
+              *) exit 1 ;;
+            esac
+          done
+          if [ -e "$HOME/public_html/.htaccess" ]; then
+            test -s "$release/.htaccess"
+            cmp -s "$HOME/public_html/.htaccess" "$release/.htaccess"
+          fi
+          if [ -e "$HOME/public_html/.well-known" ]; then
+            test -d "$release/.well-known"
+          fi
+          for name in cgi-bin error_docs; do
+            if [ -e "$HOME/public_html/$name" ]; then
+              test -d "$release/$name"
+            fi
+          done
+          for name in php.ini web.config; do
+            if [ -e "$HOME/public_html/$name" ]; then
+              test -f "$release/$name"
+              cmp -s "$HOME/public_html/$name" "$release/$name"
+            fi
+          done
+          echo "PRODUCTION_RELEASE_VERIFIED"
+          REMOTE
+
+      - name: Promote the verified release
+        id: promote
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $RELEASE_ID" <<'REMOTE'
+          set -eu
+          release_id="$1"
+          case "$release_id" in *[!0-9-]*|'') exit 1 ;; esac
+          current="$HOME/public_html"
+          release="$HOME/everspan-release-$release_id"
+          backup="$HOME/everspan-rollback-$release_id"
+          failed="$HOME/everspan-failed-$release_id"
+          test -d "$current"
+          test ! -L "$current"
+          test -d "$release"
+          test ! -e "$backup"
+          test ! -L "$backup"
+          test ! -e "$failed"
+          test ! -L "$failed"
+          rollback_on_error() {
+            result=$?
+            trap - ERR HUP INT TERM
+            set +e
+            if [ -d "$backup" ]; then
+              if [ -e "$current" ] || [ -L "$current" ]; then
+                mv "$current" "$failed"
+              fi
+              mv "$backup" "$current"
+            fi
+            exit "$result"
+          }
+          trap rollback_on_error ERR HUP INT TERM
+          mv "$current" "$backup"
+          mv "$release" "$current"
+          trap - ERR HUP INT TERM
+          echo "PRODUCTION_PROMOTION_OK"
+          REMOTE
+
+      - name: Smoke-test production
+        id: smoke
+        env:
+          EXPECTED_MANIFEST: ${{ needs.build.outputs.expected_manifest }}
+        run: |
+          set -eu
+          check_url() {
+            curl --fail --silent --show-error --location \
+              --retry 5 --retry-all-errors --retry-delay 3 \
+              --output /dev/null "$1"
+            echo "HTTP_OK $1"
+          }
+          check_url https://everspan.in/
+          check_url https://everspan.in/sitemap.xml
+          for entry in $EXPECTED_MANIFEST; do
+            if [[ "$entry" =~ ^product:([a-z0-9]+(-[a-z0-9]+)*)$ ]]; then
+              check_url "https://everspan.in/products/${BASH_REMATCH[1]}/"
+            fi
+          done
+
+      - name: Restore the prior production directory after a failed promotion or smoke test
+        if: ${{ always() && steps.promote.outcome != 'skipped' && steps.promote.outcome != 'cancelled' && (steps.promote.outcome == 'failure' || steps.smoke.outcome == 'failure') }}
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $RELEASE_ID" <<'REMOTE'
+          set -eu
+          release_id="$1"
+          case "$release_id" in *[!0-9-]*|'') exit 1 ;; esac
+          current="$HOME/public_html"
+          backup="$HOME/everspan-rollback-$release_id"
+          failed="$HOME/everspan-failed-$release_id"
+          if [ -d "$backup" ]; then
+            if [ -e "$current" ] || [ -L "$current" ]; then
+              test ! -e "$failed"
+              mv "$current" "$failed"
+            fi
+            mv "$backup" "$current"
+            echo "PRODUCTION_ROLLBACK_OK"
+          else
+            echo "No prior production directory was moved; rollback was not needed."
+          fi
+          REMOTE
+
+      - name: Retain the five newest automatic rollback backups
+        if: ${{ success() }}
+        env:
+          RELEASE_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          ssh -i ~/.ssh/everspan_github_actions \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            -p 22 everspan3@190.92.174.187 \
+            "bash -s -- $RELEASE_ID" <<'REMOTE'
+          set -eu
+          release_id="$1"
+          case "$release_id" in *[!0-9-]*|'') exit 1 ;; esac
+          current_backup="$HOME/everspan-rollback-$release_id"
+          test -d "$current_backup"
+          count=0
+          for backup in $(ls -1dt "$HOME"/everspan-rollback-* 2>/dev/null || true); do
+            case "$backup" in "$HOME"/everspan-rollback-*) ;; *) continue ;; esac
+            if [ -d "$backup" ] && [ ! -L "$backup" ]; then
+              count=$((count + 1))
+              if [ "$count" -gt 5 ]; then
+                rm -rf -- "$backup"
+              fi
+            fi
+          done
+          echo "ROLLBACK_RETENTION_OK newest=5"
+          REMOTE

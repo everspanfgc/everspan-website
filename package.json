@@ -6,6 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "lint": "next lint",
+    "validate:export": "node scripts/validate-sanity-export.mjs",
     "studio": "sanity dev",
     "studio:build": "sanity build",
     "studio:deploy": "sanity deploy"

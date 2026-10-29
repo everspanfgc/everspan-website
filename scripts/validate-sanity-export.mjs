@@ -1,0 +1,234 @@
+import { createClient } from "@sanity/client";
+import { readFile, readdir, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import process from "node:process";
+
+const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "cmpbwv81";
+const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2025-02-19";
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://everspan.in").replace(/\/$/, "");
+const exportDirectory = path.resolve("out");
+const client = createClient({ projectId, dataset, apiVersion, perspective: "published", useCdn: false });
+
+const [posts, applications, faqs] = await Promise.all([
+  client.fetch(`*[_type == "blogPost"]{
+    _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref,
+    excerpt, body, author, category, publishedAt
+  }`),
+  client.fetch(`*[_type == "application"]{
+    _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref, category
+  }`),
+  client.fetch(`*[_type == "faq"]{_id, question, answer, category}`),
+]);
+
+function assert(condition, message) {
+  if (!condition) throw new Error(message);
+}
+
+function validateSlugs(documents, type) {
+  const slugs = new Set();
+  for (const document of documents) {
+    assert(!document._id.startsWith("drafts.") && !document._id.startsWith("versions."),
+      `${type} query returned a non-published document.`);
+    assert(typeof document.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(document.slug),
+      `Published ${type} "${document._id}" has a missing or invalid slug.`);
+    assert(!slugs.has(document.slug), `Published ${type} documents share the slug "${document.slug}".`);
+    slugs.add(document.slug);
+  }
+  return [...slugs];
+}
+
+for (const post of posts) {
+  assert(post.title && post.coverAsset && post.excerpt && post.body?.length && post.author && post.category && post.publishedAt,
+    `Published blog post "${post._id}" is missing a field required by the website.`);
+}
+for (const application of applications) {
+  assert(application.title && application.coverAsset && application.category,
+    `Published application "${application._id}" is missing a field required by the website.`);
+}
+for (const faq of faqs) {
+  assert(faq.question && faq.answer?.length && faq.category,
+    `Published FAQ "${faq._id}" is missing a field required by the website.`);
+}
+
+const blogSlugs = validateSlugs(posts, "blog post");
+const applicationSlugs = validateSlugs(applications, "application");
+
+async function assertExactCmsRouteDirectories(section, expectedSlugs) {
+  const entries = await readdir(path.join(exportDirectory, section), { withFileTypes: true });
+  const actualSlugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
+  const expected = [...expectedSlugs].sort();
+  assert(actualSlugs.length === expected.length && actualSlugs.every((slug, index) => slug === expected[index]),
+    `Generated ${section} routes do not match the currently published Sanity documents.`);
+}
+
+async function exists(filePath) {
+  try {
+    const entry = await stat(filePath);
+    return entry.isFile() && entry.size > 0;
+  } catch {
+    return false;
+  }
+}
+
+function exportFileForRoute(route) {
+  const normalized = decodeURIComponent(route).replace(/^\/+|\/+$/g, "");
+  return path.join(exportDirectory, normalized, "index.html");
+}
+
+async function readExport(route) {
+  const file = exportFileForRoute(route);
+  assert(await exists(file), `Expected generated page is missing: ${route}`);
+  return readFile(file, "utf8");
+}
+
+function escapeHtml(value) {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#x27;");
+}
+
+assert(await exists(path.join(exportDirectory, "index.html")), "Static export is missing out/index.html.");
+assert(await exists(path.join(exportDirectory, "sitemap.xml")), "Static export is missing out/sitemap.xml.");
+assert(await exists(path.join(exportDirectory, "robots.txt")), "Static export is missing out/robots.txt.");
+
+const productCatalogue = await readFile("lib/product-catalogue.ts", "utf8");
+const productSlugs = [...productCatalogue.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)].map((match) => match[1]);
+const productImages = [...productCatalogue.matchAll(/\bimage:\s*"\/([^"]+)"/g)].map((match) => match[1]);
+assert(productSlugs.length === 14, `Expected 14 catalogue product routes; found ${productSlugs.length}.`);
+assert(new Set(productSlugs).size === productSlugs.length, "Catalogue product routes contain duplicate slugs.");
+const productRoutes = ["gfrp-rebar", ...productSlugs];
+assert(new Set(productRoutes).size === 15, "Expected 15 unique product routes.");
+
+for (const route of productRoutes) {
+  await readExport(`/products/${route}/`);
+}
+
+const requiredAssets = [...new Set([
+  "catalogue/EverSpan_Catalogue.pdf",
+  "images/everspan-logo.png",
+  "images/products/product-placeholder.svg",
+  "images/products/gfrp-rebar/hero.jpg",
+  ...new Set(productImages),
+])];
+for (const asset of requiredAssets) {
+  assert(await exists(path.join(exportDirectory, asset)), `Required exported asset is missing: ${asset}`);
+}
+
+const homepage = await readExport("/");
+const blogListing = await readExport("/blogs/");
+const applicationListing = await readExport("/applications/");
+const faqListing = await readExport("/faqs/");
+await assertExactCmsRouteDirectories("blogs", blogSlugs);
+await assertExactCmsRouteDirectories("applications", applicationSlugs);
+
+for (const post of posts) {
+  const detail = await readExport(`/blogs/${post.slug}/`);
+  assert(detail.includes(escapeHtml(post.title)), `Published blog post is missing from its generated detail page: ${post.slug}`);
+  assert(blogListing.includes(escapeHtml(post.title)), `Published blog post is missing from the blog listing: ${post.slug}`);
+}
+for (const post of posts.slice(0, 3)) {
+  assert(homepage.includes(escapeHtml(post.title)), `Published blog post is missing from the homepage highlights: ${post.slug}`);
+}
+for (const application of applications) {
+  const detail = await readExport(`/applications/${application.slug}/`);
+  assert(detail.includes(escapeHtml(application.title)), `Published application is missing from its generated detail page: ${application.slug}`);
+  assert(applicationListing.includes(escapeHtml(application.title)), `Published application is missing from the applications listing: ${application.slug}`);
+}
+for (const faq of faqs) {
+  assert(faqListing.includes(escapeHtml(faq.question)), `Published FAQ is missing from the generated FAQ page: ${faq._id}`);
+}
+
+const sitemap = await readFile(path.join(exportDirectory, "sitemap.xml"), "utf8");
+const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].replaceAll("&amp;", "&"));
+const sitemapPaths = sitemapUrls.map((url) => new URL(url).pathname);
+assert(sitemapPaths.includes("/"), "Sitemap is missing the homepage.");
+for (const route of productRoutes) {
+  assert(sitemapPaths.includes(`/products/${route}/`), `Sitemap is missing product route: ${route}`);
+}
+for (const slug of blogSlugs) {
+  assert(sitemapPaths.includes(`/blogs/${slug}/`), `Sitemap is missing published blog route: ${slug}`);
+}
+for (const slug of applicationSlugs) {
+  assert(sitemapPaths.includes(`/applications/${slug}/`), `Sitemap is missing published application route: ${slug}`);
+}
+const sitemapBlogSlugs = sitemapPaths.filter((route) => route.startsWith("/blogs/") && route !== "/blogs/")
+  .map((route) => route.split("/")[2]);
+const sitemapApplicationSlugs = sitemapPaths.filter((route) => route.startsWith("/applications/") && route !== "/applications/")
+  .map((route) => route.split("/")[2]);
+assert(sitemapBlogSlugs.length === blogSlugs.length && blogSlugs.every((slug) => sitemapBlogSlugs.includes(slug)),
+  "Sitemap contains stale or duplicate blog routes.");
+assert(sitemapApplicationSlugs.length === applicationSlugs.length && applicationSlugs.every((slug) => sitemapApplicationSlugs.includes(slug)),
+  "Sitemap contains stale or duplicate application routes.");
+
+async function collectHtmlFiles(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = [];
+  for (const entry of entries) {
+    const fullPath = path.join(directory, entry.name);
+    if (entry.isDirectory()) files.push(...await collectHtmlFiles(fullPath));
+    else if (entry.isFile() && entry.name.endsWith(".html")) files.push(fullPath);
+  }
+  return files;
+}
+
+const htmlFiles = await collectHtmlFiles(exportDirectory);
+const exportedHtml = await Promise.all(htmlFiles.map((file) => readFile(file, "utf8")));
+const siteOrigin = new URL(siteUrl).origin;
+let checkedInternalLinks = 0;
+for (let index = 0; index < htmlFiles.length; index += 1) {
+  const source = htmlFiles[index];
+  const html = exportedHtml[index];
+  const relativeDirectory = path.relative(exportDirectory, path.dirname(source)).replaceAll(path.sep, "/");
+  const sourceUrl = new URL(`/${relativeDirectory ? `${relativeDirectory}/` : ""}`, siteOrigin);
+  for (const match of html.matchAll(/\b(?:href|src|action|poster)\s*=\s*["']([^"'<>]+)["']/gi)) {
+    const reference = match[1].trim();
+    if (!reference || reference.startsWith("#") || /^(?:data:|mailto:|tel:|javascript:)/i.test(reference)) continue;
+    let target;
+    try {
+      target = new URL(reference, sourceUrl);
+    } catch {
+      throw new Error(`Invalid local link in ${path.relative(exportDirectory, source)}: ${reference}`);
+    }
+    if (target.origin !== siteOrigin) continue;
+
+    let pathname;
+    try {
+      pathname = decodeURIComponent(target.pathname);
+    } catch {
+      throw new Error(`Invalid URL encoding in ${path.relative(exportDirectory, source)}: ${reference}`);
+    }
+    let targetPath = path.join(exportDirectory, pathname.replace(/^\/+/, ""));
+    if (pathname.endsWith("/")) targetPath = path.join(targetPath, "index.html");
+    else if (!(await exists(targetPath)) && await exists(path.join(targetPath, "index.html"))) {
+      targetPath = path.join(targetPath, "index.html");
+    }
+    assert(await exists(targetPath), `Broken internal link in ${path.relative(exportDirectory, source)}: ${reference}`);
+    checkedInternalLinks += 1;
+  }
+}
+
+for (const route of productRoutes) {
+  const link = `href="/products/${route}/"`;
+  assert(exportedHtml.some((html) => html.includes(link)), `No generated page links to product route: ${route}`);
+}
+
+const manifestFileArgument = process.argv.find((argument) => argument.startsWith("--write-manifest="));
+if (manifestFileArgument) {
+  const manifestFile = manifestFileArgument.slice("--write-manifest=".length);
+  const manifestEntries = [
+    ...productRoutes.map((slug) => `product:${slug}`),
+    ...blogSlugs.map((slug) => `blog:${slug}`),
+    ...applicationSlugs.map((slug) => `application:${slug}`),
+    ...requiredAssets.map((asset) => `asset:${asset}`),
+  ];
+  await writeFile(manifestFile, manifestEntries.join("\n") + "\n", "utf8");
+}
+
+console.log(`SANITY_EXPORT_OK blogPosts=${posts.length} applications=${applications.length} faqs=${faqs.length}`);
+console.log(`PRODUCT_ROUTES_OK count=${productRoutes.length}`);
+console.log(`SITEMAP_OK cmsRoutes=${blogSlugs.length + applicationSlugs.length}`);
+console.log(`INTERNAL_LINKS_OK checked=${checkedInternalLinks} htmlFiles=${htmlFiles.length}`);

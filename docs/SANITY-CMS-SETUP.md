@@ -34,13 +34,77 @@ Studio deployment is separate from website hosting and does not change `everspan
 
 The Next.js frontend is configured for static export. Run `npm run build`; Next.js fetches published content from Sanity and writes the site to `out/`. The export includes published blog and application detail pages for the slugs returned by the existing Sanity queries, CMS listings, homepage blog highlights, FAQs, and generated sitemap and robots files. Sanity images use direct CDN URLs, and Next.js image optimization is disabled so image requests do not depend on a Next.js server.
 
-The static website does not have runtime API routes, on-demand revalidation, or a persistent Next.js server. A published, edited, unpublished, or deleted Sanity document is reflected on the website only after a fresh successful build and deployment. The five-minute cache/revalidation behavior and `/api/revalidate` webhook endpoint do not apply to this static architecture.
+The static website does not have runtime API routes, on-demand revalidation, or a persistent Next.js server. A published, edited, unpublished, or deleted Sanity document is reflected on the website only after a fresh successful build and deployment. The Sanity publishing workflow rebuilds and validates the export before any upload. It checks every published CMS document, generated listing and detail page, sitemap entry, product route, required local asset, and internal HTML link. A Sanity query failure, incomplete published document, missing page, or stale CMS sitemap route fails the build before deployment.
 
-The intended website host remains the existing Hosting.com Starter plan, serving the contents of `out/` from `public_html`. Build automation, secure uploads, atomic promotion/rollback, and Sanity-triggered rebuilds are not configured in this stage. Do not configure a webhook or upload the export as part of this setup. A later automation stage must ensure that a failed build cannot replace the current website with partial output and that unpublishing or changing a slug removes obsolete exported files.
+See [CONTENT-PUBLISHING.md](./CONTENT-PUBLISHING.md) for the staging-first workflow, one-time GitHub token and Sanity webhook setup, and production rollback behavior.
+
+The production host remains the existing Hosting.com account, serving `public_html`. The workflow `.github/workflows/publish-sanity-production.yml` supports a manual staging/production choice and a `repository_dispatch` event named `sanity-publish`. Repository dispatch always deploys production; pushes to `main` do not deploy production. The workflow's production job is serialized, uploads only to a unique release directory, preserves existing top-level hidden host files and known Hosting.com configuration entries, validates the release, promotes it, and performs HTTP checks on the homepage, product routes, and sitemap. If promotion or an HTTP smoke check fails, it restores the prior `public_html`. The five newest automatic rollback directories are retained. The workflow never targets `public_html-backup-20261029`.
 
 The canonical public URL is `https://everspan.in`. Set `NEXT_PUBLIC_SITE_URL` to that value for production builds so page metadata, structured data, sitemap URLs, and the robots sitemap reference use the production origin.
 
-For static export verification, inspect `out/` after a successful build. Check the home page and static routes, published blog/application detail pages, `sitemap.xml`, `robots.txt`, local public assets, and the direct Sanity CDN image URLs. Live uploads, DNS changes, Studio publishing, and end-to-end automated rebuild behavior are outside this stage.
+## Automatic publish setup (one time)
+
+Do this staging test before enabling the Sanity webhook. The first manual workflow run should target staging; it does not modify `public_html`.
+
+### 1. Create a repository-scoped GitHub token
+
+1. In GitHub, open **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+2. Set the resource owner to `everspanfgc`, restrict repository access to **everspan-website** only, and choose an expiration.
+3. Under **Repository permissions**, grant only **Contents: Read and write**. No organization permissions or other repository permissions are needed.
+4. Generate the token and store it in an approved password manager. Do not commit it, put it in `.env.local`, or paste it into a chat or build variable.
+5. To rotate it, create a replacement token, update the Sanity webhook's `Authorization` header value, verify a staging run, and then revoke the old token in GitHub's token settings.
+
+### 2. Run the staging verification
+
+1. Open this repository's **Actions** tab and select **Publish Sanity content and deploy Everspan**.
+2. Choose **Run workflow**, select branch `main`, choose target **staging**, and start it.
+3. Confirm the build logs report `SANITY_EXPORT_OK`, `PRODUCT_ROUTES_OK`, `SITEMAP_OK`, and `INTERNAL_LINKS_OK`, then confirm the staging job reports `STAGING_DEPLOY_OK`.
+4. The job checks the staged homepage, all 15 product pages, the current published blog/application routes, sitemap, robots file, catalogue PDF, logo, product images, and placeholder on the hosting account. It does not change `public_html`.
+
+The staging folder is `~/everspan-staging`. No staging HTTP hostname has been verified; if the Hosting.com account provides a preview URL, the owner can additionally inspect it in a browser. Do not configure the Sanity webhook until the staging run succeeds.
+
+### 3. Configure the Sanity webhook
+
+In the Sanity project, open **Manage → API → Webhooks → Create webhook** and use:
+
+| Setting | Value |
+| --- | --- |
+| Name | Everspan published content |
+| URL | `https://api.github.com/repos/everspanfgc/everspan-website/dispatches` |
+| Dataset | `production` |
+| Trigger on | Create, Update, Delete |
+| Include drafts | Disabled |
+| Include all versions | Disabled |
+| HTTP method | `POST` |
+| Header `Authorization` | Enter the literal `Bearer`, one space, then paste the fine-grained token directly into Sanity |
+| Header `Accept` | `application/vnd.github+json` |
+| Header `X-GitHub-Api-Version` | `2022-11-28` |
+| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application"]` |
+| Projection (GROQ) | See below |
+
+Enter the token directly into the Sanity webhook's `Authorization` header value. Sanity sends webhook projections as JSON with `Content-Type: application/json`; do not configure a form-encoded body. The project schema type names are `blogPost`, `faq`, and `application`.
+
+Use this projection:
+
+```groq
+{
+  "event_type": "sanity-publish",
+  "client_payload": {
+    "document_type": coalesce(after()._type, before()._type),
+    "document_id": coalesce(after()._id, before()._id)
+  }
+}
+```
+
+The filter and projection use Sanity webhook GROQ's `before()` and `after()` functions. Save/validate them in Sanity's webhook editor before creating the webhook. Sanity's default draft/version exclusions mean draft-only edits do not dispatch. Publishing and subsequent published updates dispatch; unpublishing/deleting the published document dispatches a delete event using `before()`. Each event queues a new static build, so removed content and old slug routes are omitted from the next validated export.
+
+### 4. Publishing and production safety
+
+After the webhook is enabled, publishing a supported blog post, FAQ, or application in Sanity automatically sends the repository dispatch. The dispatch builds from `main` and deploys to production only after the published Sanity dataset and static export pass validation. A normal push to `main` does not deploy production. Manual workflow runs default to staging; production is a separate manual choice and should only be used when intentionally requested.
+
+Production deployment uploads to a unique `~/everspan-release-<run-id>-<attempt>` directory, copies hidden host configuration from the current `public_html`, verifies required pages/assets, and then moves the existing document root to a uniquely named `~/everspan-rollback-*` backup before promoting the release. A failed switch restores the prior root in the remote promotion script. A failed HTTP smoke check also triggers a rollback. On successful smoke checks the workflow keeps the five newest automatic rollback backup directories; the separately named `public_html-backup-20261029` is outside the retention pattern and is never modified. The release approach does not change DNS or upload directly over live files.
+
+Host-side behavior cannot be confirmed until the staging run succeeds: SSH access/secrets, the actual `public_html` directory type and permissions, the effect of preserving its hidden files, available disk space for a release plus rollback copy, and any Hosting.com-specific configuration outside top-level hidden files. The production workflow intentionally stops if `public_html` is missing or is a symlink rather than a real directory. Resolve any host-layout issue before the first production dispatch; never rename hosting folders manually as part of normal publishing.
 
 ## Content entry guidance
 
@@ -52,4 +116,4 @@ For static export verification, inspect `out/` after a successful build. Check t
 
 ## Verification boundaries
 
-Local builds can validate static generation and query the published Sanity dataset without modifying it. Studio sign-in/deployment and actual production publish-to-upload automation require separate access and later implementation. Do not claim automatic publishing is active until a rebuild-and-deploy workflow has been implemented and verified end to end.
+Local builds can validate static generation and query the published Sanity dataset without modifying it. The automation is not active until the owner completes the documented staging test and configures the Sanity webhook. Studio sign-in/deployment and hosting access are separate owner-controlled steps.
