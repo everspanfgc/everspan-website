@@ -346,6 +346,8 @@ function CalculatorSection() {
     rebar: Layers3,
     fiber: Feather,
     admixture: FlaskConical,
+    profile: Shapes,
+    "bent-elements": DraftingCompass,
   } satisfies Record<ProductId, LucideIcon>;
 
   return (

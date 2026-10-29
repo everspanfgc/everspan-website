@@ -60,7 +60,7 @@ const productGroups: ProductGroup[] = [
 
 const companyLinks: ProductLink[] = [
   { name: "About Us", href: "/#about" },
-  { name: "Resources", href: "/resources" },
+  { name: "Resources", href: "/#insights" },
   { name: "Blogs", href: "/blogs" },
   { name: "FAQs", href: "/faqs" },
 ];
@@ -232,7 +232,7 @@ export function SiteHeader() {
         </div>
 
         {searchOpen ? (
-          <form className="es-search-panel" action="/products" method="get" role="search" onSubmit={() => { setSearchOpen(false); setMobileOpen(false); }}>
+          <form className="es-search-panel" action="/#products" method="get" role="search">
             <label htmlFor="everspan-site-search">Search products and resources</label>
             <div className="es-search-field-row">
               <Search size={18} aria-hidden="true" />

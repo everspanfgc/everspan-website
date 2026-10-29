@@ -11,7 +11,9 @@ import { siteConfig } from "@/lib/site-data";
 const products: Record<string, string> = {
   rebar: "GFRP Rebar",
   fiber: "Concrete Reinforcement Fibers",
-  admixture: "Cement Admixture",
+  admixture: "Nanocon Mix / Admixture",
+  profile: "GFRP Profile",
+  "bent-elements": "GFRP Bent Elements",
   other: "Other / not sure",
 };
 

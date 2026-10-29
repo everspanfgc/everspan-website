@@ -197,7 +197,7 @@ export default function GfrpRebarPage() {
             <ProductCalculator product={REBAR_CALCULATOR} />
           </div>
           <p className="calculator-global-disclaimer">
-            <strong>Preview disclaimer:</strong> This calculation multiplies the entered bar length by the number of bars. It does not provide prices or engineering advice; confirm specifications and quantities with the project design and product guidance.
+            <strong>Preview disclaimer:</strong> This calculation multiplies the entered bar length by the number of bars. Any displayed cost comparison uses illustrative demo rates only; it is not a quote or approved savings estimate. The calculator is not engineering advice; confirm specifications and quantities with the project design and product guidance.
           </p>
         </div>
       </section>

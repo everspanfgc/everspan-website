@@ -9,7 +9,9 @@ import { siteConfig } from "@/lib/site-data";
 const productOptions = [
   { value: "rebar", label: "GFRP Rebar" },
   { value: "fiber", label: "Concrete Reinforcement Fibers" },
-  { value: "admixture", label: "Cement Admixture" },
+  { value: "admixture", label: "Nanocon Mix / Admixture" },
+  { value: "profile", label: "GFRP Profile" },
+  { value: "bent-elements", label: "GFRP Bent Elements" },
   { value: "other", label: "Other / not sure" },
 ];
 

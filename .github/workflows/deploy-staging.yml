@@ -77,6 +77,14 @@ jobs:
             -o BatchMode=yes \
             -o StrictHostKeyChecking=yes \
             -p 22 everspan3@190.92.174.187 \
-            'test -s ~/everspan-staging/index.html && echo STAGING_DEPLOY_OK && du -sh ~/everspan-staging'
-
-
+            'set -eu
+            stage="$HOME/everspan-staging"
+            test -s "$stage/index.html"
+            for route in gfrp-rebar gfrp-bent-element gfrp-profile concrete-fibers gfrp-mesh frp-mesh-for-plastering frp-manhole-covers frp-jali-bathroom frp-benches frp-cable-tray frp-moulded-grating frp-handrails nanocon-mix cement gypsum-plaster; do
+              test -s "$stage/products/$route/index.html"
+            done
+            for asset in catalogue/EverSpan_Catalogue.pdf images/everspan-logo.png images/products/product-placeholder.svg images/products/gfrp-rebar/hero.jpg images/products/gfrp-bent-element/hero.jpg images/products/gfrp-profile/hero.jpg images/products/concrete-fibers/hero.jpg images/products/gfrp-mesh/hero.jpg images/products/frp-manhole-covers/hero.jpg images/products/frp-mesh-for-plastering/hero.jpg images/products/frp-jali-bathroom/hero.jpg; do
+              test -s "$stage/$asset"
+            done
+            echo STAGING_DEPLOY_OK
+            du -sh "$stage"'

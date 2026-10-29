@@ -152,7 +152,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
               <ProductCalculator product={calculator} />
             </div>
             <p className="calculator-global-disclaimer">
-              <strong>Preview disclaimer:</strong> This calculation only multiplies the project inputs entered above; it does not provide prices, engineering advice or an approved dosage recommendation. Confirm specifications and dosage with the project design and product guidance.
+              <strong>Preview disclaimer:</strong> Quantity previews only multiply the project inputs entered above. Any displayed cost comparison uses illustrative demo rates only; it is not a quote or approved savings estimate. These calculations are not engineering advice or approved dosage recommendations. Confirm specifications and dosage with the project design and product guidance.
             </p>
           </div>
         </section>
@@ -163,10 +163,10 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
           <div>
             <p className="eyebrow eyebrow--blue">NEED MORE INFORMATION?</p>
             <h2 id={`${product.slug}-faq-heading`}>Questions about {product.name}?</h2>
-            <p>Explore answers to common questions about this product and its applications.</p>
+            <p>Contact Everspan for product-specific information and project requirements.</p>
           </div>
-          <Link href={`/faqs#${product.slug}`} className="button button--outline">
-            Explore product FAQs <ArrowUpRight size={17} />
+          <Link href="/contact" className="button button--outline">
+            Ask Everspan <ArrowUpRight size={17} />
           </Link>
         </div>
       </section>
