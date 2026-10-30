@@ -12,3 +12,6 @@
 /everspan-deploy.zip
 /tsconfig.tsbuildinfo
 /.sanity/runtime/
+
+# Dependencies
+node_modules/
