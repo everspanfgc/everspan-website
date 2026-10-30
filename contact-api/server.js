@@ -1,7 +1,9 @@
 "use strict";
 
+const path = require("node:path");
+require("dotenv").config({ path: path.join(__dirname, ".env"), quiet: true });
+
 const express = require("express");
-const { rateLimit } = require("express-rate-limit");
 const { Resend } = require("resend");
 
 const sender = "Everspan Website <website@send.everspan.in>";
@@ -18,6 +20,14 @@ const products = new Map([
   ["profile", "GFRP Profile"],
   ["bent-elements", "GFRP Bent Elements"],
   ["other", "Other / not sure"],
+]);
+const allowedFields = new Set([
+  "name",
+  "phone",
+  "city",
+  "product",
+  "message",
+  "website",
 ]);
 
 function isAllowedOrigin(origin, environment) {
@@ -53,7 +63,6 @@ function readContact(body) {
   const values = {};
   const fields = {
     name: { required: true, maxLength: 120 },
-    email: { required: true, maxLength: 254 },
     phone: { required: true, maxLength: 40 },
     city: { required: true, maxLength: 100 },
     product: { required: false, maxLength: 40 },
@@ -76,7 +85,15 @@ function readContact(body) {
       continue;
     }
 
-    const value = input.trim();
+    let value = input.normalize("NFC").trim();
+    if (field === "name" || field === "city") {
+      value = value.replace(/\s+/g, " ");
+    } else if (field === "phone") {
+      value = value.replace(/\s+/g, " ");
+    } else if (field === "message") {
+      value = value.replace(/\r\n?/g, "\n");
+    }
+
     if (!value) {
       if (rules.required) {
         errors[field] = "This field is required.";
@@ -91,7 +108,10 @@ function readContact(body) {
       continue;
     }
 
-    if (field !== "message" && /[\u0000-\u001f\u007f]/.test(value)) {
+    const invalidControls = field === "message"
+      ? /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/
+      : /[\u0000-\u001f\u007f]/;
+    if (invalidControls.test(value)) {
       errors[field] = "Contains invalid characters.";
       continue;
     }
@@ -99,8 +119,17 @@ function readContact(body) {
     values[field] = value;
   }
 
-  if (values.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(values.email)) {
-    errors.email = "Must be a valid email address.";
+  for (const field of ["name", "city"]) {
+    if (values[field] && !/[\p{L}\p{N}]/u.test(values[field])) {
+      errors[field] = "Must contain a letter or number.";
+    }
+  }
+
+  if (values.phone) {
+    const compactPhone = values.phone.replace(/[\s().-]/g, "");
+    if (!/^(?:(?:\+|00)?91|0)?[1-9]\d{9}$/.test(compactPhone)) {
+      errors.phone = "Enter a valid Indian phone number.";
+    }
   }
 
   if (values.product && !products.has(values.product)) {
@@ -119,6 +148,7 @@ function createApp(options = {}) {
   const app = express();
 
   app.disable("x-powered-by");
+
   app.use((req, res, next) => {
     const origin = req.get("Origin");
     if (!origin) {
@@ -145,27 +175,24 @@ function createApp(options = {}) {
     res.json({ status: "ok" });
   });
 
-  const contactRateLimit = rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 10,
-    standardHeaders: true,
-    legacyHeaders: false,
-    handler: (_req, res) => {
-      res.status(429).json({ error: "Too many requests. Please try again later." });
-    },
-  });
-
   app.post(
     ["/contact", "/api/contact"],
-    contactRateLimit,
     express.json({ limit: "10kb", strict: true }),
-    async (req, res, next) => {
+    async (req, res) => {
       if (!req.is("application/json")) {
         return res.status(415).json({ error: "Content-Type must be application/json." });
       }
 
       if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
         return res.status(400).json({ error: "Request body must be a JSON object." });
+      }
+
+      if (req.body.website !== undefined && req.body.website !== "") {
+        return res.status(200).json({ message: "Your enquiry was received." });
+      }
+
+      if (Object.keys(req.body).some((field) => !allowedFields.has(field))) {
+        return res.status(400).json({ error: "Request contains unexpected fields." });
       }
 
       const { errors, values } = readContact(req.body);
@@ -181,41 +208,38 @@ function createApp(options = {}) {
       }
 
       const productLabel = products.get(values.product) || "Not selected";
-      const htmlMessage = escapeHtml(values.message).replace(/\r\n|\r|\n/g, "<br>");
+      const htmlMessage = escapeHtml(values.message).replace(/\n/g, "<br>");
       const email = {
         from: sender,
         to: recipient,
-        replyTo: values.email,
         subject,
         text: [
           `Name: ${values.name}`,
-          `Email: ${values.email}`,
           `Phone: ${values.phone}`,
           `City: ${values.city}`,
           `Product: ${productLabel}`,
-          "",
-          "Project details:",
-          values.message || "Not provided",
+          ...(values.message ? ["", "Project details:", values.message] : []),
         ].join("\n"),
         html: [
           `<p><strong>Name:</strong> ${escapeHtml(values.name)}</p>`,
-          `<p><strong>Email:</strong> ${escapeHtml(values.email)}</p>`,
           `<p><strong>Phone:</strong> ${escapeHtml(values.phone)}</p>`,
           `<p><strong>City:</strong> ${escapeHtml(values.city)}</p>`,
           `<p><strong>Product:</strong> ${escapeHtml(productLabel)}</p>`,
-          `<p><strong>Project details:</strong><br>${htmlMessage || "Not provided"}</p>`,
+          ...(values.message
+            ? [`<p><strong>Project details:</strong><br>${htmlMessage}</p>`]
+            : []),
         ].join(""),
       };
 
       try {
         const result = await sendEmail(email);
         if (result?.error) {
-          console.error("Contact email delivery failed:", result.error.message || "Resend error");
+          console.error("Contact email delivery failed.");
           return res.status(502).json({ error: "Unable to send your enquiry right now." });
         }
         return res.status(200).json({ message: "Your enquiry was sent successfully." });
-      } catch (error) {
-        console.error("Contact email delivery failed:", error.message || "Unexpected error");
+      } catch {
+        console.error("Contact email delivery failed.");
         return res.status(502).json({ error: "Unable to send your enquiry right now." });
       }
     },
@@ -232,7 +256,7 @@ function createApp(options = {}) {
     if (error instanceof SyntaxError && "body" in error) {
       return res.status(400).json({ error: "Request body must contain valid JSON." });
     }
-    console.error("Contact API request failed:", error.message || "Unexpected error");
+    console.error("Contact API request failed.");
     return res.status(500).json({ error: "An unexpected error occurred." });
   });
 

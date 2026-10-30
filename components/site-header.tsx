@@ -20,7 +20,7 @@ import {
 import { siteConfig } from "@/lib/site-data";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-type MenuKey = "products" | "company";
+type MenuKey = "products" | "company" | "calculators";
 
 type ProductLink = { name: string; href: string; note?: string };
 type ProductGroup = { title: string; items: ProductLink[] };
@@ -63,6 +63,12 @@ const companyLinks: ProductLink[] = [
   { name: "Resources", href: "/#insights" },
   { name: "Blogs", href: "/blogs" },
   { name: "FAQs", href: "/faqs" },
+];
+
+const calculatorLinks: ProductLink[] = [
+  { name: "GFRP Rebar", href: "/#calculator-rebar" },
+  { name: "Concrete Reinforcement Fibre", href: "/#calculator-fiber" },
+  { name: "Cement Admixture", href: "/#calculator-admixture" },
 ];
 
 const tickerItems = [
@@ -207,7 +213,14 @@ export function SiteHeader() {
               </div>
 
               <Link href="/applications" className="es-nav-label" onClick={closeMenus}>Applications</Link>
-              <Link href="/#calculator" className="es-nav-label" onClick={closeMenus}>Calculators</Link>
+              <div className={`es-nav-dropdown es-nav-calculators${openMenu === "calculators" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("calculators")} onMouseLeave={() => setOpenMenu(null)}>
+                <button type="button" className="es-nav-trigger" aria-haspopup="true" aria-expanded={openMenu === "calculators"} aria-controls="calculators-menu" onClick={() => toggleMenu("calculators")}>
+                  <span>Calculators</span><MenuArrow open={openMenu === "calculators"} />
+                </button>
+                <div className="es-dropdown-panel es-compact-menu" id="calculators-menu">
+                  <DropdownLinkList items={calculatorLinks} close={closeMenus} />
+                </div>
+              </div>
               <Link href="/contact" className="es-nav-label" onClick={closeMenus}>Contact Us</Link>
 
               <button type="button" className={`es-search-button${searchOpen ? " is-active" : ""}`} aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
@@ -232,7 +245,7 @@ export function SiteHeader() {
         </div>
 
         {searchOpen ? (
-          <form className="es-search-panel" action="/#products" method="get" role="search">
+          <form className="es-search-panel" action="/search/" method="get" role="search">
             <label htmlFor="everspan-site-search">Search products and resources</label>
             <div className="es-search-field-row">
               <Search size={18} aria-hidden="true" />
@@ -259,7 +272,10 @@ export function SiteHeader() {
               ))}
             </details>
             <Link className="es-mobile-direct-link" href="/applications" onClick={closeMenus}>Applications</Link>
-            <Link className="es-mobile-direct-link" href="/#calculator" onClick={closeMenus}>Calculators</Link>
+            <details className="es-mobile-disclosure">
+              <summary>Calculators <ChevronDown size={16} /></summary>
+              <DropdownLinkList items={calculatorLinks} close={closeMenus} />
+            </details>
             <Link className="es-mobile-direct-link" href="/contact" onClick={closeMenus}>Contact Us</Link>
             <a href="/contact" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
             <a href="/catalogue/EverSpan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>

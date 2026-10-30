@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, CircleCheck } from "lucide-react";
 
 const productOptions = [
   { value: "rebar", label: "GFRP Rebar" },
@@ -39,11 +39,11 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
     const formData = new FormData(event.currentTarget);
     const requestBody = {
       name: String(formData.get("name") ?? ""),
-      email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       city: String(formData.get("city") ?? ""),
       product: String(formData.get("product") ?? ""),
       message: String(formData.get("message") ?? ""),
+      website: String(formData.get("website") ?? ""),
     };
     const isLocalDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
     const endpoint = isLocalDevelopment
@@ -59,8 +59,8 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
         body: JSON.stringify(requestBody),
       });
       const result: unknown = await response.json();
-      const payload = result && typeof result === "object"
-        ? result as { error?: unknown; message?: unknown; details?: unknown }
+      const payload = result && typeof result === "object" && !Array.isArray(result)
+        ? result as Record<string, unknown>
         : {};
 
       if (!response.ok) {
@@ -71,15 +71,14 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
         throw new Error(validationDetails.join(" ") || serverMessage || "Unable to send your enquiry. Please try again.");
       }
 
-      setStatus({
-        kind: "success",
-        message: typeof payload.message === "string" ? payload.message : "Your enquiry was sent successfully.",
-      });
+      setStatus({ kind: "success", message: "" });
     } catch (error) {
       setStatus({
         kind: "error",
         message: error instanceof SyntaxError
           ? "Unable to send your enquiry. Please try again."
+          : error instanceof TypeError
+          ? "We couldn't connect to send your enquiry. Please check your connection and try again."
           : error instanceof Error
           ? error.message
           : "Unable to send your enquiry. Please try again.",
@@ -89,17 +88,29 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
     }
   };
 
+  if (status.kind === "success") {
+    return (
+      <section className="contact-form contact-form-success" role="status" aria-labelledby="contact-form-success-title">
+        <CircleCheck className="contact-form-success-icon" size={58} strokeWidth={1.7} aria-hidden="true" />
+        <h2 id="contact-form-success-title">Enquiry Submitted!</h2>
+        <p>Thank you for reaching out to Everspan. We&apos;ve received your enquiry and our team will get back to you shortly.</p>
+      </section>
+    );
+  }
+
   return (
-    <form className="contact-form" onSubmit={submitRequest}>
+    <form className="contact-form" onSubmit={submitRequest} aria-busy={status.kind === "loading"}>
       <h2>We&apos;d love to hear from you.</h2>
+      <div className="contact-form-honeypot" aria-hidden="true">
+        <label>
+          Leave this field empty
+          <input name="website" type="text" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
       <div className="contact-form-fields">
         <label className="contact-form-field">
           <span>Name <b aria-hidden="true">*</b></span>
           <input name="name" type="text" autoComplete="name" placeholder="Your name" maxLength={120} required />
-        </label>
-        <label className="contact-form-field">
-          <span>Email address <b aria-hidden="true">*</b></span>
-          <input name="email" type="email" autoComplete="email" placeholder="Your email address" maxLength={254} required />
         </label>
         <label className="contact-form-field">
           <span>Phone number <b aria-hidden="true">*</b></span>

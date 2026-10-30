@@ -54,7 +54,6 @@ export const catalogueProducts: CatalogueProduct[] = [
       ],
     }],
     notes: ["Available shapes start from 6 mm."],
-    calculatorId: "bent-elements",
   },
   {
     slug: "gfrp-profile",
@@ -88,7 +87,6 @@ export const catalogueProducts: CatalogueProduct[] = [
         ["C-channel"],
       ],
     }],
-    calculatorId: "profile",
   },
   {
     slug: "concrete-fibers",

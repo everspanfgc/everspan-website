@@ -14,16 +14,14 @@ export function SiteFooter() {
         </div>
         <div className="footer-column">
           <h3>Explore</h3>
-          <Link href="/#products">Products</Link>
+          <Link href="/products/gfrp-rebar/">Products</Link>
           <Link href="/applications/">Applications</Link>
-          <Link href="/#calculator">Savings calculator</Link>
-          <Link href="/#insights">Insights</Link>
-          <Link href="/faqs/">Customer care</Link>
+          <Link href="/blogs/">Blogs</Link>
+          <Link href="/faqs/">FAQs</Link>
         </div>
         <div className="footer-column">
           <h3>Company</h3>
           <Link href="/#about">About Everspan</Link>
-          <Link href="/contact/">Get a quote</Link>
           <Link href="/contact/">Contact</Link>
         </div>
         <div className="footer-column footer-contact">

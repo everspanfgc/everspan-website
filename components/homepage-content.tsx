@@ -346,9 +346,23 @@ function CalculatorSection() {
     rebar: Layers3,
     fiber: Feather,
     admixture: FlaskConical,
-    profile: Shapes,
-    "bent-elements": DraftingCompass,
   } satisfies Record<ProductId, LucideIcon>;
+
+  const isCalculatorProductId = (id: string): id is ProductId =>
+    CALCULATOR_PRODUCTS.some((product) => product.id === id);
+
+  useEffect(() => {
+    const selectCalculatorFromHash = () => {
+      const requestedId = window.location.hash.replace("#calculator-", "");
+      if (isCalculatorProductId(requestedId)) {
+        setActiveProductId(requestedId);
+      }
+    };
+
+    selectCalculatorFromHash();
+    window.addEventListener("hashchange", selectCalculatorFromHash);
+    return () => window.removeEventListener("hashchange", selectCalculatorFromHash);
+  }, []);
 
   return (
     <section className="calculator-section" id="calculator">
@@ -364,9 +378,9 @@ function CalculatorSection() {
             {CALCULATOR_PRODUCTS.map((product) => {
               const Icon = productIcons[product.id];
               return (
-                <button key={product.id} type="button" className={`calculator-product-option${product.id === activeProductId ? " is-active" : ""}`} data-product={product.id} onClick={() => setActiveProductId(product.id)} aria-pressed={product.id === activeProductId}>
+                <button id={`calculator-${product.id}`} key={product.id} type="button" className={`calculator-product-option${product.id === activeProductId ? " is-active" : ""}`} data-product={product.id} onClick={() => setActiveProductId(product.id)} aria-pressed={product.id === activeProductId}>
                   <span className="calculator-option-icon"><Icon size={20} /></span>
-                  <strong>{product.id === "fiber" ? "Concrete Fibers" : product.name}</strong>
+                  <strong>{product.id === "fiber" ? "Concrete Reinforcement Fibre" : product.name}</strong>
                 </button>
               );
             })}

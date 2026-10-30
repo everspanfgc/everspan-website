@@ -31,10 +31,6 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
   const [diameter, setDiameter] = useState(12);
   const [length, setLength] = useState(6);
   const [quantity, setQuantity] = useState(400);
-  const [profileLength, setProfileLength] = useState("");
-  const [profilePieces, setProfilePieces] = useState("");
-  const [assemblies, setAssemblies] = useState("");
-  const [elementsPerAssembly, setElementsPerAssembly] = useState("");
   const [fiberType, setFiberType] = useState<"glass" | "pp">("glass");
   const [dosage, setDosage] = useState("");
   const [volume, setVolume] = useState("");
@@ -61,16 +57,6 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
       case "admixture":
         input = { productId: "admixture", dosage: Number(dosage), unit: dosageUnit, volume: Number(volume) };
         break;
-      case "profile":
-        input = { productId: "profile", length: Number(profileLength), pieces: Number(profilePieces) };
-        break;
-      case "bent-elements":
-        input = {
-          productId: "bent-elements",
-          assemblies: Number(assemblies),
-          elementsPerAssembly: Number(elementsPerAssembly),
-        };
-        break;
     }
 
     const outcome = calculateProductQuantity(input);
@@ -93,9 +79,8 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
   const whatsappHref = result
     ? `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
     : undefined;
-  const sampleRequest = product.id !== "profile" && product.id !== "bent-elements";
-  const contactHref = `/contact?product=${product.id}${sampleRequest ? "&request=sample" : ""}`;
-  const contactLabel = sampleRequest ? "Request a free sample" : "Ask about this product";
+  const contactHref = `/contact?product=${product.id}&request=sample`;
+  const contactLabel = "Request a free sample";
 
   return (
     <div className="calculator-preview">
@@ -109,32 +94,6 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
       </div>
 
       <form onSubmit={calculate} className="calculator-form">
-        {product.id === "profile" && (
-          <>
-            <div className="calculator-input-group">
-              <label htmlFor="profile-length">Length per profile (m)</label>
-              <input id="profile-length" type="number" min="0.01" step="any" required value={profileLength} onChange={(event) => { setProfileLength(event.target.value); clearCalculation(); }} />
-            </div>
-            <div className="calculator-input-group">
-              <label htmlFor="profile-pieces">Number of profiles</label>
-              <input id="profile-pieces" type="number" min="1" step="1" required value={profilePieces} onChange={(event) => { setProfilePieces(event.target.value); clearCalculation(); }} />
-            </div>
-          </>
-        )}
-
-        {product.id === "bent-elements" && (
-          <>
-            <div className="calculator-input-group">
-              <label htmlFor="bent-assemblies">Number of assemblies</label>
-              <input id="bent-assemblies" type="number" min="1" step="1" required value={assemblies} onChange={(event) => { setAssemblies(event.target.value); clearCalculation(); }} />
-            </div>
-            <div className="calculator-input-group">
-              <label htmlFor="bent-elements-per-assembly">Bent elements per assembly</label>
-              <input id="bent-elements-per-assembly" type="number" min="1" step="1" required value={elementsPerAssembly} onChange={(event) => { setElementsPerAssembly(event.target.value); clearCalculation(); }} />
-            </div>
-          </>
-        )}
-
         {product.id === "rebar" && (
           <>
             <div className="calculator-input-group">
@@ -240,11 +199,6 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
         <div className="calculator-empty-state">
           <span>Enter project details to see an illustrative quantity preview.</span>
         </div>
-      )}
-      {(product.id === "profile" || product.id === "bent-elements") && (
-        <p className="calculator-global-disclaimer">
-          This quantity estimator does not calculate structural sizing, load capacity, material strength, bend allowance, pricing or engineering suitability.
-        </p>
       )}
     </div>
   );

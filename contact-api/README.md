@@ -1,77 +1,82 @@
 # Everspan Contact API
 
-Standalone Express backend for the statically exported Everspan website. It is deployed separately from Next.js; the website does not need (and must not use) a Next.js API route or server action.
+Standalone Express 5 backend for the statically exported Everspan website. The backend runs separately; the website does not use a Next.js API route or server action.
 
-## Requirements
+## Setup and startup
 
-- Node.js 20.9 or newer
-- A Resend API key with permission to send from `website@send.everspan.in`
+Requirements: Node.js 20.9 or newer and a Resend API key authorized to send from `website@send.everspan.in`.
 
-## Install and run locally
-
-In the first PowerShell terminal:
+From the repository root in PowerShell:
 
 ```powershell
 Set-Location .\contact-api
 npm install
-$env:RESEND_API_KEY = "re_your_key"
+Copy-Item .env.example .env
+```
+
+Set `RESEND_API_KEY` privately in `contact-api/.env`; `.env` is ignored by Git. Never put the key in frontend code, static files, or a `NEXT_PUBLIC_*` variable. The backend loads its local `.env` and reads the key only from the server-side `process.env.RESEND_API_KEY`.
+
+Start the backend on port 3001 so it does not conflict with Next.js:
+
+```powershell
 $env:NODE_ENV = "development"
 $env:PORT = "3001"
 npm start
 ```
 
-In a second terminal at the repository root, run the website:
+In another terminal at the repository root, run `npm install` and `npm run dev`. The contact form uses `http://localhost:3001/api/contact` on localhost. The backend binds to `0.0.0.0` and uses `process.env.PORT || 3000`.
 
-```powershell
-npm install
-npm run dev
-```
-
-The website detects localhost and submits to `http://localhost:3001/api/contact`. The local backend accepts that path directly. Its health endpoint is `http://localhost:3001/health`. Run backend tests from `contact-api/` with `npm test`.
-
-The server binds to `0.0.0.0` and uses `process.env.PORT || 3000`; use port 3001 locally to avoid conflicting with Next.js on port 3000.
-
-## Endpoints and proxy routing
+## Endpoints and request body
 
 - `GET /health` returns `{"status":"ok"}`.
-- `POST /contact` and `POST /api/contact` send an enquiry and return JSON.
-- Public frontend requests use `https://everspan.in/api/contact`. Enhance strips the `/api` proxy prefix, so Express receives `POST /contact`. Both paths are registered to support the public proxy and direct/local requests.
+- `POST /contact` and `POST /api/contact` send contact enquiries.
 
-Successful requests return HTTP 200; invalid input returns HTTP 400, an oversized body returns HTTP 413, and delivery failures return a generic HTTP 502 response.
+The public website submits to `https://everspan.in/api/contact`. Hosting.com's Enhance proxy strips `/api` on the existing health mapping; configure the contact mapping the same way so Express receives `POST /contact`. Both routes are supported for direct and proxied requests.
 
-The API accepts JSON with these fields:
+Example request:
 
 ```json
 {
   "name": "Asha Kumar",
-  "email": "asha@example.com",
   "phone": "+91 98765 43210",
   "city": "Bengaluru",
   "product": "rebar",
-  "message": "Please share details for our project."
+  "message": "Please share details for our project.",
+  "website": ""
 }
 ```
 
-`name`, `email`, `phone`, and `city` are required. `product` and `message` are optional. `product` must be one of `rebar`, `fiber`, `admixture`, `profile`, `bent-elements`, or `other`. Length limits are 120 characters for name, 254 for email, 40 for phone and product, 100 for city, and 5,000 for message. The JSON request body is limited to 10 KB.
+`name`, `phone`, and `city` are required. `product` and `message` are optional. `website` is a hidden honeypot and should be empty. Unexpected fields, non-object JSON, malformed JSON, and invalid field types are rejected.
 
-The website form requires name, email, phone, and city, and has optional product and message fields. It posts the matching JSON field names to the backend; the visitor email is used as Reply-To.
+## Validation and email
 
-## Email and request protections
+- Name: trimmed and whitespace-normalized, up to 120 characters, must contain a letter or number.
+- Phone: up to 40 characters; accepts Indian 10-digit mobile or landline numbers, optional leading `0` or `+91`/`91`/`0091` country code, with common separators.
+- City: trimmed and whitespace-normalized, up to 100 characters, must contain a letter or number.
+- Product: optional; `rebar`, `fiber`, `admixture`, `profile`, `bent-elements`, or `other`.
+- Message: optional, up to 5,000 characters.
+- JSON request body: limited to 10 KB.
 
-- Resend credentials are read exclusively from `RESEND_API_KEY`.
-- Sender: `Everspan Website <website@send.everspan.in>`
-- Recipient: `everspan.fgc@gmail.com`
-- Reply-To: the validated visitor email
+Email configuration:
+
+- From: `Everspan Website <website@send.everspan.in>`
+- To: `everspan.fgc@gmail.com`
 - Subject: `New Website Enquiry – Everspan`
-- User-provided content is HTML-escaped before inclusion in the email.
-- Requests are limited to 10 per client IP per 15 minutes.
-- Browser origins are restricted to `https://everspan.in` and `https://staging.everspan.in`. HTTP localhost origins are additionally allowed only when `NODE_ENV=development`. Requests without an `Origin` header are accepted for non-browser clients.
-- Set `NODE_ENV=production` in production hosting to disable the local development origins.
+- Reply-To: omitted when no visitor email is submitted.
 
-All responses are JSON except successful CORS preflight requests, which return HTTP 204 with no body.
+The email includes the name, phone, city, selected product or “Not selected”, and project message when provided. User-provided content is HTML-escaped. Resend failures return a generic JSON error without exposing provider details.
 
-## Deploy
+## Spam and request protections
 
-Deploy the contents of `contact-api/` as a standalone Node.js service. Configure the service with its assigned `PORT`, `NODE_ENV=production`, and `RESEND_API_KEY` as a private hosting environment variable. Do not put the Resend key in frontend settings, static files, or a `NEXT_PUBLIC_*` variable. Confirm the sender domain is verified in Resend and that the hosting proxy forwards public `/api/contact` to the service as `/contact`, following the same prefix-stripping behavior as `/api/health` to `/health`.
+- The form includes a visually hidden, non-focusable `website` honeypot. A populated honeypot is silently acknowledged without sending email.
+- Server-side validation enforces the required fields, Indian phone format, allowed product values, and field limits.
+- Requests are limited to 10 KB and browser CORS is restricted to `https://everspan.in` and `https://staging.everspan.in`. Localhost origins are allowed only with `NODE_ENV=development`.
+- No IP-based rate limiting, forwarded-IP trust, submission-time check, or duplicate cache is used. Express does not trust `X-Forwarded-For`.
 
-Build the static frontend at the repository root with `npm run build`, then publish the generated `out/` files to the website host. Deploy the backend separately; it must remain running to process form submissions.
+## Tests
+
+Run `npm test` from `contact-api/`. Tests use a mocked Resend client and do not send real email.
+
+## Deployment
+
+Deploy `contact-api/` as a standalone Node service. Set `RESEND_API_KEY`, `NODE_ENV=production`, and the hosting-assigned `PORT` in the backend's private environment. No proxy trust setting is required. Ensure Enhance forwards public `/api/contact` to backend `/contact`. Build the static frontend at the repository root with `npm run build` and publish the generated `out/` files separately. Do not commit, expose, or place the Resend key in frontend settings.
