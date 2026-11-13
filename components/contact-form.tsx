@@ -10,6 +10,8 @@ const productOptions = [
   { value: "admixture", label: "Nanocon Mix / Admixture" },
   { value: "profile", label: "GFRP Profile" },
   { value: "bent-elements", label: "GFRP Bent Elements" },
+  { value: "cable-tray", label: "FRP Cable Tray" },
+  { value: "moulded-grating", label: "FRP Moulded Grating" },
   { value: "other", label: "Other / not sure" },
 ];
 

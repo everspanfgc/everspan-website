@@ -2873,3 +2873,233 @@ html[data-theme="dark"] .applications-directory-header p:last-child { color: var
   .search-result-card { padding: 17px; }
   .search-result-card h2 { font-size: 18px; }
 }
+
+.es-brand-logo--dark,
+.footer-logo--dark { display: none; }
+
+html[data-theme="dark"] .es-brand-link { padding: 0; background: transparent; }
+html[data-theme="dark"] .es-brand-logo--light,
+html[data-theme="dark"] .footer-logo--light { display: none; }
+html[data-theme="dark"] .es-brand-logo--dark {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+html[data-theme="dark"] .footer-logo--dark { display: block; }
+html[data-theme="dark"] .footer-logo--dark {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+@media (max-width: 860px) {
+  .gfrp-hero-grid { gap: 26px; }
+  .catalogue-hero-media { padding: 0 0 20px; }
+}
+
+@media (max-width: 620px) {
+  html,
+  body { overflow-x: clip; }
+  html { scroll-padding-top: 82px; }
+  .container { width: calc(100% - 36px); }
+  .es-promo-ticker { display: none; }
+  .site-header.es-site-header {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    box-shadow: 0 8px 26px rgba(9, 38, 93, .12);
+  }
+  .es-header-layout {
+    grid-template-columns: minmax(0, 1fr) 128px;
+    gap: 0;
+    min-height: 72px;
+    padding-block: 6px;
+  }
+  .es-brand-link {
+    justify-content: flex-start;
+    width: 100%;
+    min-width: 0;
+    margin-right: 10px;
+    padding: 0;
+  }
+  .es-brand-logo { max-width: 100%; }
+  .es-mobile-actions { gap: 4px; }
+  .es-mobile-actions > .theme-toggle,
+  .es-mobile-actions > .es-search-button,
+  .es-mobile-actions > .es-mobile-menu-toggle {
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+  }
+  .es-mobile-panel {
+    max-height: calc(100dvh - 72px);
+    padding: 10px 18px max(16px, env(safe-area-inset-bottom));
+  }
+  .es-search-panel { padding: 18px; }
+  .es-search-field-row { flex-wrap: wrap; }
+  .es-search-field-row input { min-width: 0; }
+
+  .hero-section { padding-top: 30px; }
+  .hero-grid { gap: 24px; }
+  .hero-copy { padding: 0; }
+  .hero-copy h1 {
+    max-width: 13ch;
+    margin: 18px 0 15px;
+    font-size: clamp(36px, 9.4vw, 46px);
+    line-height: 1.04;
+  }
+  .hero-description { max-width: 40ch; font-size: 14px; line-height: 1.7; }
+  .hero-actions { width: 100%; gap: 8px; }
+  .hero-actions .button { flex: 1 1 0; min-height: 48px; padding-inline: 9px; font-size: 10px; }
+  .hero-media-wrap { margin-inline: 7px; padding-bottom: 22px; }
+  .hero-media-wrap::before { right: -54px; top: -40px; width: 150px; height: 150px; }
+  .hero-media-frame { min-height: 0; padding: 7px; border-radius: 11px; }
+  .hero-image-placeholder { min-height: 0; aspect-ratio: 1.08; border-radius: 6px; }
+  .hero-media-index { left: 17px; top: 17px; }
+  .hero-floating-card { left: 8px; bottom: 34px; width: min(270px, 78%); padding: 11px; }
+  .hero-side-label { display: none; }
+  .hero-slide-controls { right: 12px; bottom: 10px; gap: 7px; padding: 6px; }
+  .hero-slide-controls > button { width: 38px; height: 38px; }
+  .hero-benefits { margin-top: 18px; }
+  .hero-benefits-heading { padding-top: 14px; font-size: 8px; }
+  .hero-benefits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero-benefit-card {
+    min-height: 90px;
+    padding: 13px 10px;
+    gap: 9px;
+    border-right: 1px solid var(--border);
+  }
+  .hero-benefit-card:first-child { padding-left: 10px; }
+  .hero-benefit-card:nth-child(2) { border-right: 0; }
+  .hero-benefit-card:nth-child(n + 3) { border-top: 1px solid var(--border); }
+  .hero-benefit-card:nth-child(3),
+  .hero-benefit-card:nth-child(4) { border-bottom: 0; }
+  .hero-benefit-card strong { font-size: 11px; }
+  .hero-benefit-card span { font-size: 10px; }
+
+  .section { padding-block: 52px; }
+  .section-heading-row { margin: 20px 0 22px; }
+  .section-heading-row h2,
+  .about-copy h2 { font-size: clamp(29px, 8vw, 37px); line-height: 1.12; }
+  .featured-product-grid {
+    gap: 12px;
+    margin-right: -18px;
+    padding-right: 18px;
+    scroll-padding-inline: 2px;
+  }
+  .featured-product-card { flex-basis: min(82vw, 320px); }
+  .featured-product-image { height: 190px; }
+  .featured-product-copy { padding: 17px; }
+  .featured-product-copy p { min-height: 0; }
+  .featured-products-footer { align-items: flex-start; flex-direction: column; gap: 12px; margin-top: 16px; padding-top: 16px; }
+  .about-section { padding-block: 56px; }
+  .about-grid { gap: 28px; }
+  .about-visual-column { margin-right: 0; }
+  .about-image-placeholder { min-height: 0; aspect-ratio: 1.12; }
+  .calculator-section { padding-block: 58px; }
+  .calculator-product-option { min-height: 76px; }
+  .calculator-input-group input,
+  .calculator-input-group select { min-height: 48px; font-size: 16px; }
+  .calculator-section-intro { margin-bottom: 24px; }
+  .calculator-global-disclaimer { font-size: 11px; line-height: 1.65; }
+  .insight-grid { gap: 14px; }
+  .contact-section { padding-bottom: 48px; }
+  .contact-panel-copy { padding: 30px 21px; }
+  .contact-panel-aside { padding: 20px 21px; }
+  .footer-main { gap: 26px 16px; padding-top: 38px; padding-bottom: 30px; }
+  .footer-brand p { max-width: 32ch; }
+  .floating-whatsapp {
+    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    min-height: 48px;
+    padding-inline: 14px;
+  }
+
+  .gfrp-breadcrumb { padding-top: 14px; padding-bottom: 12px; }
+  .gfrp-breadcrumb ol { gap: 7px; font-size: 10px; }
+  .catalogue-hero { padding-bottom: 38px; }
+  .catalogue-hero .gfrp-hero-grid { gap: 22px; }
+  .catalogue-hero .gfrp-hero-copy h1 { font-size: clamp(34px, 9.5vw, 44px); line-height: 1.06; }
+  .catalogue-hero-subtitle { font-size: 18px; line-height: 1.35; }
+  .catalogue-hero .gfrp-lead { font-size: 14px; line-height: 1.7; }
+  .gfrp-hero-benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+  .gfrp-hero-benefits li { align-items: flex-start; font-size: 11px; line-height: 1.45; }
+  .catalogue-hero-actions { display: grid; grid-template-columns: 1fr; gap: 9px; }
+  .catalogue-hero-actions .button { width: 100%; min-height: 48px; }
+  .catalogue-hero-media { padding: 0 0 15px; }
+  .catalogue-hero-media .gfrp-hero-image { min-height: 0; aspect-ratio: 1.2; }
+  .catalogue-highlight { min-height: 76px; padding: 13px 12px; gap: 9px; }
+  .catalogue-highlight strong { font-size: 10px; }
+  .gfrp-section { padding-block: 48px; }
+  .gfrp-section-heading { margin-bottom: 20px; }
+  .catalogue-benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .gfrp-benefit-card { padding: 15px 13px; }
+  .gfrp-benefit-card h3 { font-size: 14px; line-height: 1.3; }
+  .gfrp-benefit-card p { font-size: 11px; line-height: 1.6; }
+  .catalogue-tables-grid { gap: 26px; }
+  .catalogue-table-block .gfrp-section-heading h2 { font-size: 23px; }
+  .gfrp-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .gfrp-size-table { min-width: 500px; }
+  .catalogue-notes { font-size: 11px; line-height: 1.65; }
+  .gfrp-application-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+  .gfrp-application-list li { padding: 12px; font-size: 11px; line-height: 1.45; }
+  .catalogue-faq-panel { align-items: flex-start; flex-direction: column; gap: 18px; padding: 23px 20px; }
+  .catalogue-faq-panel .button { width: 100%; }
+  .gfrp-quote-panel { padding: 27px 20px; }
+  .gfrp-quote-actions { align-items: stretch; }
+  .gfrp-quote-actions .button { justify-content: flex-start; width: 100%; min-height: 48px; }
+
+  .faq-page-hero { padding: 48px 0 42px; }
+  .faq-page-hero h1 { margin: 14px 0; font-size: clamp(34px, 9vw, 44px); }
+  .faq-page-hero .container > p:last-child { font-size: 13px; line-height: 1.7; }
+  .faq-product-nav { gap: 8px; padding-block: 16px; scrollbar-width: none; scroll-snap-type: x mandatory; }
+  .faq-product-nav::-webkit-scrollbar { display: none; }
+  .faq-product-nav a { min-height: 42px; padding: 10px 12px; scroll-snap-align: start; }
+  .faq-groups { padding-top: 8px; padding-bottom: 48px; }
+  .faq-group { grid-template-columns: 1fr; gap: 8px; padding: 26px 0; }
+  .faq-group-heading h2 { font-size: 21px; }
+  .faq-item summary { min-height: 52px; padding: 14px 38px 14px 14px; font-size: 13px; }
+  .contact-page { padding-block: 38px; }
+  .contact-page-layout { grid-template-columns: 1fr; gap: 23px; }
+  .contact-page-intro h1 { font-size: clamp(36px, 9vw, 46px); }
+  .contact-page-intro > p:not(.eyebrow) { font-size: 14px; line-height: 1.7; }
+  .contact-email-card { min-height: 64px; }
+  .contact-form { padding: 24px 18px; }
+  .contact-form h2 { margin-bottom: 20px; font-size: 24px; }
+  .contact-form-fields { grid-template-columns: 1fr; gap: 14px; }
+  .contact-form-field--wide { grid-column: auto; }
+  .contact-form-field input,
+  .contact-form-field select,
+  .contact-form-field textarea { min-height: 48px; font-size: 16px; }
+  .contact-form-field textarea { min-height: 126px; }
+  .contact-form-submit { width: 100%; min-height: 50px; }
+  .blog-listing { padding-top: 30px; padding-bottom: 46px; }
+  .blog-article { padding-top: 32px; padding-bottom: 48px; }
+  .blog-article h1 { font-size: clamp(32px, 8.5vw, 42px); }
+  .blog-article-excerpt { font-size: 15px; line-height: 1.7; }
+  .blog-article-cover { margin-bottom: 24px; }
+  .portable-text-content { font-size: 14px; line-height: 1.8; }
+  .portable-text-content h2 { margin-top: 24px; font-size: 23px; }
+  .portable-text-content h3 { margin-top: 20px; font-size: 18px; }
+  .search-results-section { padding-top: 24px; padding-bottom: 42px; }
+  .search-result-card { padding: 16px; }
+  .search-result-card h2 { font-size: 18px; line-height: 1.35; }
+}
+
+@media (max-width: 380px) {
+  .container { width: calc(100% - 28px); }
+  .es-header-layout { grid-template-columns: minmax(0, 1fr) 124px; }
+  .es-mobile-actions > .theme-toggle,
+  .es-mobile-actions > .es-search-button,
+  .es-mobile-actions > .es-mobile-menu-toggle {
+    flex-basis: 38px;
+    width: 38px;
+    min-width: 38px;
+    height: 40px;
+  }
+  .hero-copy h1 { font-size: clamp(34px, 9.2vw, 40px); }
+  .hero-actions .button { font-size: 9px; }
+  .catalogue-benefit-grid { grid-template-columns: 1fr; }
+}

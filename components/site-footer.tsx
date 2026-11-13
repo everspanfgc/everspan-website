@@ -8,7 +8,8 @@ export function SiteFooter() {
     <footer className="site-footer" id="footer">
       <div className="container footer-main">
         <div className="footer-brand">
-          <Image src="/images/everspan-logo.png" alt="Everspan" width={340} height={90} className="footer-logo" />
+          <Image src="/images/everspan-logo.png" alt="Everspan" width={340} height={90} className="footer-logo footer-logo--light" />
+          <Image src="/images/everspan-logo-dark.png" alt="" width={340} height={90} className="footer-logo footer-logo--dark" />
           <p>Composite construction products for projects that demand thoughtful material choices.</p>
           <Link className="footer-text-link" href="/#products">Explore products <ArrowUpRight size={15} /></Link>
         </div>

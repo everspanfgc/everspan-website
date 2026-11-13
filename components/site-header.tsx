@@ -147,7 +147,15 @@ export function SiteHeader() {
               width={420}
               height={110}
               priority
-              className="es-brand-logo"
+              className="es-brand-logo es-brand-logo--light"
+            />
+            <Image
+              src="/images/everspan-logo-dark.png"
+              alt=""
+              width={420}
+              height={110}
+              priority
+              className="es-brand-logo es-brand-logo--dark"
             />
           </Link>
 
