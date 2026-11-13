@@ -93,6 +93,19 @@ function DropdownLinkList({ items, close }: { items: ProductLink[]; close: () =>
   );
 }
 
+function SiteSearchForm() {
+  return (
+    <form className="es-search-panel" action="/search/" method="get" role="search">
+      <label htmlFor="everspan-site-search">Search products and resources</label>
+      <div className="es-search-field-row">
+        <Search size={18} aria-hidden="true" />
+        <input id="everspan-site-search" name="q" type="search" placeholder="Try GFRP rebar, FRP manhole covers…" autoFocus />
+        <button type="submit">Search <ArrowRight size={15} /></button>
+      </div>
+    </form>
+  );
+}
+
 export function SiteHeader() {
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -243,28 +256,21 @@ export function SiteHeader() {
 
           <div className="es-mobile-actions">
             <ThemeToggle />
-            <button type="button" className="es-search-button" aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
-              {searchOpen ? <X size={19} /> : <Search size={20} />}
-            </button>
             <button type="button" className="es-mobile-menu-toggle" aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileOpen} onClick={() => { setSearchOpen(false); setMobileOpen((open) => !open); }}>
               {mobileOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
 
-        {searchOpen ? (
-          <form className="es-search-panel" action="/search/" method="get" role="search">
-            <label htmlFor="everspan-site-search">Search products and resources</label>
-            <div className="es-search-field-row">
-              <Search size={18} aria-hidden="true" />
-              <input id="everspan-site-search" name="q" type="search" placeholder="Try GFRP rebar, FRP manhole covers…" autoFocus />
-              <button type="submit">Search <ArrowRight size={15} /></button>
-            </div>
-          </form>
-        ) : null}
+        {searchOpen && !mobileOpen ? <SiteSearchForm /> : null}
 
         {mobileOpen ? (
           <nav className="es-mobile-panel" aria-label="Mobile navigation">
+            <button type="button" className="es-mobile-search-button" aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
+              {searchOpen ? <X size={19} /> : <Search size={20} />}
+              <span>{searchOpen ? "Close search" : "Search"}</span>
+            </button>
+            {searchOpen ? <SiteSearchForm /> : null}
             <Link className="es-mobile-direct-link" href="/#home" onClick={closeMenus}>Home</Link>
             <details className="es-mobile-disclosure">
               <summary>Company <ChevronDown size={16} /></summary>
