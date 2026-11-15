@@ -431,6 +431,7 @@ export default function HomePage({ blogHighlights }: { blogHighlights: HomepageB
           <div className="about-copy">
 
             <div className="eyebrow eyebrow--blue">WHY EVERSPAN</div>
+            <div className="about-mobile-title">About Us</div>
 
             <h2>
 

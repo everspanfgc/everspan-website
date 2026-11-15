@@ -3,7 +3,7 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Mail } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 
 import { ContactForm } from "@/components/contact-form";
 import { siteConfig } from "@/lib/site-data";
@@ -42,15 +42,37 @@ function ContactContent() {
             Tell us a little about your project and the product you are exploring.
             The information helps us start a more useful conversation.
           </p>
-          <a className="contact-email-card" href={`mailto:${siteConfig.email}`}>
-            <span>
-              <Mail size={20} aria-hidden="true" />
-            </span>
-            <span>
-              <strong>Email</strong>
-              <small>{siteConfig.email}</small>
-            </span>
-          </a>
+          <div className="contact-detail-stack">
+            <a className="contact-email-card" href={`mailto:${siteConfig.email}`}>
+              <span>
+                <Mail size={20} aria-hidden="true" />
+              </span>
+              <span>
+                <strong>Email</strong>
+                <small>{siteConfig.email}</small>
+              </span>
+            </a>
+
+            <a className="contact-email-card" href={`tel:${siteConfig.phone}`}>
+              <span>
+                <Phone size={20} aria-hidden="true" />
+              </span>
+              <span>
+                <strong>Phone</strong>
+                <small>{siteConfig.phoneDisplay}</small>
+              </span>
+            </a>
+
+            <div className="contact-email-card contact-email-card--address" aria-label="Address">
+              <span>
+                <MapPin size={20} aria-hidden="true" />
+              </span>
+              <span>
+                <strong>Address</strong>
+                <small>{siteConfig.address}</small>
+              </span>
+            </div>
+          </div>
         </div>
 
         <ContactForm
