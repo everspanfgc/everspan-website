@@ -80,3 +80,15 @@ export const faqsQuery = groq`*[_type == "faq"] | order(displayOrder asc, _creat
   category,
   displayOrder
 }`;
+
+export const resourcesQuery = groq`*[_type == "resource" && defined(file.asset)] | order(displayOrder asc, _createdAt asc) {
+  _id,
+  title,
+  description,
+  category,
+  displayOrder,
+  "file": {
+    "url": file.asset->url,
+    "filename": coalesce(file.asset->originalFilename, title + ".pdf")
+  }
+}`;

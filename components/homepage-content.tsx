@@ -1,27 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  Activity,
   ArrowRight,
   ArrowUpRight,
-  Blocks,
-  Check,
+  Bug,
+  Cable,
   ChevronLeft,
   ChevronRight,
-  Construction,
-  DraftingCompass,
   Droplets,
-  Factory,
+  Dumbbell,
   Feather,
-  FlaskConical,
-  Layers,
-  Layers3,
+  Hammer,
+  Infinity,
+  LockKeyhole,
   MoveRight,
-  Ruler,
-  Shapes,
+  PlugZap,
+  Settings,
+  Shield,
   ShieldCheck,
+  Sun,
+  Weight,
+  Waves,
   Wrench,
+  Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -29,66 +34,20 @@ import { ImagePlaceholder } from "@/components/image-placeholder";
 import { ProductCalculator } from "@/components/product-calculator";
 import { CALCULATOR_PRODUCTS, type ProductId } from "@/lib/product-calculators";
 import { HomepageBlogHighlights, type HomepageBlogHighlight } from "@/components/homepage-blog-highlights";
-
-/* -------------------------------------------------------------------------- */
-/* Decorative brand graphics reused in the existing About and Contact blocks. */
-/* -------------------------------------------------------------------------- */
-
-function seeded(seed: number) {
-  let s = seed >>> 0;
-  return () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-}
-
-const FIBRES = (() => {
-  const r = seeded(99);
-  const pts: { x: number; y: number; r: number }[] = [];
-  let tries = 0;
-  while (tries < 6000 && pts.length < 420) {
-    tries++;
-    const a = r() * Math.PI * 2;
-    const rad = Math.sqrt(r()) * 88;
-    const x = 100 + Math.cos(a) * rad;
-    const y = 100 + Math.sin(a) * rad;
-    if (pts.every((p) => (p.x - x) ** 2 + (p.y - y) ** 2 >= 5.8 * 5.8)) {
-      pts.push({ x, y, r: 1.9 + r() * 0.9 });
-    }
-  }
-  return pts;
-})();
-
-function FibreInset() {
-  return (
-    <div className="xp-fibre">
-      <svg viewBox="0 0 200 200" role="img" aria-label="Illustrative cross-section of a composite bar: glass fibres held in a resin matrix">
-        <defs>
-          <radialGradient id="xpMatrix" cx=".38" cy=".32" r=".85">
-            <stop offset="0" stopColor="#1F6BC2" />
-            <stop offset="1" stopColor="#09265D" />
-          </radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="98" fill="url(#xpMatrix)" />
-        <g fill="#DCEBFF" fillOpacity=".92">
-          {FIBRES.map((p, i) => <circle key={i} cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={p.r.toFixed(1)} />)}
-        </g>
-      </svg>
-      <span>Inside a composite bar. Illustrative.</span>
-    </div>
-  );
-}
+import { productDirectoryItems } from "@/lib/product-catalogue";
 
 /* -------------------------------------------------------------------------- */
 /* Hero slideshow. The image, highlighted headline and benefit row are linked. */
 /* -------------------------------------------------------------------------- */
 
-type Benefit = { title: string; detail: string; icon: LucideIcon };
+type Benefit = { title: string; icon: LucideIcon };
 type HeroSlide = {
   id: string;
   product: string;
   phrase: string;
   variant: string;
+  image: string;
+  imageAlt: string;
   icon: LucideIcon;
   description: string;
   benefits: Benefit[];
@@ -96,59 +55,92 @@ type HeroSlide = {
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "rebar",
-    product: "GFRP rebar",
-    phrase: "traditional rebar.",
+    id: "flooring-reinforcement",
+    product: "GFRP flooring reinforcement",
+    phrase: "WITH GFRP FLOORING REINFORCEMENT",
     variant: "rebar",
-    icon: Layers3,
-    description: "Explore GFRP and FRP construction products for modern infrastructure, civil works and industrial projects.",
+    image: "/hero images/flooring reinforcement.png",
+    imageAlt: "GFRP reinforcement used in flooring construction",
+    icon: ShieldCheck,
+    description: "A high-performance alternative to steel reinforcement, delivering an impressive tensile strength of 1100 MPa.",
     benefits: [
-      { title: "Corrosion-aware solutions", detail: "Reinforcement that does not rust like steel", icon: ShieldCheck },
-      { title: "Lightweight materials", detail: "Designed for easier handling", icon: Feather },
-      { title: "Available sizes", detail: "Review options for project layouts", icon: Ruler },
-      { title: "Concrete reinforcement", detail: "For suitable slabs and structures", icon: Layers3 },
+      { title: "CORROSION RESISTANT", icon: ShieldCheck },
+      { title: "HIGH STRENGTH", icon: Dumbbell },
+      { title: "LIGHTWEIGHT (~4x lighter)", icon: Feather },
+      { title: "LONG SERVICE LIFE", icon: Infinity },
+      { title: "NON-CONDUCTIVE", icon: Zap },
+      { title: "EASY HANDLING", icon: Settings },
     ],
   },
   {
-    id: "profiles",
-    product: "GFRP profiles",
-    phrase: "conventional profiles.",
+    id: "fabrication",
+    product: "GFRP fabrication",
+    phrase: "WITH GFRP FABRICATION",
     variant: "profiles",
-    icon: Shapes,
-    description: "Explore lightweight composite profiles for structural frames, outdoor fabrication and industrial environments.",
+    image: "/hero images/fabrication.png",
+    imageAlt: "GFRP fabrication work in a workshop",
+    icon: Wrench,
+    description: "A one-time investment, lightweight and corrosion-resistant alternative to Steel Fabrication, engineered for strength, durability and long-lasting performance.",
     benefits: [
-      { title: "Composite profiles", detail: "Profile options for project requirements", icon: Factory },
-      { title: "Lightweight sections", detail: "Easier handling and installation", icon: Layers },
-      { title: "Profile shapes", detail: "Options for frames and fabrication", icon: Shapes },
-      { title: "Outdoor fabrication", detail: "Discuss frames, sheds and supports", icon: Wrench },
+      { title: "RUST FREE", icon: ShieldCheck },
+      { title: "NO PAINTING", icon: Wrench },
+      { title: "LIGHTWEIGHT", icon: Feather },
+      { title: "LOW MAINTENANCE", icon: Settings },
+      { title: "WEATHER RESISTANT", icon: Sun },
+      { title: "PEST & CHEMICAL FREE", icon: Bug },
+      { title: "ELECTRICAL INSULATOR", icon: Zap },
     ],
   },
   {
-    id: "fiber",
-    product: "concrete reinforcement fibre",
-    phrase: "ordinary concrete mixes.",
+    id: "concrete-reinforcement",
+    product: "Concrete reinforcement",
+    phrase: "WITH CONCRETE REINFORCEMENT",
     variant: "fibres",
-    icon: Blocks,
-    description: "Explore dispersed reinforcement fibres intended for concrete crack-control and performance needs.",
+    image: "/hero images/Everspan_Fibers_Pouring_Fixed.png",
+    imageAlt: "Concrete being poured with reinforcement fibers",
+    icon: Activity,
+    description: "Enhancing concrete from within, our advanced fibers help in crack control and strength by eliminating honeycomb structures",
     benefits: [
-      { title: "Distributed reinforcement", detail: "Fibres mixed through the concrete", icon: Layers },
-      { title: "Dosage guidance", detail: "Use a project-approved mix design", icon: Droplets },
-      { title: "Material options", detail: "Glass fibre and polypropylene options", icon: Blocks },
-      { title: "Multiple applications", detail: "Flooring, plaster and concrete works", icon: Construction },
+      { title: "CRACK CONTROL", icon: Activity },
+      { title: "REDUCED SHRINKAGE CRACKING", icon: Waves },
+      { title: "IMPROVED TOUGHNESS / DUCTILITY", icon: Dumbbell },
+      { title: "REDUCED WATER PERMEABILITY", icon: Droplets },
+      { title: "BETTER DURABILITY", icon: ShieldCheck },
     ],
   },
   {
-    id: "bent",
-    product: "GFRP bent elements",
-    phrase: "standard bar shapes.",
-    variant: "bent",
-    icon: DraftingCompass,
-    description: "Explore custom-shaped GFRP reinforcement options for project drawings and construction requirements.",
+    id: "plastering",
+    product: "Advanced plastering solutions",
+    phrase: "WITH ADVANCED PLASTERING SOLUTIONS",
+    variant: "mesh",
+    image: "/hero images/Crack Control Plastering in Progress.png",
+    imageAlt: "Crack-control mesh being applied during plastering",
+    icon: Hammer,
+    description: "A smarter approach to plastering, combining ready plaster, fiber mesh and microfiber for improved crack control, 2 days curing and a durable finish.",
     benefits: [
-      { title: "Corrosion-resistant", detail: "Composite reinforcement for concrete", icon: ShieldCheck },
-      { title: "Custom shapes", detail: "Formed to suitable project requirements", icon: DraftingCompass },
-      { title: "Available sizes", detail: "Select dimensions for project layouts", icon: Ruler },
-      { title: "Project-led supply", detail: "Discuss drawings and requirements", icon: Shapes },
+      { title: "HIGH BOND STRENGTH", icon: Cable },
+      { title: "CRACK RESISTANT", icon: Shield },
+      { title: "WATER RESISTANT", icon: Droplets },
+      { title: "EASY APPLICATION", icon: Hammer },
+      { title: "HIGH FLEXIBILITY", icon: Waves },
+    ],
+  },
+  {
+    id: "frp-products",
+    product: "High-quality FRP products",
+    phrase: "WITH HIGH-QUALITY FRP PRODUCTS",
+    variant: "cover",
+    image: "/hero images/FRP Product Showcase with Bathroom Jali.png",
+    imageAlt: "FRP product showcase including a bathroom jali",
+    icon: PlugZap,
+    description: "From manhole covers and bathroom jalis to cable trays, gratings and park benches — one-time investment, rust-proof alternatives to conventional steel.",
+    benefits: [
+      { title: "NON-CONDUCTIVE", icon: PlugZap },
+      { title: "LIGHTWEIGHT", icon: Feather },
+      { title: "HIGH LOAD BEARING", icon: Weight },
+      { title: "PEST PROOF", icon: Bug },
+      { title: "THEFT PROOF", icon: LockKeyhole },
+      { title: "ZERO MAINTENANCE", icon: Settings },
     ],
   },
 ];
@@ -158,16 +150,9 @@ function HeroSection() {
   const [outgoingSlide, setOutgoingSlide] = useState<number | null>(null);
   const slide = HERO_SLIDES[activeSlide];
 
-  // Warm the four hero images before the first transition to avoid a blank flash
-  // while a new image is fetched from the remote image host.
+  // Warm the supplied local hero images before the first transition.
   useEffect(() => {
-    const sources = [
-      "https://images.unsplash.com/photo-1768677903496-becc4be07258?auto=format&fit=crop&w=1100&q=82",
-      "https://images.unsplash.com/photo-1745162451436-2593789f3c94?auto=format&fit=crop&w=1100&q=82",
-      "https://images.unsplash.com/photo-1772305336606-989a457ffbae?auto=format&fit=crop&w=1100&q=82",
-      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1400&q=84",
-    ];
-    const images = sources.map((src) => {
+    const images = HERO_SLIDES.map(({ image: src }) => {
       const image = new window.Image();
       image.src = src;
       return image;
@@ -206,12 +191,8 @@ function HeroSection() {
       <div className="hero-orb hero-orb--two" aria-hidden="true" />
       <div className="container hero-grid">
         <div className="hero-copy">
-          <div className="eyebrow"><span className="eyebrow-line" /> ADVANCED COMPOSITE SOLUTIONS</div>
-          <h1 aria-label={`Build beyond the limits of ${slide.phrase}`}>
-            <span className="hero-title-static" aria-hidden="true">
-              <span>Build beyond the</span>
-              <span>limits of</span>
-            </span>
+          <h1 aria-label={`Build beyond ordinary ${slide.phrase.toLowerCase()}`}>
+            <span className="hero-title-static" aria-hidden="true">Build beyond ordinary</span>
             <span key={slide.id} className="hero-title-changing" aria-live="polite">{slide.phrase}</span>
           </h1>
           <p className="hero-description" key={`${slide.id}-description`}>{slide.description}</p>
@@ -226,11 +207,11 @@ function HeroSection() {
             <div className="hero-slide-image-stack" aria-label={`${slide.product} featured image`}>
               {outgoingSlide !== null && (
                 <div key={`outgoing-${HERO_SLIDES[outgoingSlide].id}`} className="hero-slide-image-wrap hero-slide-image-wrap--outgoing" aria-hidden="true">
-                  <ImagePlaceholder label={`${HERO_SLIDES[outgoingSlide].product} product / application photograph`} variant={HERO_SLIDES[outgoingSlide].variant} className="hero-image-placeholder" />
+                  <Image src={HERO_SLIDES[outgoingSlide].image} alt="" fill sizes="(max-width: 800px) 100vw, 52vw" className="hero-slide-photo" />
                 </div>
               )}
               <div key={`incoming-${slide.id}`} className="hero-slide-image-wrap hero-slide-image-wrap--incoming">
-                <ImagePlaceholder label={`${slide.product} product / application photograph`} variant={slide.variant} className="hero-image-placeholder" />
+                <Image src={slide.image} alt={slide.imageAlt} fill priority={activeSlide === 0} sizes="(max-width: 800px) 100vw, 52vw" className="hero-slide-photo" />
               </div>
             </div>
             <div className="hero-media-index"><i /> PRODUCT SPOTLIGHT <span>{String(activeSlide + 1).padStart(2, "0")}/{String(HERO_SLIDES.length).padStart(2, "0")}</span></div>
@@ -261,7 +242,7 @@ function HeroSection() {
             return (
               <div className="hero-benefit-card" key={benefit.title}>
                 <div className="hero-benefit-icon"><Icon size={21} strokeWidth={1.6} /></div>
-                <div><strong>{benefit.title}</strong><span>{benefit.detail}</span></div>
+                <strong>{benefit.title}</strong>
               </div>
             );
           })}
@@ -271,68 +252,95 @@ function HeroSection() {
   );
 }
 
-const FEATURED_PRODUCTS = [
-  {
-    name: "GFRP Rebar",
-    category: "CONCRETE REINFORCEMENT",
-    short: "Lightweight, non-corrosive reinforcement for suitable concrete applications.",
-    variant: "rebar",
-    href: "/products/gfrp-rebar",
-  },
-  {
-    name: "GFRP Profiles",
-    category: "STRUCTURAL PROFILES",
-    short: "Composite profile options for frames, outdoor structures and fabrication.",
-    variant: "profiles",
-    href: "/products/gfrp-profile",
-  },
-  {
-    name: "Concrete Reinforcement Fiber",
-    category: "CONCRETE TECHNOLOGY",
-    short: "Dispersed fibre options for concrete crack-control and performance needs.",
-    variant: "fibres",
-    href: "/products/concrete-fibers",
-  },
-  {
-    name: "GFRP Bent Elements",
-    category: "CUSTOM REINFORCEMENT",
-    short: "Shaped reinforcement elements for suitable project drawings and layouts.",
-    variant: "bent",
-    href: "/products/gfrp-bent-element",
-  },
-];
+const PRODUCT_SLIDES = Array.from({ length: Math.ceil(productDirectoryItems.length / 4) }, (_, index) =>
+  productDirectoryItems.slice(index * 4, index * 4 + 4),
+);
 
 function ProductsSection() {
+  const [activeProductPage, setActiveProductPage] = useState(0);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const changeProductPage = (page: number) => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+    carousel.scrollTo({ left: page * carousel.clientWidth, behavior: "smooth" });
+    setActiveProductPage(page);
+  };
+
   return (
     <section className="section products-section" id="products">
       <div className="container">
         <div className="section-heading-row">
           <div>
             <div className="eyebrow eyebrow--blue">PRODUCT PORTFOLIO</div>
-            <h2>Materials for a more <span>considered build.</span></h2>
-          </div>
-          <div className="section-heading-aside">
-            <p>Explore four featured Everspan product families for reinforcement, infrastructure and structural applications.</p>
+            <h2>Discover the Next Generation of Construction Materials.</h2>
           </div>
         </div>
-        <div className="featured-product-grid" aria-label="Featured products">
-          {FEATURED_PRODUCTS.map((product, index) => (
-            <a className="featured-product-card" href={product.href} key={product.name}>
-              <div className="featured-product-image-wrap">
-                <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
-                <span className="featured-product-index">{String(index + 1).padStart(2, "0")}</span>
-                <span className="featured-product-image-arrow"><ArrowUpRight size={19} /></span>
+        <div
+          ref={carouselRef}
+          className="featured-product-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Product portfolio"
+          tabIndex={0}
+          onScroll={(event) => {
+            const carousel = event.currentTarget;
+            const page = Math.round(carousel.scrollLeft / carousel.clientWidth);
+            setActiveProductPage((current) => current === page ? current : page);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowRight" && activeProductPage < PRODUCT_SLIDES.length - 1) {
+              event.preventDefault();
+              changeProductPage(activeProductPage + 1);
+            } else if (event.key === "ArrowLeft" && activeProductPage > 0) {
+              event.preventDefault();
+              changeProductPage(activeProductPage - 1);
+            }
+          }}
+        >
+          <div className="featured-product-track">
+            {PRODUCT_SLIDES.map((products, pageIndex) => (
+              <div className="featured-product-grid" key={pageIndex} aria-hidden={activeProductPage !== pageIndex}>
+                {products.map((product, productIndex) => {
+                  const index = pageIndex * 4 + productIndex;
+                  return (
+                    <Link
+                      className="featured-product-card"
+                      href={`/products/${product.slug}/`}
+                      key={product.slug}
+                      tabIndex={activeProductPage === pageIndex ? 0 : -1}
+                    >
+                      <div className="featured-product-image-wrap">
+                        {product.image ? (
+                          <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className="featured-product-image featured-product-photo" />
+                        ) : (
+                          <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
+                        )}
+                        <span className="featured-product-index">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="featured-product-image-arrow"><ArrowUpRight size={19} /></span>
+                      </div>
+                      <div className="featured-product-copy">
+                        <span className="product-tag">{product.category}</span>
+                        <h3>{product.name}</h3>
+                        <span className="featured-product-link">View product <ArrowRight size={16} /></span>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
-              <div className="featured-product-copy">
-                <h3>{product.name}</h3>
-                <span className="featured-product-link">View product <ArrowRight size={16} /></span>
-              </div>
-            </a>
-          ))}
+            ))}
+          </div>
         </div>
         <div className="featured-products-footer">
-          <span>Explore the complete Everspan product range.</span>
-          <a href="/contact" className="button button--primary featured-products-view-all">Ask about products <ArrowUpRight size={18} /></a>
+          <div className="featured-product-controls" role="group" aria-label="Product portfolio pages">
+            <button type="button" aria-label="Previous products" disabled={activeProductPage === 0} onClick={() => changeProductPage(activeProductPage - 1)}>
+              <ChevronLeft size={18} />
+            </button>
+            <span aria-live="polite">{activeProductPage + 1} / {PRODUCT_SLIDES.length}</span>
+            <button type="button" aria-label="Next products" disabled={activeProductPage === PRODUCT_SLIDES.length - 1} onClick={() => changeProductPage(activeProductPage + 1)}>
+              <ChevronRight size={18} />
+            </button>
+          </div>
+          <Link href="/products/" className="button button--primary featured-products-view-all">View all products <ArrowUpRight size={18} /></Link>
         </div>
       </div>
     </section>
@@ -343,9 +351,8 @@ function CalculatorSection() {
   const [activeProductId, setActiveProductId] = useState<ProductId>("rebar");
   const selectedProduct = CALCULATOR_PRODUCTS.find((product) => product.id === activeProductId) ?? CALCULATOR_PRODUCTS[0];
   const productIcons = {
-    rebar: Layers3,
+    rebar: ShieldCheck,
     fiber: Feather,
-    admixture: FlaskConical,
   } satisfies Record<ProductId, LucideIcon>;
 
   const isCalculatorProductId = (id: string): id is ProductId =>
@@ -368,8 +375,7 @@ function CalculatorSection() {
     <section className="calculator-section" id="calculator">
       <div className="container calculator-section-inner">
         <div className="calculator-section-intro">
-          <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PLAN WITH CLARITY</div>
-          <h2>Estimate your requirement. <span>Explore the numbers.</span></h2>
+          <h2>Estimate Your Quantity. <span>Plan Your Budget</span></h2>
         </div>
 
         <div className="calculator-product-picker" aria-label="Choose a product calculator">
@@ -380,7 +386,7 @@ function CalculatorSection() {
               return (
                 <button id={`calculator-${product.id}`} key={product.id} type="button" className={`calculator-product-option${product.id === activeProductId ? " is-active" : ""}`} data-product={product.id} onClick={() => setActiveProductId(product.id)} aria-pressed={product.id === activeProductId}>
                   <span className="calculator-option-icon"><Icon size={20} /></span>
-                  <strong>{product.id === "fiber" ? "Concrete Reinforcement Fibre" : product.name}</strong>
+                  <strong>{product.name}</strong>
                 </button>
               );
             })}
@@ -388,15 +394,11 @@ function CalculatorSection() {
         </div>
 
         <div className="calculator-workspace">
-          <aside className="calculator-product-info" aria-live="polite">
-            <h3>{selectedProduct.name}</h3>
-            <p>{selectedProduct.description}</p>
-          </aside>
           <div className="calculator-active-tool">
             <ProductCalculator key={selectedProduct.id} product={selectedProduct} />
           </div>
         </div>
-        <p className="calculator-global-disclaimer"><strong>Preview disclaimer:</strong> Quantity previews multiply the project inputs entered above. Any displayed cost comparison uses illustrative demo rates only; it is not a quote or approved savings estimate. Calculations are not engineering advice or approved dosage recommendations. Confirm specifications and dosage with the project design and product guidance. Calculator data still requires client approval.</p>
+        <p className="calculator-global-disclaimer">Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use.</p>
       </div>
     </section>
   );
@@ -411,110 +413,33 @@ export default function HomePage({ blogHighlights }: { blogHighlights: HomepageB
 
 
       <section className="section about-section" id="about">
-
         <div className="container about-grid">
-
           <div className="about-visual-column">
-
-            <ImagePlaceholder label="Everspan facility / quality inspection" variant="about" className="about-image-placeholder" />
-
-            <FibreInset />
-
-            <div className="about-image-caption">
-
-              <span className="caption-mark" /> BUILT AROUND PRACTICAL PROJECT NEEDS
-
+            <div className="about-image-placeholder">
+              <Image
+                src="/about us images/Same Structure, 15 Years Later.png"
+                alt="The same structure shown at two points in time"
+                fill
+                unoptimized
+                sizes="(max-width: 800px) 100vw, 48vw"
+              />
             </div>
-
           </div>
-
           <div className="about-copy">
-
-            <div className="eyebrow eyebrow--blue">WHY EVERSPAN</div>
-            <div className="about-mobile-title">About Us</div>
-
-            <h2>
-
-              Modern construction needs <span>better material choices.</span>
-
-            </h2>
-
-            <p className="about-lead">
-
-              Every project has its own demands. Everspan brings together composite product options for construction teams looking for practical alternatives and fit-for-purpose solutions.
-
-            </p>
-
-            <div className="about-points">
-
-              <div>
-
-                <span className="about-point-icon">
-
-                  <Check size={16} />
-
-                </span>
-
-                <div>
-
-                  <strong>Product-focused guidance</strong>
-
-                  <p>Start with the application, project conditions and the requirements that matter on site.</p>
-
-                </div>
-
-              </div>
-
-              <div>
-
-                <span className="about-point-icon">
-
-                  <Check size={16} />
-
-                </span>
-
-                <div>
-
-                  <strong>A range of composite solutions</strong>
-
-                  <p>Explore reinforcement, structural profiles, fibres and infrastructure products in one place.</p>
-
-                </div>
-
-              </div>
-
-              <div>
-
-                <span className="about-point-icon">
-
-                  <Check size={16} />
-
-                </span>
-
-                <div>
-
-                  <strong>Support for specification conversations</strong>
-
-                  <p>Share your dimensions, drawings or project context to begin a more useful discussion.</p>
-
-                </div>
-
-              </div>
-
+            <div className="eyebrow eyebrow--blue">WHY EVERSPAN?</div>
+            <h2>CONSTRUCTION HAS MOVED ON.<br /><span>SO SHOULD YOUR MATERIALS.</span></h2>
+            <p className="about-lead">We bring smarter materials to everyday construction — from reinforcement and plastering to durable FRP solutions.</p>
+            <p className="about-lead">Our focus is simple: help builders, engineers and project owners explore better material choices without making construction unnecessarily complicated.</p>
+            <div className="about-approach">
+              <h3>Our approach</h3>
+              <p>We don&apos;t believe every new material is automatically better.</p>
+              <p>We believe the right material, used in the right application, can make a meaningful difference.</p>
+              <p>That&apos;s the thinking behind Everspan.</p>
             </div>
-
-            <a href="/contact" className="button button--primary">
-
-              Get to know Everspan <ArrowUpRight size={17} />
-
-            </a>
-
-            <p className="content-note">Company history, quality process, certifications and project credentials will be added after client verification.</p>
-
+            <p className="about-tagline">Build Beyond Ordinary.</p>
+            <Link href="/about/" className="button button--primary">About Everspan <ArrowUpRight size={17} /></Link>
           </div>
-
         </div>
-
       </section>
 
       <section className="section insights-section" id="insights">

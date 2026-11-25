@@ -6,7 +6,7 @@ This document records the repository state observed during the handoff. It separ
 
 Everspan is a B2B construction-materials lead-generation website, not an ecommerce store. The goal is to introduce the company and product families and direct prospects to an enquiry conversation.
 
-The homepage, header, and footer are established areas. The GFRP Rebar detail page, seven other catalogue product pages, Sanity-managed blog/FAQ/application pages, and contact page are implemented. Other product navigation entries remain planned pages. Do not treat a link as evidence of a completed page.
+The homepage, header, and footer are established areas. All 15 product detail routes, the product directory, About page, Sanity-managed blog/FAQ/application/resource pages, and contact page are implemented. Treat product details and business claims as subject to client approval.
 
 The repository is a homepage-first Next.js App Router project:
 
@@ -29,10 +29,13 @@ app/
   page.tsx                 Server build-time data wrapper for the interactive homepage
   applications/            Sanity application directory and generated detail routes
   blogs/                   Sanity blog listing and generated detail routes
+  about/page.tsx           Company story
   contact/page.tsx         Contact form and prefilled email handoff
   products/
+    page.tsx               Product directory
     gfrp-rebar/page.tsx    GFRP Rebar product detail page
     [slug]/page.tsx        Static catalogue product detail routes
+  resources/page.tsx       Sanity-managed PDF resources
   faqs/page.tsx            Sanity-managed product FAQs
   robots.ts                Static robots.txt metadata route
   sitemap.ts               Static sitemap generated from site and Sanity data
@@ -60,49 +63,51 @@ public/images/
 
 The homepage source currently contains:
 
-1. Hero with an automatically advancing four-slide product spotlight, image cross-fades, changing headline/benefits, manual controls, and reduced-motion handling.
-2. Featured product cards populated from six provisional entries in `lib/site-data.ts`.
-3. Three quantity calculator previews for GFRP Rebar, concrete reinforcement fibers, and cement admixture. They use only entered dimensions/dosage and volume; no pricing or benchmark rates are included. Admixture guidance and product-specific data remain unapproved.
-4. About section with placeholder facility imagery and provisional company copy.
+1. Hero with an automatically advancing five-slide product spotlight, supplied local images, changing headline/benefits, manual controls, and reduced-motion handling.
+2. A four-card-at-a-time product portfolio slider populated from all 15 current product routes.
+3. Rebar and Concrete Fiber quantity calculators; any rates/comparisons are illustrative and not approved quotes or engineering advice.
+4. About section using the supplied "Same Structure, 15 Years Later" image and user-provided copy.
 5. Insights preview populated from up to three published Sanity blog posts at build time.
 
-There are replaceable image placeholders in the homepage; approved high-resolution product, facility, project, and application imagery remains outstanding. No ecommerce flow is implemented.
+Product tiles still use replaceable image placeholders. No ecommerce flow is implemented.
 
 The header currently includes a promotional ticker, centered brand/logo, phone and email links, a shipping statement, generic Instagram/LinkedIn platform-homepage links, search, theme control, menu groups, direct contact/customer-care navigation, catalogue download, and quote CTA. The header's generic social links are not Everspan profile URLs, and the shipping statement must be verified before public use.
 
-The footer currently links to products, applications, calculator, insights, about, quote/contact, and displays contact details from `siteConfig`. The contact form opens an email draft to the requester-specified Everspan address; it does not send or store the request. Blog posts, FAQs, and applications are published in Sanity and included in static output during a build; automatic rebuild and upload remain later work.
+The footer links to products, resources, applications, blogs, FAQs, about, and contact. The contact form opens an email draft to the requester-specified Everspan address; it does not send or store the request. Blog posts, FAQs, applications, and PDF resources are published in Sanity and included in static output during a build.
 
 The theme toggle stores the selected preview theme in local storage. Keep the hero transition behavior, current responsive design, and reduced-motion support when making visual updates.
 
 ## Site structure: implemented versus planned
 
-**Implemented:** the root homepage, shared header/footer, GFRP Rebar detail page, seven catalogue product detail pages, `/faqs`, `/applications`, `/blogs`, generated blog/application detail pages, and `/contact`. Next.js exports static files to `out/`, including sitemap and robots output.
+**Implemented:** the root homepage, shared header/footer, About page, product directory, all 15 product detail routes, `/faqs`, `/applications`, `/blogs`, `/resources`, generated blog/application detail pages, and `/contact`. Next.js exports static files to `out/`, including sitemap and robots output.
 
-**Planned/linked but not implemented:** product index and other product details not covered by the supplied catalogue/posters, resources, direct quote-request processing, and any supporting backend/admin/database. Static files must be rebuilt and uploaded for Sanity changes to appear; no build/upload automation is configured. The product catalogue PDF is stored at `public/catalogue/EverSpan_Catalogue.pdf`. The supplied catalogue and posters supported seven additional product families beyond rebar; no verified details were supplied for an eighth additional product.
+**Still later work:** direct quote-request processing and any supporting backend/admin/database. Static files must be rebuilt and uploaded for Sanity changes to appear; publishing/deployment automation remains owner-controlled. The product catalogue PDF is stored at `public/catalogue/Everspan_Catalogue.pdf`.
 
-The header currently groups the 15 planned product detail paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Keep these paths as a record of current navigation intent only; confirm final catalog, naming, grouping, and priorities with the client before building pages or promising a product.
+The header groups the 15 current product paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Product names and claims remain subject to client approval.
 
-## Fifteen planned product entries and URL paths
+## Product entries and URL paths
 
-| # | Current menu name | Planned URL path | Status |
+| # | Current menu name | URL path | Status |
 |---|---|---|---|
 | 1 | GFRP Rebar | `/products/gfrp-rebar` | Implemented |
 | 2 | GFRP Bent Element | `/products/gfrp-bent-element` | Implemented |
-| 3 | GFRP Profile | `/products/gfrp-profile` | Implemented |
-| 4 | Concrete Fibers | `/products/concrete-fibers` | Implemented |
-| 5 | GFRP Mesh | `/products/gfrp-mesh` | Implemented |
-| 6 | FRP Mesh for Plastering | `/products/frp-mesh-for-plastering` | Implemented from supplied poster |
-| 7 | FRP Manhole Covers | `/products/frp-manhole-covers` | Implemented |
-| 8 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Implemented from supplied poster |
-| 9 | FRP Benches | `/products/frp-benches` | Linked in header; page not present |
-| 10 | FRP Cable Tray | `/products/frp-cable-tray` | Linked in header; page not present |
-| 11 | FRP Moulded Grating | `/products/frp-moulded-grating` | Linked in header; page not present |
-| 12 | FRP Handrails | `/products/frp-handrails` | Linked in header; page not present |
-| 13 | Nanocon Mix | `/products/nanocon-mix` | Linked in header; page not present |
-| 14 | Cement | `/products/cement` | Linked in header; page not present |
-| 15 | Gypsum Plaster | `/products/gypsum-plaster` | Linked in header; page not present |
+| 3 | FRP Profiles | `/products/gfrp-profile` | Implemented |
+| 4 | Concrete Fibers | `/products/concrete-fibers` | Updated with supplied product sheet |
+| 5 | Crack Control Fibres | `/products/crack-control-fibres` | Implemented from supplied product sheet |
+| 6 | Fibre Glass Mesh | `/products/frp-mesh-for-plastering` | Implemented from supplied poster |
+| 7 | GFRP Mesh | `/products/gfrp-mesh` | Implemented |
+| 8 | FRP Manhole Covers | `/products/frp-manhole-covers` | Implemented |
+| 9 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Implemented from supplied poster |
+| 10 | FRP Cable Tray | `/products/frp-cable-tray` | Updated with supplied product sheet |
+| 11 | FRP Moulded Grating | `/products/frp-moulded-grating` | Updated with supplied product sheet |
+| 12 | FRP Handrails | `/products/frp-handrails` | Implemented; placeholder imagery and details |
+| 13 | FRP Benches | `/products/frp-benches` | Implemented; placeholder imagery and details |
+| 14 | Ready Plaster | `/products/ready-plaster` | Implemented from supplied product sheet |
+| 15 | Block Joint | `/products/block-joint` | Implemented from supplied product sheet |
 
-Names vary across current sources: for example, `site-data.ts` uses “GFRP Bent Elements” and “Concrete Reinforcement Fibres,” while the header uses “GFRP Bent Element” and “Concrete Fibers.” The six featured homepage entries do not enumerate these 15 products one-to-one. Client confirmation is required; do not silently standardize or assert that this is the final product list.
+The supplied crack-control fibre, concrete reinforcement fibre, FRP cable tray and FRP moulded grating sheets are preserved under `public/images/products/product-sheets/` and shown on their relevant detail pages.
+
+Product naming and claims are user-directed changes but should still be confirmed before treating them as permanent client-approved catalog details.
 
 ## Brand and visual system
 

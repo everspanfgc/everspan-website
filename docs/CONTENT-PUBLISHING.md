@@ -2,7 +2,7 @@
 
 The website is a Next.js static export hosted on the existing Hosting.com account. Sanity publication is reflected on `https://everspan.in` after the workflow builds and validates the export. There is no runtime CMS fetch or on-demand revalidation.
 
-Supported Sanity document types are `blogPost`, `faq`, and `application`. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator independently reads every published document, verifies required fields and generated listing/detail pages, checks exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
+Supported Sanity document types are `blogPost`, `faq`, `application`, and `resource`. Resources are PDF files grouped as Pricelists, Catalogues, or Technical documents; create them from **Resources** in the same Sanity Studio used for posts and applications. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator independently reads every published document, verifies required fields and generated listing/detail pages, checks exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
 
 ## One-time setup
 
@@ -41,7 +41,7 @@ In the Sanity project, open **Manage → API → Webhooks → Create webhook**:
 | `Authorization` header | Enter the literal `Bearer`, one space, then paste the fine-grained token directly into Sanity |
 | `Accept` header | `application/vnd.github+json` |
 | `X-GitHub-Api-Version` header | `2022-11-28` |
-| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application"]` |
+| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource"]` |
 
 Set the projection to:
 
@@ -61,7 +61,7 @@ Draft and version events stay disabled. Sanity's default webhook behavior ignore
 
 ## Ongoing publishing
 
-Once the webhook is enabled, publish a supported post, FAQ, or application in Sanity Studio; the webhook dispatches the `sanity-publish` repository event and GitHub builds from `main`. A regular push to `main` does not deploy production. Manual workflow runs default to staging. Production can also be chosen manually, but should only be used intentionally.
+Once the webhook is enabled, publish a supported post, FAQ, application, or resource in Sanity Studio; the webhook dispatches the `sanity-publish` repository event and GitHub builds from `main`. A regular push to `main` does not deploy production. Manual workflow runs default to staging. Production can also be chosen manually, but should only be used intentionally.
 
 The workflow uses Node.js 24 and `npm ci`, then `npm run build` and `npm run validate:export`. A build, Sanity fetch, or export-validation failure prevents deployment.
 

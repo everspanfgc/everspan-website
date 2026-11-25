@@ -6,9 +6,11 @@ import { ArrowRight, CircleCheck } from "lucide-react";
 
 const productOptions = [
   { value: "rebar", label: "GFRP Rebar" },
-  { value: "fiber", label: "Concrete Reinforcement Fibers" },
-  { value: "admixture", label: "Nanocon Mix / Admixture" },
-  { value: "profile", label: "GFRP Profile" },
+  { value: "fiber", label: "Concrete Fiber" },
+  { value: "ready-plaster", label: "Ready Plaster" },
+  { value: "block-joint", label: "Block Joint" },
+  { value: "crack-control-fibres", label: "Crack Control Fibres" },
+  { value: "profile", label: "FRP Profiles" },
   { value: "bent-elements", label: "GFRP Bent Elements" },
   { value: "cable-tray", label: "FRP Cable Tray" },
   { value: "moulded-grating", label: "FRP Moulded Grating" },

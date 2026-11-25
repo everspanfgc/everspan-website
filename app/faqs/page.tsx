@@ -13,22 +13,30 @@ function categoryId(category: string) {
   return category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
+const categoryLabels: Record<string, string> = {
+  "GFRP Profiles": "FRP Profiles",
+  "Concrete Reinforcement Fibre": "Concrete Fiber",
+  "Fiberglass Mesh for Plastering": "Fibre Glass Mesh",
+};
+
 export default async function FaqsPage() {
   const faqs = await getFaqs();
-  const groups = [...new Set(faqs.map((item) => item.category))].map((category) => ({
-    category,
-    id: categoryId(category),
-    questions: faqs.filter((item) => item.category === category),
-  }));
+  const groupedFaqs = new Map<string, { category: string; id: string; questions: typeof faqs }>();
+  faqs.forEach((item) => {
+    const category = categoryLabels[item.category] || item.category;
+    const group = groupedFaqs.get(category);
+    if (group) {
+      group.questions.push(item);
+    } else {
+      groupedFaqs.set(category, { category, id: categoryId(category), questions: [item] });
+    }
+  });
+  const groups = [...groupedFaqs.values()];
 
   return (
     <main className="product-faq-page">
       <section className="faq-page-hero">
-        <div className="container">
-          <p className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PRODUCT INFORMATION</p>
-          <h1>Frequently asked <span>questions.</span></h1>
-          <p>Explore published product information and common applications. For project-specific requirements, contact Everspan.</p>
-        </div>
+        <div className="container"><h1>FAQs</h1></div>
       </section>
       {groups.length ? (
         <>

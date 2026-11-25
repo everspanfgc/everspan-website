@@ -1,4 +1,4 @@
-export type ProductId = "rebar" | "fiber" | "admixture";
+export type ProductId = "rebar" | "fiber";
 
 export type CalculatorProduct = {
   id: ProductId;
@@ -8,8 +8,7 @@ export type CalculatorProduct = {
 
 export type CalculatorInput =
   | { productId: "rebar"; diameter: number; length: number; quantity: number }
-  | { productId: "fiber"; fiberType: "glass" | "pp"; dosage: number; volume: number }
-  | { productId: "admixture"; dosage: number; unit: string; volume: number };
+  | { productId: "fiber"; fiberType: "glass" | "pp"; dosage: number; volume: number };
 
 export type CalculatorResult = {
   amount: number;
@@ -122,25 +121,6 @@ export function calculateProductQuantity(input: CalculatorInput): CalculationOut
       };
     }
 
-    case "admixture": {
-      const unit = input.unit.trim();
-      if (!isPositiveFinite(input.dosage) || input.dosage < 0.01 || input.dosage > 100000) {
-        return { success: false, error: "Enter a dosage from 0.01 to 100,000 per m³." };
-      }
-      if (!unit || unit.length > 12) {
-        return { success: false, error: "Enter the dosage unit specified by product guidance." };
-      }
-      if (!isPositiveFinite(input.volume) || input.volume < 0.01 || input.volume > 100000) {
-        return { success: false, error: "Enter a concrete volume from 0.01 to 100,000 m³." };
-      }
-
-      return quantityResult(
-        input.dosage * input.volume,
-        unit,
-        `${input.dosage} ${unit}/m³ dosage, ${input.volume} m³ concrete`,
-      );
-    }
-
   }
 }
 
@@ -154,12 +134,7 @@ export const CALCULATOR_PRODUCTS: CalculatorProduct[] = [
   REBAR_CALCULATOR,
   {
     id: "fiber",
-    name: "Concrete Reinforcement Fibre",
-    description: "Concrete reinforcement fibers are dosed according to project and product guidance. Enter the approved dosage and concrete volume to preview the total fiber quantity. This result is a quantity calculation only; confirm the fiber type and dosage with the mix design and supplier before use.",
-  },
-  {
-    id: "admixture",
-    name: "Cement Admixture",
-    description: "Enter the cement admixture dosage and unit shown in the applicable product guidance, together with the concrete volume, to preview the required quantity. This calculator does not recommend dosage; confirm the correct inputs with the product guidance and project team.",
+    name: "Concrete Fiber",
+    description: "Enter the project dosage and concrete volume to estimate the required concrete fiber quantity. Confirm the fiber type and dosage with the mix design and supplier before use.",
   },
 ];

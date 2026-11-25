@@ -51,3 +51,15 @@ export type FaqDocument = {
   category: string;
   displayOrder: number;
 };
+
+export type ResourceDocument = {
+  _id: string;
+  title: string;
+  description: string;
+  category: string;
+  displayOrder: number;
+  file: {
+    url: string;
+    filename: string;
+  };
+};

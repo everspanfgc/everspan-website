@@ -31,10 +31,11 @@ const productGroups: ProductGroup[] = [
     items: [
       { name: "GFRP Rebar", href: "/products/gfrp-rebar" },
       { name: "GFRP Bent Element", href: "/products/gfrp-bent-element" },
-      { name: "GFRP Profile", href: "/products/gfrp-profile" },
+      { name: "FRP Profiles", href: "/products/gfrp-profile" },
       { name: "Concrete Fibers", href: "/products/concrete-fibers" },
+      { name: "Crack Control Fibres", href: "/products/crack-control-fibres" },
+      { name: "Fibre Glass Mesh", href: "/products/frp-mesh-for-plastering" },
       { name: "GFRP Mesh", href: "/products/gfrp-mesh" },
-      { name: "FRP Mesh for Plastering", href: "/products/frp-mesh-for-plastering" },
     ],
   },
   {
@@ -42,33 +43,31 @@ const productGroups: ProductGroup[] = [
     items: [
       { name: "FRP Manhole Covers", href: "/products/frp-manhole-covers" },
       { name: "FRP Jali for Bathroom", href: "/products/frp-jali-bathroom" },
-      { name: "FRP Benches", href: "/products/frp-benches" },
       { name: "FRP Cable Tray", href: "/products/frp-cable-tray" },
       { name: "FRP Moulded Grating", href: "/products/frp-moulded-grating" },
       { name: "FRP Handrails", href: "/products/frp-handrails" },
+      { name: "FRP Benches", href: "/products/frp-benches" },
     ],
   },
   {
     title: "Construction Materials",
     items: [
-      { name: "Nanocon Mix", href: "/products/nanocon-mix", note: "Concrete admixture" },
-      { name: "Cement", href: "/products/cement" },
-      { name: "Gypsum Plaster", href: "/products/gypsum-plaster" },
+      { name: "Ready Plaster", href: "/products/ready-plaster" },
+      { name: "Block Joint", href: "/products/block-joint" },
     ],
   },
 ];
 
 const companyLinks: ProductLink[] = [
-  { name: "About Us", href: "/#about" },
-  { name: "Resources", href: "/#insights" },
+  { name: "About Us", href: "/about/" },
+  { name: "Resources", href: "/resources/" },
   { name: "Blogs", href: "/blogs" },
   { name: "FAQs", href: "/faqs" },
 ];
 
 const calculatorLinks: ProductLink[] = [
   { name: "GFRP Rebar", href: "/#calculator-rebar" },
-  { name: "Concrete Reinforcement Fibre", href: "/#calculator-fiber" },
-  { name: "Cement Admixture", href: "/#calculator-admixture" },
+  { name: "Concrete Fiber", href: "/#calculator-fiber" },
 ];
 
 const tickerItems = [
@@ -248,7 +247,7 @@ export function SiteHeader() {
                 {searchOpen ? <X size={19} /> : <Search size={20} />}
               </button>
               <Link href="/contact" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
-              <a href="/catalogue/EverSpan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
+              <a href="/catalogue/Everspan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
                 <Download size={16} aria-hidden="true" /><span>Download Catalogue</span>
               </a>
             </nav>
@@ -292,7 +291,7 @@ export function SiteHeader() {
             </details>
             <Link className="es-mobile-direct-link" href="/contact" onClick={closeMenus}>Contact Us</Link>
             <a href="/contact" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
-            <a href="/catalogue/EverSpan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
+            <a href="/catalogue/Everspan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
               Download Catalogue <Download size={16} />
             </a>
             <div className="es-mobile-contact-row">

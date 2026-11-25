@@ -12,7 +12,13 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
   const calculator = product.calculatorId
     ? CALCULATOR_PRODUCTS.find((item) => item.id === product.calculatorId)
     : undefined;
-  const containHeroImage = product.slug === "concrete-fibers" || product.slug === "frp-jali-bathroom";
+  const containHeroImage = [
+    "concrete-fibers",
+    "frp-jali-bathroom",
+    "crack-control-fibres",
+    "ready-plaster",
+    "block-joint",
+  ].includes(product.slug);
   const cropHeroImage = [
     "frp-manhole-covers",
     "frp-mesh-for-plastering",
@@ -125,6 +131,27 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
               {product.notes.map((note) => <p key={note}>{note}</p>)}
             </div>
           )}
+        </section>
+      )}
+
+      {product.productSheet && (
+        <section className="gfrp-section catalogue-product-sheet-section" aria-labelledby={`${product.slug}-sheet-heading`}>
+          <div className="container">
+            <div className="gfrp-section-heading">
+              <p className="eyebrow eyebrow--blue">SUPPLIED PRODUCT INFORMATION</p>
+              <h2 id={`${product.slug}-sheet-heading`}>Product <span>sheet.</span></h2>
+            </div>
+            <a className="catalogue-product-sheet" href={product.productSheet.image} target="_blank" rel="noreferrer">
+              <Image
+                src={product.productSheet.image}
+                alt={product.productSheet.alt}
+                width={product.productSheet.width}
+                height={product.productSheet.height}
+                sizes="(max-width: 800px) 100vw, 900px"
+              />
+              <span>Open full-size product sheet <ArrowUpRight size={16} /></span>
+            </a>
+          </div>
         </section>
       )}
 

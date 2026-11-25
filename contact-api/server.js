@@ -15,10 +15,14 @@ const allowedOrigins = new Set([
 ]);
 const products = new Map([
   ["rebar", "GFRP Rebar"],
-  ["fiber", "Concrete Reinforcement Fibers"],
-  ["admixture", "Nanocon Mix / Admixture"],
-  ["profile", "GFRP Profile"],
+  ["fiber", "Concrete Fiber"],
+  ["profile", "FRP Profiles"],
   ["bent-elements", "GFRP Bent Elements"],
+  ["cable-tray", "FRP Cable Tray"],
+  ["moulded-grating", "FRP Moulded Grating"],
+  ["ready-plaster", "Ready Plaster"],
+  ["block-joint", "Block Joint"],
+  ["crack-control-fibres", "Crack Control Fibres"],
   ["other", "Other / not sure"],
 ]);
 const allowedFields = new Set([

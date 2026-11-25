@@ -5,13 +5,13 @@ This is the decision record for project work. “Confirmed” below means an exp
 ## Confirmed direction
 
 - **Business model:** Everspan is a B2B construction-materials lead-generation website, not an ecommerce store. The user journey is product discovery followed by an enquiry; no cart or checkout is part of the current direction.
-- **Current scope:** the homepage, shared header/footer, GFRP Rebar and catalogue product pages, Sanity-managed blog/FAQ/application pages, and contact page are implemented. Other linked product, resource, and backend destinations may still be planned.
+- **Current scope:** the homepage, shared header/footer, product directory and catalogue product pages, About page, Sanity-managed blog/FAQ/application/resource pages, and contact page are implemented. Resource PDFs are published through Sanity Studio.
 - **Preservation:** retain the existing homepage hero animation and approved design changes. Do not replace working components or revert recent changes without a clear reason.
 - **Stack:** Next.js App Router with TypeScript and React; Tailwind is configured, while custom CSS drives much of the design. See [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) for the inspected file map and versions.
 - **Visual system:** navy `#09265D`, charcoal `#414141`, accent blue `#1456A0`, light grey `#F2F4F7`, white `#FFFFFF`, and border grey `#D7DCE3`; Montserrat headings and Inter body/navigation.
-- **Calculator status:** three quantity previews cover GFRP Rebar, concrete reinforcement fibers, and cement admixture. Results only multiply user-entered inputs; product-specific dosage guidance remains illustrative pending client approval. They are not approved quotes, product pricing, engineering advice, or substantiated comparisons.
-- **Contact/CMS decision:** the contact form uses a prefilled email draft to `everspan.fgc@gmail.com`; the visitor must send it themselves. Sanity manages blog posts, FAQs, and applications. The static website includes published content at build time; a new successful build and upload are needed after content changes. Build/upload automation is not configured in this stage.
-- **Catalogue asset:** the requester supplied `public/catalogue/EverSpan_Catalogue.pdf` for the direct download button.
+- **Calculator status:** two quantity previews cover GFRP Rebar and Concrete Fiber. Results use entered dimensions/dosage and volume; demo-rate comparisons are illustrative only, not quotes, approved savings, or engineering advice.
+- **Contact/CMS decision:** the contact form uses a prefilled email draft to `everspan.fgc@gmail.com`; the visitor must send it themselves. Sanity manages blog posts, FAQs, applications, and PDF resources. The static website includes published content at build time; a new successful build and upload are needed after content changes.
+- **Catalogue asset:** the requester supplied `public/catalogue/Everspan_Catalogue.pdf` for the direct download button.
 - **Content status:** homepage product/application data includes provisional examples; placeholders are not client approvals. Homepage blog highlights use published Sanity posts; no sample CMS content is added by the static-export build.
 - **External work:** Google Business Profile setup and verification and ongoing SEO activity require separate client action unless later explicitly agreed.
 - **SEO scope:** do not apply the main SEO changes as part of this documentation handoff. See [SEO-ROADMAP.md](SEO-ROADMAP.md) for what is appropriate now and what depends on future pages or verified content.
@@ -22,21 +22,21 @@ The header currently lists these 15 future product paths:
 
 1. GFRP Rebar — `/products/gfrp-rebar`
 2. GFRP Bent Element — `/products/gfrp-bent-element`
-3. GFRP Profile — `/products/gfrp-profile`
+3. FRP Profiles — `/products/gfrp-profile`
 4. Concrete Fibers — `/products/concrete-fibers`
-5. GFRP Mesh — `/products/gfrp-mesh`
-6. FRP Mesh for Plastering — `/products/frp-mesh-for-plastering`
-7. FRP Manhole Covers — `/products/frp-manhole-covers`
-8. FRP Jali for Bathroom — `/products/frp-jali-bathroom`
-9. FRP Benches — `/products/frp-benches`
+5. Crack Control Fibres — `/products/crack-control-fibres`
+6. Fibre Glass Mesh — `/products/frp-mesh-for-plastering`
+7. GFRP Mesh — `/products/gfrp-mesh`
+8. FRP Manhole Covers — `/products/frp-manhole-covers`
+9. FRP Jali for Bathroom — `/products/frp-jali-bathroom`
 10. FRP Cable Tray — `/products/frp-cable-tray`
 11. FRP Moulded Grating — `/products/frp-moulded-grating`
 12. FRP Handrails — `/products/frp-handrails`
-13. Nanocon Mix — `/products/nanocon-mix`
-14. Cement — `/products/cement`
-15. Gypsum Plaster — `/products/gypsum-plaster`
+13. FRP Benches — `/products/frp-benches`
+14. Ready Plaster — `/products/ready-plaster`
+15. Block Joint — `/products/block-joint`
 
-These are menu labels and planned URL paths observed in `components/site-header.tsx`; they are not a statement that product pages exist or that the catalog is final. The smaller featured list in `lib/site-data.ts` uses different names for some products and is explicitly provisional.
+These are menu labels and URL paths in `components/site-header.tsx`; the product directory lists all 15 current product routes. Product names, specifications, and the complete catalog remain subject to client approval.
 
 ## Unresolved; get client confirmation
 

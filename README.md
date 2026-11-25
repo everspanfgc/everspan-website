@@ -56,23 +56,23 @@ everspan-homepage-starter/
 
 ## Sanity CMS
 
-Applications, FAQs, and blog posts are managed in the existing Sanity project. The static build fetches published content from Sanity and generates the listings, detail pages, homepage blog highlights, and sitemap at build time. Read [docs/SANITY-CMS-SETUP.md](./docs/SANITY-CMS-SETUP.md) for environment setup and local Studio use.
+Applications, FAQs, blog posts, and PDF resources are managed in the existing Sanity project. The static build fetches published content from Sanity and generates the listings, detail pages, homepage blog highlights, and sitemap at build time. Add and publish resource PDFs from the Resources section in Sanity Studio. Read [docs/SANITY-CMS-SETUP.md](./docs/SANITY-CMS-SETUP.md) for environment setup and local Studio use.
 
 The intended production target is the existing Hosting.com Starter plan, which serves the generated files from `out/`. A new build and upload are required for Sanity changes to appear; build and upload automation is not configured in this stage. No live deployment or DNS changes are performed by this repository setup.
 
 ## Before showing this as final / launching
 
-- Replace image placeholders with approved, high-resolution Everspan product, project, facility and application photography. Place assets in `public/images/` and swap the `<ImagePlaceholder />` instances for Next.js `<Image />` elements.
+- Replace remaining image placeholders with approved, high-resolution Everspan product, project, facility and application photography. The homepage hero and About section use the supplied local images in `public/hero images/` and `public/about us images/`.
 - Confirm the official product list, application list, product claims, sizes/specifications and supported service areas with the client.
 - Confirm that `+91 96066 06259` is the correct WhatsApp number before launch; it was taken from the supplied catalogue.
 - The canonical production URL is `https://everspan.in`; `NEXT_PUBLIC_SITE_URL` is used when generating canonical metadata, sitemap URLs, and structured data.
 - Approve the homepage wording and publish only verified article content in Sanity.
 - The homepage calculators provide illustrative material-quantity previews. Rebar and fibre modes also show comparisons based on illustrative demo rates only; these are not quotes or approved savings estimates. The calculators are not engineering advice or approved dosage recommendations. Product-specific inputs and dosage guidance still require client approval.
-- The five calculator modes use straightforward quantity formulas: rebar length × bar count; fibre dosage × concrete volume; admixture dosage × concrete volume in the entered unit; profile length × piece count; and assembly count × bent elements per assembly. Their calculation, validation and output units are in [`lib/product-calculators.ts`](./lib/product-calculators.ts); the UI is in [`components/product-calculator.tsx`](./components/product-calculator.tsx). Rebar and fibre cost comparisons use illustrative demo rates only.
+- The two calculator modes use straightforward quantity formulas: rebar length × bar count and fibre dosage × concrete volume. Their calculation, validation and output units are in [`lib/product-calculators.ts`](./lib/product-calculators.ts); the UI is in [`components/product-calculator.tsx`](./components/product-calculator.tsx). Cost comparisons use illustrative demo rates only.
 - The contact form opens a prefilled email draft addressed to `everspan.fgc@gmail.com`; the visitor must send it from their email app. The website does not store or directly deliver submissions.
-- Applications and FAQs have no seed content; their public pages show empty states until approved entries are published in Sanity.
+- Applications, FAQs, blogs, and resources have no seed content; their public pages show empty states until approved entries are published in Sanity.
 - Sanity publishing updates the live static website only after a new successful build and upload. Build and upload automation remains a later task.
-- The product catalogue button downloads `public/catalogue/EverSpan_Catalogue.pdf`.
+- The product catalogue button downloads `public/catalogue/Everspan_Catalogue.pdf`.
 
 ## Theme comparison
 

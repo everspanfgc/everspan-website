@@ -20,6 +20,7 @@ export type CatalogueProduct = {
   tables?: CatalogueTable[];
   notes?: string[];
   calculatorId?: ProductId;
+  productSheet?: { image: string; alt: string; width: number; height: number };
 };
 
 export const catalogueProducts: CatalogueProduct[] = [
@@ -57,12 +58,12 @@ export const catalogueProducts: CatalogueProduct[] = [
   },
   {
     slug: "gfrp-profile",
-    name: "GFRP Profiles",
+    name: "FRP Profiles",
     eyebrow: "COMPOSITE STRUCTURAL PROFILES",
     subtitle: "Rust-free profiles for frames and outdoor fabrication.",
     description: "Lightweight composite profiles for frames, structures and outdoor fabrication, with a surface finish that needs no routine painting and resistance to corrosion, pests and many chemicals.",
     image: "/images/products/gfrp-profile/hero.jpg",
-    imageAlt: "GFRP Profiles",
+    imageAlt: "FRP Profiles",
     highlights: ["Rust free", "No routine painting", "Lightweight"],
     benefits: [
       { title: "Rust free", description: "Non-corrosive profile material." },
@@ -90,12 +91,12 @@ export const catalogueProducts: CatalogueProduct[] = [
   },
   {
     slug: "concrete-fibers",
-    name: "Concrete Reinforcement Fiber",
+    name: "Concrete Fiber",
     eyebrow: "DISPERSED CONCRETE REINFORCEMENT",
     subtitle: "Fibre options for concrete crack-control requirements.",
     description: "AR glass fibre and polypropylene (PP) fibre options for dispersed reinforcement, with dosage examples for selected applications.",
     image: "/images/products/concrete-fibers/hero.jpg",
-    imageAlt: "Concrete Reinforcement Fiber",
+    imageAlt: "Concrete Fiber",
     highlights: ["AR glass fibre", "PP fibre", "Dosage examples"],
     benefits: [
       { title: "Crack control", description: "Fibres for crack-control applications." },
@@ -142,6 +143,111 @@ export const catalogueProducts: CatalogueProduct[] = [
       "Test results are from the supplied test material; performance depends on mix design, dosage and test conditions.",
     ],
     calculatorId: "fiber",
+    productSheet: {
+      image: "/images/products/product-sheets/concrete-reinforcement-fibre.jpg",
+      alt: "Everspan concrete reinforcement fibre product information and dosage examples",
+      width: 1024,
+      height: 1536,
+    },
+  },
+  {
+    slug: "crack-control-fibres",
+    name: "Crack Control Fibres",
+    eyebrow: "PAINTS, COATINGS & PLASTER",
+    subtitle: "Fibre options for crack control in paints, coatings and plaster.",
+    description: "Everspan's supplied product information describes fibres for paints, coatings and plaster, with stated aims of reducing micro-cracking in paint films, improving coating durability, and helping surfaces absorb impact while remaining intact.",
+    image: "/images/products/product-sheets/crack-control-fibres.jpg",
+    imageAlt: "Everspan crack control fibres information for paints, coatings and plaster",
+    highlights: ["Crack control", "Better durability", "Stronger surfaces"],
+    benefits: [
+      { title: "Paint and coating support", description: "The supplied product sheet presents the fibres for paints, coatings and plaster." },
+      { title: "Micro-crack reduction", description: "The sheet describes reducing micro-cracking in the paint film." },
+      { title: "Surface durability", description: "The sheet describes reinforcement to help make coatings more durable." },
+      { title: "Impact absorption", description: "The sheet describes helping a coating absorb impact and remain intact." },
+    ],
+    applications: ["Paints", "Coatings", "Plaster"],
+    tables: [{
+      title: "Available fibre lengths",
+      columns: ["Fibre length"],
+      rows: [["1 mm"], ["3 mm"]],
+    }],
+    notes: ["Confirm product selection, inclusion rate, handling and application suitability with Everspan before use."],
+  },
+  {
+    slug: "ready-plaster",
+    name: "Ready Plaster",
+    eyebrow: "CEMENT-BASED WALL PLASTER",
+    subtitle: "Polymer-modified ready-mix plaster for efficient wall finishing.",
+    description: "The supplied product sheet describes KI's Ready Plaster as a polymer-modified, ready-mix cement-based wall plaster for efficient and consistent plastering. It lists high bond strength, crack resistance and easy application.",
+    image: "/images/products/ready-plaster/ready_plaster.PNG",
+    imageAlt: "KI's Ready Plaster product sheet with product bag and plastering applications",
+    highlights: ["High bond strength", "Crack resistant", "Water resistant", "Easy application", "2 days curing"],
+    benefits: [
+      { title: "Ready-mix plaster", description: "The supplied sheet describes a polymer-modified, ready-mix cement-based wall plaster." },
+      { title: "Bond and crack resistance", description: "High bond strength and crack resistance are listed product attributes." },
+      { title: "Water resistant", description: "The supplied sheet lists water resistance as a product attribute." },
+      { title: "Easy application", description: "The sheet describes the product as easy to apply and consistent to use." },
+      { title: "Two-day curing", description: "The sheet states that further finishing is possible in two days; confirm site conditions and instructions with Everspan." },
+    ],
+    applications: ["Interior wall plastering", "Exterior wall plastering", "Residential buildings", "Commercial buildings", "Masonry and concrete walls"],
+    tables: [
+      {
+        title: "Technical information from the supplied sheet",
+        columns: ["Property", "Result"],
+        rows: [
+          ["Appearance", "Ready-mix powder"],
+          ["Colour", "Grey"],
+          ["Pot life at 27°C", "Approximately 1 hour"],
+          ["Compressive strength (28 days)", "≥ 5.5 N/mm²"],
+          ["Tensile adhesion strength", "≥ 0.5 N/mm²"],
+          ["Bulk density", "1.4–1.6 g/cc"],
+          ["Recommended application thickness", "10–12 mm"],
+          ["Water demand", "Approximately 16–18%"],
+        ],
+      },
+      {
+        title: "Coverage listed in the supplied sheet",
+        columns: ["Pack and thickness", "Coverage"],
+        rows: [["40 kg bag at 10–12 mm", "15–20 sq. ft."]],
+      },
+    ],
+    notes: [
+      "Coverage may vary with surface condition. Shelf life is listed as 12 months from manufacture for unopened product; store cool and dry, away from moisture.",
+      "Technical figures are transcribed from the supplied product sheet. Confirm current specifications, preparation and application guidance with Everspan before use.",
+    ],
+  },
+  {
+    slug: "block-joint",
+    name: "Block Joint",
+    eyebrow: "THIN-BED BLOCK JOINTING MORTAR",
+    subtitle: "KI's Continental thin-bed mortar for block masonry.",
+    description: "The supplied product sheet describes KI's Continental Block Joint Mortar as a factory-formulated thin-bed mortar for AAC, CLC, concrete blocks and fly-ash bricks, providing strong bonding for block masonry.",
+    image: "/images/products/block-joint/block_joint.PNG",
+    imageAlt: "KI's Continental Block Joint Mortar product sheet with block masonry applications",
+    highlights: ["High bond strength", "Thin-bed application", "Crack resistant", "Saves time and labour"],
+    benefits: [
+      { title: "Thin-bed mortar", description: "The supplied sheet describes 3–5 mm thin joints for block masonry." },
+      { title: "Strong bonding", description: "High bond strength is listed as a product attribute." },
+      { title: "Workability", description: "Excellent workability and time and labour savings are listed in the supplied sheet." },
+      { title: "Crack resistance", description: "Crack resistance is listed as a product attribute." },
+    ],
+    applications: ["AAC block masonry", "CLC block construction", "Fly-ash block masonry", "Concrete block construction", "Interior and exterior block walls"],
+    tables: [{
+      title: "Technical information from the supplied sheet",
+      columns: ["Property", "Result"],
+      rows: [
+        ["Appearance", "Thin-bed jointing mortar"],
+        ["Colour", "Grey"],
+        ["Pot life", "1.5–2 hours"],
+        ["Compressive strength (28 days)", "≥ 6.0 N/mm²"],
+        ["Tensile splitting strength (28 days)", "≥ 0.35 N/mm²"],
+        ["Thin-joint thickness described", "3–5 mm"],
+      ],
+    }],
+    notes: [
+      "The supplied sheet also lists 10–12 mm as a recommended application thickness, which differs from its 3–5 mm thin-joint description. Confirm the application thickness with Everspan before use.",
+      "Shelf life is listed as 24 months. Store in a cool, dry place, protected from moisture, and keep sealed until use. Confirm current specifications and application guidance with Everspan.",
+    ],
   },
   {
     slug: "gfrp-mesh",
@@ -219,12 +325,12 @@ export const catalogueProducts: CatalogueProduct[] = [
   },
   {
     slug: "frp-mesh-for-plastering",
-    name: "Fiberglass Mesh for Plastering",
+    name: "Fibre Glass Mesh",
     eyebrow: "WALL AND PLASTER REINFORCEMENT",
     subtitle: "Fiberglass mesh options for plaster reinforcement and repair work.",
     description: "Fiberglass mesh for plaster reinforcement, masonry joints, corners, openings, waterproofing and renovation work.",
     image: "/images/products/frp-mesh-for-plastering/hero.jpg",
-    imageAlt: "Fiberglass Mesh for Plastering",
+    imageAlt: "Fibre Glass Mesh",
     highlights: ["Durable", "Flexible", "Easy to use"],
     benefits: [
       { title: "Crack resistant", description: "Helps resist cracking." },
@@ -318,6 +424,12 @@ export const catalogueProducts: CatalogueProduct[] = [
       ],
     }],
     notes: ["Confirm dimensions, load ratings, supports, fixings and installation requirements with Everspan for the intended project."],
+    productSheet: {
+      image: "/images/products/product-sheets/frp-cable-trays.jpg",
+      alt: "Everspan FRP and GRP cable tray information with accessory configurations and applications",
+      width: 1254,
+      height: 1254,
+    },
   },
   {
     slug: "frp-moulded-grating",
@@ -356,6 +468,12 @@ export const catalogueProducts: CatalogueProduct[] = [
       },
     ],
     notes: ["Confirm the panel type, load data, support spacing, fire documentation, fixing details and project suitability with Everspan."],
+    productSheet: {
+      image: "/images/products/product-sheets/frp-moulded-grating.jpg",
+      alt: "Everspan FRP and GRP moulded and pultruded grating product information",
+      width: 1733,
+      height: 2600,
+    },
   },
   {
     slug: "frp-handrails",
@@ -374,58 +492,28 @@ export const catalogueProducts: CatalogueProduct[] = [
     ],
     applications: ["Stairs and walkways", "Platforms and access areas", "Industrial and commercial projects, subject to suitability"],
   },
-  {
-    slug: "nanocon-mix",
-    name: "Nanocon Mix",
-    eyebrow: "CONCRETE ADMIXTURE",
-    subtitle: "A concrete admixture product for project-specific mix requirements.",
-    description: "Everspan lists Nanocon Mix as a concrete admixture. Request the current technical data sheet, composition, compatibility guidance, dosage instructions and supported applications before use.",
-    image: "/images/products/product-placeholder.svg",
-    imageAlt: "Placeholder visual; contact Everspan for Nanocon Mix product images.",
-    calculatorId: "admixture",
-    highlights: ["Technical data on request", "Compatibility to confirm", "Dosage guidance required"],
-    benefits: [
-      { title: "Technical documentation", description: "Obtain the current product data sheet and handling instructions from Everspan." },
-      { title: "Mix compatibility", description: "Confirm compatibility with the proposed cement, aggregates and other admixtures." },
-      { title: "Dosage guidance", description: "Follow approved product-specific dosing instructions for the intended mix." },
-      { title: "Application review", description: "Discuss mix requirements and confirm the supported use before a project trial." },
-    ],
-    applications: ["Concrete mix-design enquiries", "Construction projects evaluating admixture options", "Project trials after product compatibility is confirmed"],
-  },
-  {
-    slug: "cement",
-    name: "Cement",
-    eyebrow: "CONSTRUCTION MATERIALS",
-    subtitle: "Cement supply information for construction requirements.",
-    description: "Contact Everspan to confirm the available cement type and grade, manufacturer, packaging, supply quantity and current technical documentation. This page does not specify a cement grade or performance value.",
-    image: "/images/products/product-placeholder.svg",
-    imageAlt: "Placeholder visual; contact Everspan for cement product images.",
-    highlights: ["Grade to confirm", "Packaging on request", "Availability to confirm"],
-    benefits: [
-      { title: "Product grade", description: "Confirm the exact cement type and grade before ordering." },
-      { title: "Supply details", description: "Ask about manufacturer, packaging, order quantity and availability." },
-      { title: "Technical documents", description: "Request the applicable product documentation and compliance information." },
-      { title: "Application suitability", description: "Select cement according to project specifications and professional guidance." },
-    ],
-    applications: ["Concrete and mortar preparation, subject to product grade", "Masonry and general construction, subject to suitability", "Construction projects with confirmed material specifications"],
-  },
-  {
-    slug: "gypsum-plaster",
-    name: "Gypsum Plaster",
-    eyebrow: "INTERIOR FINISHING",
-    subtitle: "Gypsum plaster options for wall and ceiling finishing.",
-    description: "Everspan lists gypsum plaster in its product range. Request the product specification, substrate suitability, application instructions, coverage information and handling guidance before use.",
-    image: "/images/products/product-placeholder.svg",
-    imageAlt: "Placeholder visual; contact Everspan for gypsum plaster product images.",
-    highlights: ["Specifications on request", "Substrate suitability to confirm", "Coverage details on request"],
-    benefits: [
-      { title: "Product specification", description: "Obtain the current product data and recommended application conditions." },
-      { title: "Substrate preparation", description: "Confirm suitable substrates and preparation requirements before application." },
-      { title: "Coverage and application", description: "Request product-specific coverage, thickness and application guidance." },
-      { title: "Handling guidance", description: "Follow the supplied product instructions for storage, preparation and use." },
-    ],
-    applications: ["Interior wall finishing, subject to product suitability", "Ceiling and interior surface finishing, subject to specification", "Repair and renovation finishing work, subject to substrate suitability"],
-  },
+];
+
+export const productDirectoryItems = [
+  { slug: "gfrp-rebar", name: "GFRP Rebar", category: "CONCRETE REINFORCEMENT", image: undefined, imageAlt: undefined, variant: "rebar" },
+  ...catalogueProducts.map((product) => ({
+    slug: product.slug,
+    name: product.name,
+    category: product.eyebrow,
+    image: product.slug === "crack-control-fibres" || product.slug === "ready-plaster" || product.slug === "block-joint" ? product.image : undefined,
+    imageAlt: product.slug === "crack-control-fibres" || product.slug === "ready-plaster" || product.slug === "block-joint" ? product.imageAlt : undefined,
+    variant: product.slug.includes("mesh")
+      ? "mesh"
+      : product.slug.includes("fiber")
+        ? "fibres"
+        : product.slug.includes("profile") || product.slug.includes("cable") || product.slug.includes("grating") || product.slug.includes("handrail")
+          ? "profiles"
+          : product.slug.includes("bent")
+            ? "bent"
+            : product.slug.includes("manhole") || product.slug.includes("jali") || product.slug.includes("bench")
+              ? "cover"
+              : "structures",
+  })),
 ];
 
 export const getCatalogueProduct = (slug: string) => catalogueProducts.find((product) => product.slug === slug);

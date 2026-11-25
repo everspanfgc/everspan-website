@@ -1,6 +1,6 @@
 # Sanity CMS and publishing setup
 
-The website uses the existing Sanity project (`cmpbwv81`, dataset `production`) for blog posts, FAQs, and applications. The Studio is configured as a standalone Sanity-hosted dashboard. The static website build fetches content using the `published` perspective; draft documents are not returned to the website.
+The website uses the existing Sanity project (`cmpbwv81`, dataset `production`) for blog posts, FAQs, applications, and resource PDFs. The Studio is configured as a standalone Sanity-hosted dashboard. The static website build fetches content using the `published` perspective; draft documents are not returned to the website.
 
 ## Local configuration
 
@@ -19,7 +19,7 @@ The project ID and dataset are public identifiers, not credentials. The public w
 
 Use Node.js 20.9+ (Node 22 LTS recommended for a new setup). Install dependencies with `npm install`, then run the website with `npm run dev` (usually `http://localhost:3000`). Run Sanity Studio in a separate terminal with `npm run studio` (usually `http://localhost:3333`). Studio sign-in uses Sanity's own authentication.
 
-The Studio provides three sections: Blog Posts, FAQs, and Applications. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it.
+The Studio provides four sections: Blog Posts, FAQs, Applications, and Resources. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it.
 
 ## Publish the Studio
 
@@ -59,7 +59,7 @@ Do this staging test before enabling the Sanity webhook. The first manual workfl
 1. Open this repository's **Actions** tab and select **Publish Sanity content and deploy Everspan**.
 2. Choose **Run workflow**, select branch `main`, choose target **staging**, and start it.
 3. Confirm the build logs report `SANITY_EXPORT_OK`, `PRODUCT_ROUTES_OK`, `SITEMAP_OK`, and `INTERNAL_LINKS_OK`, then confirm the staging job reports `STAGING_DEPLOY_OK`.
-4. The job checks the staged homepage, all 15 product pages, the current published blog/application routes, sitemap, robots file, catalogue PDF, logo, product images, and placeholder on the hosting account. It does not change `public_html`.
+4. The job checks the staged homepage, About and product directory pages, all 15 product pages, the current published blog/application routes, resource listing, sitemap, robots file, catalogue PDF, logo, product images, and placeholder on the hosting account. It does not change `public_html`.
 
 The staging folder is `~/everspan-staging`. No staging HTTP hostname has been verified; if the Hosting.com account provides a preview URL, the owner can additionally inspect it in a browser. Do not configure the Sanity webhook until the staging run succeeds.
 
@@ -79,10 +79,10 @@ In the Sanity project, open **Manage → API → Webhooks → Create webhook** a
 | Header `Authorization` | Enter the literal `Bearer`, one space, then paste the fine-grained token directly into Sanity |
 | Header `Accept` | `application/vnd.github+json` |
 | Header `X-GitHub-Api-Version` | `2022-11-28` |
-| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application"]` |
+| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource"]` |
 | Projection (GROQ) | See below |
 
-Enter the token directly into the Sanity webhook's `Authorization` header value. Sanity sends webhook projections as JSON with `Content-Type: application/json`; do not configure a form-encoded body. The project schema type names are `blogPost`, `faq`, and `application`.
+Enter the token directly into the Sanity webhook's `Authorization` header value. Sanity sends webhook projections as JSON with `Content-Type: application/json`; do not configure a form-encoded body. The project schema type names are `blogPost`, `faq`, `application`, and `resource`.
 
 Use this projection:
 
@@ -100,7 +100,7 @@ The filter and projection use Sanity webhook GROQ's `before()` and `after()` fun
 
 ### 4. Publishing and production safety
 
-After the webhook is enabled, publishing a supported blog post, FAQ, or application in Sanity automatically sends the repository dispatch. The dispatch builds from `main` and deploys to production only after the published Sanity dataset and static export pass validation. A normal push to `main` does not deploy production. Manual workflow runs default to staging; production is a separate manual choice and should only be used when intentionally requested.
+After the webhook is enabled, publishing a supported blog post, FAQ, application, or resource in Sanity automatically sends the repository dispatch. The dispatch builds from `main` and deploys to production only after the published Sanity dataset and static export pass validation. A normal push to `main` does not deploy production. Manual workflow runs default to staging; production is a separate manual choice and should only be used when intentionally requested.
 
 Production deployment uploads to a unique `~/everspan-release-<run-id>-<attempt>` directory, copies hidden host configuration from the current `public_html`, verifies required pages/assets, and then moves the existing document root to a uniquely named `~/everspan-rollback-*` backup before promoting the release. A failed switch restores the prior root in the remote promotion script. A failed HTTP smoke check also triggers a rollback. On successful smoke checks the workflow keeps the five newest automatic rollback backup directories; the separately named `public_html-backup-20261029` is outside the retention pattern and is never modified. The release approach does not change DNS or upload directly over live files.
 
@@ -108,6 +108,7 @@ Host-side behavior cannot be confirmed until the staging run succeeds: SSH acces
 
 ## Content entry guidance
 
+- To add a PDF, open **Resources**, create a resource, enter its title and description, choose Pricelists, Catalogues, or Technical, upload a PDF, set its display order, and publish it. The published file appears on `/resources/` with View and Download actions.
 - Enter only client-approved project facts, photographs, locations, dimensions, and specifications. Optional project metadata can be left blank.
 - Add descriptive image alt text. Do not put unverified product or performance claims into article text, project details, or metadata.
 - Blog article content and FAQ answers use Sanity's rich-text editor, not Markdown or HTML.

@@ -19,6 +19,7 @@ export default defineConfig({
             S.documentTypeListItem("blogPost").title("Blog Posts"),
             S.documentTypeListItem("faq").title("FAQs"),
             S.documentTypeListItem("application").title("Applications"),
+            S.documentTypeListItem("resource").title("Resources"),
           ]),
     }),
   ],

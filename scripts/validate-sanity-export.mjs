@@ -1,7 +1,10 @@
 import { createClient } from "@sanity/client";
+import nextEnv from "@next/env";
 import { readFile, readdir, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+
+nextEnv.loadEnvConfig(process.cwd());
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "cmpbwv81";
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
@@ -10,7 +13,7 @@ const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://everspan.in").repl
 const exportDirectory = path.resolve("out");
 const client = createClient({ projectId, dataset, apiVersion, perspective: "published", useCdn: false });
 
-const [posts, applications, faqs] = await Promise.all([
+const [posts, applications, faqs, resources] = await Promise.all([
   client.fetch(`*[_type == "blogPost"]{
     _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref,
     excerpt, body, author, category, publishedAt
@@ -19,6 +22,12 @@ const [posts, applications, faqs] = await Promise.all([
     _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref, category
   }`),
   client.fetch(`*[_type == "faq"]{_id, question, answer, category}`),
+  client.fetch(`*[_type == "resource"]{
+    _id, title, description, category,
+    "fileAsset": file.asset._ref,
+    "fileUrl": file.asset->url,
+    "mimeType": file.asset->mimeType
+  }`),
 ]);
 
 function assert(condition, message) {
@@ -49,6 +58,10 @@ for (const application of applications) {
 for (const faq of faqs) {
   assert(faq.question && faq.answer?.length && faq.category,
     `Published FAQ "${faq._id}" is missing a field required by the website.`);
+}
+for (const resource of resources) {
+  assert(resource.title && resource.description && resource.category && resource.fileAsset && resource.fileUrl && resource.mimeType === "application/pdf",
+    `Published resource "${resource._id}" is missing a required field or is not a PDF.`);
 }
 
 const blogSlugs = validateSlugs(posts, "blog post");
@@ -96,8 +109,10 @@ assert(await exists(path.join(exportDirectory, "sitemap.xml")), "Static export i
 assert(await exists(path.join(exportDirectory, "robots.txt")), "Static export is missing out/robots.txt.");
 
 const productCatalogue = await readFile("lib/product-catalogue.ts", "utf8");
-const productSlugs = [...productCatalogue.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)].map((match) => match[1]);
-const productImages = [...productCatalogue.matchAll(/\bimage:\s*"\/([^"]+)"/g)].map((match) => match[1]);
+const catalogueSourceEnd = productCatalogue.indexOf("export const productDirectoryItems");
+const catalogueSource = catalogueSourceEnd < 0 ? productCatalogue : productCatalogue.slice(0, catalogueSourceEnd);
+const productSlugs = [...catalogueSource.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)].map((match) => match[1]);
+const productImages = [...catalogueSource.matchAll(/\bimage:\s*"\/([^"]+)"/g)].map((match) => match[1]);
 assert(productSlugs.length === 14, `Expected 14 catalogue product routes; found ${productSlugs.length}.`);
 assert(new Set(productSlugs).size === productSlugs.length, "Catalogue product routes contain duplicate slugs.");
 const productRoutes = ["gfrp-rebar", ...productSlugs];
@@ -108,10 +123,22 @@ for (const route of productRoutes) {
 }
 
 const requiredAssets = [...new Set([
-  "catalogue/EverSpan_Catalogue.pdf",
+  "catalogue/Everspan_Catalogue.pdf",
   "images/everspan-logo.png",
   "images/products/product-placeholder.svg",
   "images/products/gfrp-rebar/hero.jpg",
+  "hero images/flooring reinforcement.png",
+  "hero images/fabrication.png",
+  "hero images/Everspan_Fibers_Pouring_Fixed.png",
+  "hero images/Crack Control Plastering in Progress.png",
+  "hero images/FRP Product Showcase with Bathroom Jali.png",
+  "about us images/Same Structure, 15 Years Later.png",
+  "images/products/block-joint/block_joint.PNG",
+  "images/products/ready-plaster/ready_plaster.PNG",
+  "images/products/product-sheets/crack-control-fibres.jpg",
+  "images/products/product-sheets/frp-moulded-grating.jpg",
+  "images/products/product-sheets/frp-cable-trays.jpg",
+  "images/products/product-sheets/concrete-reinforcement-fibre.jpg",
   ...new Set(productImages),
 ])];
 for (const asset of requiredAssets) {
@@ -122,6 +149,9 @@ const homepage = await readExport("/");
 const blogListing = await readExport("/blogs/");
 const applicationListing = await readExport("/applications/");
 const faqListing = await readExport("/faqs/");
+const resourceListing = await readExport("/resources/");
+await readExport("/about/");
+await readExport("/products/");
 await assertExactCmsRouteDirectories("blogs", blogSlugs);
 await assertExactCmsRouteDirectories("applications", applicationSlugs);
 
@@ -141,11 +171,17 @@ for (const application of applications) {
 for (const faq of faqs) {
   assert(faqListing.includes(escapeHtml(faq.question)), `Published FAQ is missing from the generated FAQ page: ${faq._id}`);
 }
+for (const resource of resources) {
+  assert(resourceListing.includes(escapeHtml(resource.title)), `Published resource is missing from the resources listing: ${resource._id}`);
+}
 
 const sitemap = await readFile(path.join(exportDirectory, "sitemap.xml"), "utf8");
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].replaceAll("&amp;", "&"));
 const sitemapPaths = sitemapUrls.map((url) => new URL(url).pathname);
 assert(sitemapPaths.includes("/"), "Sitemap is missing the homepage.");
+for (const route of ["/about/", "/products/", "/resources/"]) {
+  assert(sitemapPaths.includes(route), `Sitemap is missing static route: ${route}`);
+}
 for (const route of productRoutes) {
   assert(sitemapPaths.includes(`/products/${route}/`), `Sitemap is missing product route: ${route}`);
 }
@@ -223,12 +259,13 @@ if (manifestFileArgument) {
     ...productRoutes.map((slug) => `product:${slug}`),
     ...blogSlugs.map((slug) => `blog:${slug}`),
     ...applicationSlugs.map((slug) => `application:${slug}`),
+    ...resources.map(({ _id }) => `resource:${_id}`),
     ...requiredAssets.map((asset) => `asset:${asset}`),
   ];
   await writeFile(manifestFile, manifestEntries.join("\n") + "\n", "utf8");
 }
 
-console.log(`SANITY_EXPORT_OK blogPosts=${posts.length} applications=${applications.length} faqs=${faqs.length}`);
+console.log(`SANITY_EXPORT_OK blogPosts=${posts.length} applications=${applications.length} faqs=${faqs.length} resources=${resources.length}`);
 console.log(`PRODUCT_ROUTES_OK count=${productRoutes.length}`);
 console.log(`SITEMAP_OK cmsRoutes=${blogSlugs.length + applicationSlugs.length}`);
 console.log(`INTERNAL_LINKS_OK checked=${checkedInternalLinks} htmlFiles=${htmlFiles.length}`);

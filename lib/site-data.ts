@@ -35,7 +35,7 @@ export const products = [
     variant: "cover",
   },
   {
-    name: "GFRP Profiles",
+    name: "FRP Profiles",
     short: "Composite profile options for structures and outdoor fabrication.",
     tag: "STRUCTURAL",
     href: "/products/gfrp-profile",
@@ -49,7 +49,7 @@ export const products = [
     variant: "bent",
   },
   {
-    name: "Concrete Reinforcement Fibres",
+    name: "Concrete Fiber",
     short: "Dispersed fibres for crack-control and concrete performance needs.",
     tag: "CONCRETE TECHNOLOGY",
     href: "/products/concrete-fibers",
