@@ -53,7 +53,7 @@ jobs:
         id: manifest
         run: |
           set -eu
-          entries="$(paste -sd ' ' "$RUNNER_TEMP/export-manifest.txt")"
+          entries="$(node -e 'const fs = require("node:fs"); const entries = fs.readFileSync(process.argv[1], "utf8").trimEnd().split(/\r?\n/); process.stdout.write(entries.map((entry) => Buffer.from(entry, "utf8").toString("base64")).join(" "));' "$RUNNER_TEMP/export-manifest.txt")"
           echo "expected_manifest=$entries" >> "$GITHUB_OUTPUT"
 
       - name: Upload validated static export
@@ -114,7 +114,7 @@ jobs:
         run: |
           set -eu
           for entry in $EXPECTED_MANIFEST; do
-            [[ "$entry" =~ ^(blog|application|product):[a-z0-9]+(-[a-z0-9]+)*$ || "$entry" =~ ^asset:[A-Za-z0-9._/-]+$ ]]
+            [[ "$entry" =~ ^[A-Za-z0-9+/]+={0,2}$ ]]
           done
           ssh -i ~/.ssh/everspan_github_actions \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
@@ -125,12 +125,31 @@ jobs:
           test -s "$stage/index.html"
           test -s "$stage/sitemap.xml"
           test -s "$stage/robots.txt"
-          for entry in "$@"; do
+          for encoded_entry in "$@"; do
+            entry="$(printf '%s' "$encoded_entry" | base64 -d)"
             case "$entry" in
-              product:*) test -s "$stage/products/${entry#product:}/index.html" ;;
-              blog:*) test -s "$stage/blogs/${entry#blog:}/index.html" ;;
-              application:*) test -s "$stage/applications/${entry#application:}/index.html" ;;
-              asset:*) test -s "$stage/${entry#asset:}" ;;
+              product:*)
+                route="${entry#product:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/products/$route/index.html"
+                ;;
+              blog:*)
+                route="${entry#blog:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/blogs/$route/index.html"
+                ;;
+              application:*)
+                route="${entry#application:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/applications/$route/index.html"
+                ;;
+              resource:*) test -s "$stage/resources/index.html" ;;
+              asset:*)
+                asset="${entry#asset:}"
+                [[ -n "$asset" && "$asset" != /* ]]
+                case "/$asset/" in *"/../"*) exit 1 ;; esac
+                test -s "$stage/$asset"
+                ;;
               *) exit 1 ;;
             esac
           done
@@ -218,7 +237,7 @@ jobs:
         run: |
           set -eu
           for entry in $EXPECTED_MANIFEST; do
-            [[ "$entry" =~ ^(blog|application|product):[a-z0-9]+(-[a-z0-9]+)*$ || "$entry" =~ ^asset:[A-Za-z0-9._/-]+$ ]]
+            [[ "$entry" =~ ^[A-Za-z0-9+/]+={0,2}$ ]]
           done
           ssh -i ~/.ssh/everspan_github_actions \
             -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
@@ -232,12 +251,31 @@ jobs:
           test -s "$release/index.html"
           test -s "$release/sitemap.xml"
           test -s "$release/robots.txt"
-          for entry in "$@"; do
+          for encoded_entry in "$@"; do
+            entry="$(printf '%s' "$encoded_entry" | base64 -d)"
             case "$entry" in
-              product:*) test -s "$release/products/${entry#product:}/index.html" ;;
-              blog:*) test -s "$release/blogs/${entry#blog:}/index.html" ;;
-              application:*) test -s "$release/applications/${entry#application:}/index.html" ;;
-              asset:*) test -s "$release/${entry#asset:}" ;;
+              product:*)
+                route="${entry#product:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$release/products/$route/index.html"
+                ;;
+              blog:*)
+                route="${entry#blog:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$release/blogs/$route/index.html"
+                ;;
+              application:*)
+                route="${entry#application:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$release/applications/$route/index.html"
+                ;;
+              resource:*) test -s "$release/resources/index.html" ;;
+              asset:*)
+                asset="${entry#asset:}"
+                [[ -n "$asset" && "$asset" != /* ]]
+                case "/$asset/" in *"/../"*) exit 1 ;; esac
+                test -s "$release/$asset"
+                ;;
               *) exit 1 ;;
             esac
           done
@@ -319,7 +357,8 @@ jobs:
           }
           check_url https://everspan.in/
           check_url https://everspan.in/sitemap.xml
-          for entry in $EXPECTED_MANIFEST; do
+          for encoded_entry in $EXPECTED_MANIFEST; do
+            entry="$(printf '%s' "$encoded_entry" | base64 -d)"
             if [[ "$entry" =~ ^product:([a-z0-9]+(-[a-z0-9]+)*)$ ]]; then
               check_url "https://everspan.in/products/${BASH_REMATCH[1]}/"
             fi

@@ -13,6 +13,8 @@ concurrency:
 jobs:
   build-and-stage:
     runs-on: ubuntu-latest
+    outputs:
+      expected_manifest: ${{ steps.manifest.outputs.expected_manifest }}
 
     steps:
       - name: Checkout repository
@@ -34,9 +36,18 @@ jobs:
           NEXT_PUBLIC_SANITY_API_VERSION: '2025-02-19'
           NEXT_PUBLIC_SITE_URL: https://everspan.in
         run: |
+          set -eu
           npm run build
+          npm run validate:export -- --write-manifest="$RUNNER_TEMP/export-manifest.txt"
           test -f out/index.html
           echo "STATIC_BUILD_OK"
+
+      - name: Publish the validated export manifest
+        id: manifest
+        run: |
+          set -eu
+          entries="$(node -e 'const fs = require("node:fs"); const entries = fs.readFileSync(process.argv[1], "utf8").trimEnd().split(/\r?\n/); process.stdout.write(entries.map((entry) => Buffer.from(entry, "utf8").toString("base64")).join(" "));' "$RUNNER_TEMP/export-manifest.txt")"
+          echo "expected_manifest=$entries" >> "$GITHUB_OUTPUT"
 
       - name: Configure SSH
         env:
@@ -70,21 +81,50 @@ jobs:
             -e "ssh -i ~/.ssh/everspan_github_actions -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -p 22" \
             out/ everspan3@190.92.174.187:~/everspan-staging/
 
-      - name: Verify staged files
+      - name: Verify the staged deployment
+        env:
+          EXPECTED_MANIFEST: ${{ steps.manifest.outputs.expected_manifest }}
         run: |
+          set -eu
+          for entry in $EXPECTED_MANIFEST; do
+            [[ "$entry" =~ ^[A-Za-z0-9+/]+={0,2}$ ]]
+          done
           ssh -i ~/.ssh/everspan_github_actions \
-            -o IdentitiesOnly=yes \
-            -o BatchMode=yes \
-            -o StrictHostKeyChecking=yes \
+            -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
             -p 22 everspan3@190.92.174.187 \
-            'set -eu
-            stage="$HOME/everspan-staging"
-            test -s "$stage/index.html"
-            for route in gfrp-rebar gfrp-bent-element gfrp-profile concrete-fibers gfrp-mesh frp-mesh-for-plastering frp-manhole-covers frp-jali-bathroom frp-benches frp-cable-tray frp-moulded-grating frp-handrails nanocon-mix cement gypsum-plaster; do
-              test -s "$stage/products/$route/index.html"
-            done
-            for asset in catalogue/EverSpan_Catalogue.pdf images/everspan-logo.png images/products/product-placeholder.svg images/products/gfrp-rebar/hero.jpg images/products/gfrp-bent-element/hero.jpg images/products/gfrp-profile/hero.jpg images/products/concrete-fibers/hero.jpg images/products/gfrp-mesh/hero.jpg images/products/frp-manhole-covers/hero.jpg images/products/frp-mesh-for-plastering/hero.jpg images/products/frp-jali-bathroom/hero.jpg; do
-              test -s "$stage/$asset"
-            done
-            echo STAGING_DEPLOY_OK
-            du -sh "$stage"'
+            "bash -s -- $EXPECTED_MANIFEST" <<'REMOTE'
+          set -eu
+          stage="$HOME/everspan-staging"
+          test -s "$stage/index.html"
+          test -s "$stage/sitemap.xml"
+          test -s "$stage/robots.txt"
+          for encoded_entry in "$@"; do
+            entry="$(printf '%s' "$encoded_entry" | base64 -d)"
+            case "$entry" in
+              product:*)
+                route="${entry#product:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/products/$route/index.html"
+                ;;
+              blog:*)
+                route="${entry#blog:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/blogs/$route/index.html"
+                ;;
+              application:*)
+                route="${entry#application:}"
+                [[ "$route" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]]
+                test -s "$stage/applications/$route/index.html"
+                ;;
+              resource:*) test -s "$stage/resources/index.html" ;;
+              asset:*)
+                asset="${entry#asset:}"
+                [[ -n "$asset" && "$asset" != /* ]]
+                case "/$asset/" in *"/../"*) exit 1 ;; esac
+                test -s "$stage/$asset"
+                ;;
+              *) exit 1 ;;
+            esac
+          done
+          echo STAGING_DEPLOY_OK
+          REMOTE
