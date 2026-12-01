@@ -24,7 +24,7 @@ export default function ProductsPage() {
             <Link className="featured-product-card" href={`/products/${product.slug}/`} key={product.slug}>
               <div className="featured-product-image-wrap">
                 {product.image ? (
-                  <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className="featured-product-image featured-product-photo" />
+                  <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className={`featured-product-image featured-product-photo${product.slug === "ready-plaster" ? " featured-product-photo--contain" : ""}`} />
                 ) : (
                   <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
                 )}

@@ -25,7 +25,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
     "gfrp-mesh",
     "gfrp-profile",
   ].includes(product.slug);
-  const heroImageClassName = `gfrp-hero-image${containHeroImage ? " gfrp-hero-image--contain" : ""}${cropHeroImage ? ` gfrp-hero-image--${product.slug}` : ""}`;
+  const heroImageClassName = `gfrp-hero-image${containHeroImage ? " gfrp-hero-image--contain" : ""}${cropHeroImage ? ` gfrp-hero-image--${product.slug}` : ""}${product.slug === "ready-plaster" ? " gfrp-hero-image--ready-plaster" : ""}`;
   const whatsappMessage = `Hi Everspan, I am interested in ${product.name}. Please share product and project details.`;
   const whatsappHref = `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`;
 

@@ -156,8 +156,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "PAINTS, COATINGS & PLASTER",
     subtitle: "Fibre options for crack control in paints, coatings and plaster.",
     description: "Everspan's supplied product information describes fibres for paints, coatings and plaster, with stated aims of reducing micro-cracking in paint films, improving coating durability, and helping surfaces absorb impact while remaining intact.",
-    image: "/images/products/product-sheets/crack-control-fibres.jpg",
-    imageAlt: "Everspan crack control fibres information for paints, coatings and plaster",
+    image: "/product portfolio images/Crack Control FIbers.webp",
+    imageAlt: "Crack Control Fibres product image",
     highlights: ["Crack control", "Better durability", "Stronger surfaces"],
     benefits: [
       { title: "Paint and coating support", description: "The supplied product sheet presents the fibres for paints, coatings and plaster." },
@@ -179,8 +179,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CEMENT-BASED WALL PLASTER",
     subtitle: "Polymer-modified ready-mix plaster for efficient wall finishing.",
     description: "The supplied product sheet describes KI's Ready Plaster as a polymer-modified, ready-mix cement-based wall plaster for efficient and consistent plastering. It lists high bond strength, crack resistance and easy application.",
-    image: "/images/products/ready-plaster/ready_plaster.PNG",
-    imageAlt: "KI's Ready Plaster product sheet with product bag and plastering applications",
+    image: "/product portfolio images/ready_plaster.webp",
+    imageAlt: "Ready Plaster product image",
     highlights: ["High bond strength", "Crack resistant", "Water resistant", "Easy application", "2 days curing"],
     benefits: [
       { title: "Ready-mix plaster", description: "The supplied sheet describes a polymer-modified, ready-mix cement-based wall plaster." },
@@ -222,8 +222,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "THIN-BED BLOCK JOINTING MORTAR",
     subtitle: "KI's Continental thin-bed mortar for block masonry.",
     description: "The supplied product sheet describes KI's Continental Block Joint Mortar as a factory-formulated thin-bed mortar for AAC, CLC, concrete blocks and fly-ash bricks, providing strong bonding for block masonry.",
-    image: "/images/products/block-joint/block_joint.PNG",
-    imageAlt: "KI's Continental Block Joint Mortar product sheet with block masonry applications",
+    image: "/product portfolio images/block_joint.webp",
+    imageAlt: "Block Joint product image",
     highlights: ["High bond strength", "Thin-bed application", "Crack resistant", "Saves time and labour"],
     benefits: [
       { title: "Thin-bed mortar", description: "The supplied sheet describes 3–5 mm thin joints for block masonry." },
@@ -255,7 +255,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CONCRETE REINFORCEMENT",
     subtitle: "Lightweight, non-corrosive mesh for concrete and civil applications.",
     description: "GFRP Mesh is a high-strength, non-corrosive reinforcement solution for concrete, precast and other civil applications, with durability in harsh environments and ease of handling and installation.",
-    image: "/images/products/gfrp-mesh/hero.jpg",
+    image: "/product portfolio images/GFRP Mesh.webp",
     imageAlt: "GFRP Mesh",
     highlights: ["Non-corrosive", "Lightweight", "Long service life"],
     benefits: [
@@ -286,7 +286,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "INFRASTRUCTURE",
     subtitle: "FRP cover options for municipal, industrial and commercial applications.",
     description: "FRP Manhole Covers offer a durable solution for modern infrastructure, with square and round size options.",
-    image: "/images/products/frp-manhole-covers/hero.jpg",
+    image: "/product portfolio images/FRP Manhole Cover.webp",
     imageAlt: "FRP Manhole Covers",
     highlights: ["Non-corrosive", "Lightweight", "Square and round options"],
     benefits: [
@@ -329,7 +329,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "WALL AND PLASTER REINFORCEMENT",
     subtitle: "Fiberglass mesh options for plaster reinforcement and repair work.",
     description: "Fiberglass mesh for plaster reinforcement, masonry joints, corners, openings, waterproofing and renovation work.",
-    image: "/images/products/frp-mesh-for-plastering/hero.jpg",
+    image: "/product portfolio images/Fibre Glass Mesh.webp",
     imageAlt: "Fibre Glass Mesh",
     highlights: ["Durable", "Flexible", "Easy to use"],
     benefits: [
@@ -357,7 +357,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "BATHROOM AND WET-AREA DRAINAGE",
     subtitle: "FRP drainage jali options for modern wet areas.",
     description: "FRP jali for bathrooms, shower areas and wet zones, with a smooth finish and rounded corners.",
-    image: "/images/products/frp-jali-bathroom/hero.jpg",
+    image: "/product portfolio images/FRP Jali for bathroom.webp",
     imageAlt: "FRP Jali for Bathroom",
     highlights: ["Water resistant", "Lightweight", "Easy to clean"],
     benefits: [
@@ -386,8 +386,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "FRP SEATING SOLUTIONS",
     subtitle: "Bench options for public, commercial and project spaces.",
     description: "Everspan lists FRP benches in its product range. Contact the team for current designs, dimensions, finishes, fixing arrangements and suitability for your site.",
-    image: "/images/products/product-placeholder.svg",
-    imageAlt: "Placeholder visual; contact Everspan for FRP benches product images.",
+    image: "/product portfolio images/FRP Benches.webp",
+    imageAlt: "FRP Benches product image",
     highlights: ["Designs to confirm", "Dimensions on request", "Project suitability to confirm"],
     benefits: [
       { title: "Design options", description: "Ask Everspan about available bench designs and configurations." },
@@ -403,8 +403,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CABLE MANAGEMENT",
     subtitle: "Lightweight, durable cable trays for cable-routing projects.",
     description: "The supplied Everspan product sheet shows perforated and ladder FRP/GRP cable trays, with accessory options for common routing layouts.",
-    image: "/images/products/frp-cable-tray/hero.jpg",
-    imageAlt: "FRP cable tray routed through an industrial facility",
+    image: "/product portfolio images/FRP Cable Tray.webp",
+    imageAlt: "FRP Cable Tray product image",
     highlights: ["Corrosion resistant", "Lightweight", "Non-conductive", "Low maintenance"],
     benefits: [
       { title: "Perforated trays", description: "The product sheet describes ventilation and cable support for general industrial and commercial use." },
@@ -437,8 +437,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "GRATING AND ACCESS SYSTEMS",
     subtitle: "Moulded and pultruded grating options for access and utility projects.",
     description: "The supplied Everspan product sheet presents FRP/GRP moulded and pultruded grating, with panel-size and colour options for project enquiries.",
-    image: "/images/products/frp-moulded-grating/hero.jpg",
-    imageAlt: "Colourful FRP moulded grating panels shown in the supplied Everspan product sheet",
+    image: "/product portfolio images/FRP Moulded Grating.webp",
+    imageAlt: "FRP Moulded Grating product image",
     highlights: ["Moulded and pultruded options", "Two standard panel sizes", "Multiple colour options", "Project loads to confirm"],
     benefits: [
       { title: "Moulded grating", description: "The sheet describes fibreglass-and-resin grating as lightweight, durable and corrosion resistant, with a non-slip surface." },
@@ -481,8 +481,8 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "HANDRAIL AND ACCESS SYSTEMS",
     subtitle: "Handrail options for access and perimeter applications.",
     description: "Everspan lists FRP handrails in its product range. Contact the team for available configurations, dimensions, connection details, fixing requirements and project-specific suitability.",
-    image: "/images/products/product-placeholder.svg",
-    imageAlt: "Placeholder visual; contact Everspan for FRP handrail product images.",
+    image: "/product portfolio images/FRP Handrails.webp",
+    imageAlt: "FRP Handrails product image",
     highlights: ["Configurations to confirm", "Fixing details on request", "Site suitability to confirm"],
     benefits: [
       { title: "Configuration", description: "Discuss the required handrail layout and available components." },
@@ -500,8 +500,8 @@ export const productDirectoryItems = [
     slug: product.slug,
     name: product.name,
     category: product.eyebrow,
-    image: product.slug === "crack-control-fibres" || product.slug === "ready-plaster" || product.slug === "block-joint" ? product.image : undefined,
-    imageAlt: product.slug === "crack-control-fibres" || product.slug === "ready-plaster" || product.slug === "block-joint" ? product.imageAlt : undefined,
+    image: product.image.startsWith("/product portfolio images/") ? product.image : undefined,
+    imageAlt: product.image.startsWith("/product portfolio images/") ? product.imageAlt : undefined,
     variant: product.slug.includes("mesh")
       ? "mesh"
       : product.slug.includes("fiber")

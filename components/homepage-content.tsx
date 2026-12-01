@@ -259,10 +259,17 @@ const PRODUCT_SLIDES = Array.from({ length: Math.ceil(productDirectoryItems.leng
 function ProductsSection() {
   const [activeProductPage, setActiveProductPage] = useState(0);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const getProductPageStride = (carousel: HTMLDivElement) => {
+    const pages = carousel.querySelectorAll<HTMLElement>(".featured-product-grid");
+    const firstPage = pages.item(0);
+    const secondPage = pages.item(1);
+    if (!firstPage || !secondPage) return carousel.clientWidth;
+    return secondPage.getBoundingClientRect().left - firstPage.getBoundingClientRect().left;
+  };
   const changeProductPage = (page: number) => {
     const carousel = carouselRef.current;
     if (!carousel) return;
-    carousel.scrollTo({ left: page * carousel.clientWidth, behavior: "smooth" });
+    carousel.scrollTo({ left: page * getProductPageStride(carousel), behavior: "smooth" });
     setActiveProductPage(page);
   };
 
@@ -275,71 +282,73 @@ function ProductsSection() {
             <h2>Discover the Next Generation of Construction Materials.</h2>
           </div>
         </div>
-        <div
-          ref={carouselRef}
-          className="featured-product-carousel"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label="Product portfolio"
-          tabIndex={0}
-          onScroll={(event) => {
-            const carousel = event.currentTarget;
-            const page = Math.round(carousel.scrollLeft / carousel.clientWidth);
-            setActiveProductPage((current) => current === page ? current : page);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowRight" && activeProductPage < PRODUCT_SLIDES.length - 1) {
-              event.preventDefault();
-              changeProductPage(activeProductPage + 1);
-            } else if (event.key === "ArrowLeft" && activeProductPage > 0) {
-              event.preventDefault();
-              changeProductPage(activeProductPage - 1);
-            }
-          }}
-        >
-          <div className="featured-product-track">
-            {PRODUCT_SLIDES.map((products, pageIndex) => (
-              <div className="featured-product-grid" key={pageIndex} aria-hidden={activeProductPage !== pageIndex}>
-                {products.map((product, productIndex) => {
-                  const index = pageIndex * 4 + productIndex;
-                  return (
-                    <Link
-                      className="featured-product-card"
-                      href={`/products/${product.slug}/`}
-                      key={product.slug}
-                      tabIndex={activeProductPage === pageIndex ? 0 : -1}
-                    >
-                      <div className="featured-product-image-wrap">
-                        {product.image ? (
-                          <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className="featured-product-image featured-product-photo" />
-                        ) : (
-                          <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
-                        )}
-                        <span className="featured-product-index">{String(index + 1).padStart(2, "0")}</span>
-                        <span className="featured-product-image-arrow"><ArrowUpRight size={19} /></span>
-                      </div>
-                      <div className="featured-product-copy">
-                        <span className="product-tag">{product.category}</span>
-                        <h3>{product.name}</h3>
-                        <span className="featured-product-link">View product <ArrowRight size={16} /></span>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="featured-products-footer">
-          <div className="featured-product-controls" role="group" aria-label="Product portfolio pages">
+        <div className="featured-product-carousel-shell">
+          <div className="featured-product-controls" role="group" aria-label="Product portfolio navigation">
             <button type="button" aria-label="Previous products" disabled={activeProductPage === 0} onClick={() => changeProductPage(activeProductPage - 1)}>
               <ChevronLeft size={18} />
             </button>
-            <span aria-live="polite">{activeProductPage + 1} / {PRODUCT_SLIDES.length}</span>
             <button type="button" aria-label="Next products" disabled={activeProductPage === PRODUCT_SLIDES.length - 1} onClick={() => changeProductPage(activeProductPage + 1)}>
               <ChevronRight size={18} />
             </button>
           </div>
+          <div
+            ref={carouselRef}
+            className="featured-product-carousel"
+            role="region"
+            aria-roledescription="carousel"
+            aria-label="Product portfolio"
+            tabIndex={0}
+            onScroll={(event) => {
+              const carousel = event.currentTarget;
+              const page = Math.round(carousel.scrollLeft / getProductPageStride(carousel));
+              setActiveProductPage((current) => current === page ? current : page);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowRight" && activeProductPage < PRODUCT_SLIDES.length - 1) {
+                event.preventDefault();
+                changeProductPage(activeProductPage + 1);
+              } else if (event.key === "ArrowLeft" && activeProductPage > 0) {
+                event.preventDefault();
+                changeProductPage(activeProductPage - 1);
+              }
+            }}
+          >
+            <div className="featured-product-track">
+              {PRODUCT_SLIDES.map((products, pageIndex) => (
+                <div className="featured-product-grid" key={pageIndex} aria-hidden={activeProductPage !== pageIndex}>
+                  {products.map((product, productIndex) => {
+                    const index = pageIndex * 4 + productIndex;
+                    return (
+                      <Link
+                        className="featured-product-card"
+                        href={`/products/${product.slug}/`}
+                        key={product.slug}
+                        tabIndex={activeProductPage === pageIndex ? 0 : -1}
+                      >
+                        <div className="featured-product-image-wrap">
+                          {product.image ? (
+                            <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className={`featured-product-image featured-product-photo${product.slug === "ready-plaster" ? " featured-product-photo--contain" : ""}`} />
+                          ) : (
+                            <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
+                          )}
+                          <span className="featured-product-index">{String(index + 1).padStart(2, "0")}</span>
+                          <span className="featured-product-image-arrow"><ArrowUpRight size={19} /></span>
+                        </div>
+                        <div className="featured-product-copy">
+                          <span className="product-tag">{product.category}</span>
+                          <h3>{product.name}</h3>
+                          <span className="featured-product-link">View product <ArrowRight size={16} /></span>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="featured-products-footer">
+          <span className="featured-product-page-indicator" aria-live="polite">{activeProductPage + 1} / {PRODUCT_SLIDES.length}</span>
           <Link href="/products/" className="button button--primary featured-products-view-all">View all products <ArrowUpRight size={18} /></Link>
         </div>
       </div>
@@ -461,8 +470,6 @@ export default function HomePage({ blogHighlights }: { blogHighlights: HomepageB
             </div>
 
             <div className="section-heading-aside">
-
-              <p>Practical product explainers and application guides will help customers evaluate materials with more confidence.</p>
 
               <Link href="/blogs/" className="button button--primary view-all-blogs">
 
