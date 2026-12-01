@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Ruler } from "lucide-react";
 
 import { PortableTextContent } from "@/components/portable-text-content";
-import { getApplicationBySlug, getApplications } from "@/lib/sanity/content";
+import { EMPTY_CMS_ROUTE_SLUG, getApplicationBySlug, getApplications } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/sanity/config";
 
@@ -15,11 +15,14 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const applications = await getApplications();
-  return applications.map(({ slug }) => ({ slug }));
+  return applications.length
+    ? applications.map(({ slug }) => ({ slug }))
+    : [{ slug: EMPTY_CMS_ROUTE_SLUG }];
 }
 
 export async function generateMetadata({ params }: ApplicationRouteProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === EMPTY_CMS_ROUTE_SLUG) return { robots: { index: false, follow: false } };
   const application = await getApplicationBySlug(slug);
   if (!application) return { robots: { index: false, follow: false } };
 
@@ -48,6 +51,7 @@ export async function generateMetadata({ params }: ApplicationRouteProps): Promi
 
 export default async function ApplicationDetailPage({ params }: ApplicationRouteProps) {
   const { slug } = await params;
+  if (slug === EMPTY_CMS_ROUTE_SLUG) notFound();
   const application = await getApplicationBySlug(slug);
   if (!application) notFound();
 

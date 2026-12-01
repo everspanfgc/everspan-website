@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PortableTextContent } from "@/components/portable-text-content";
-import { getBlogPostBySlug, getBlogPosts } from "@/lib/sanity/content";
+import { EMPTY_CMS_ROUTE_SLUG, getBlogPostBySlug, getBlogPosts } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/sanity/config";
 
@@ -14,11 +14,14 @@ export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const posts = await getBlogPosts();
-  return posts.map(({ slug }) => ({ slug }));
+  return posts.length
+    ? posts.map(({ slug }) => ({ slug }))
+    : [{ slug: EMPTY_CMS_ROUTE_SLUG }];
 }
 
 export async function generateMetadata({ params }: BlogRouteProps): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === EMPTY_CMS_ROUTE_SLUG) return { robots: { index: false, follow: false } };
   const post = await getBlogPostBySlug(slug);
   if (!post) return { robots: { index: false, follow: false } };
 
@@ -47,6 +50,7 @@ export async function generateMetadata({ params }: BlogRouteProps): Promise<Meta
 
 export default async function BlogArticlePage({ params }: BlogRouteProps) {
   const { slug } = await params;
+  if (slug === EMPTY_CMS_ROUTE_SLUG) notFound();
   const post = await getBlogPostBySlug(slug);
   if (!post) notFound();
 

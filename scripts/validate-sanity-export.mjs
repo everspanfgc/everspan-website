@@ -11,6 +11,7 @@ const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2025-02-19";
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://everspan.in").replace(/\/$/, "");
 const exportDirectory = path.resolve("out");
+const emptyCmsRouteSlug = "no-published-content";
 const client = createClient({ projectId, dataset, apiVersion, perspective: "published", useCdn: false });
 
 const [posts, applications, faqs, resources] = await Promise.all([
@@ -81,7 +82,7 @@ const applicationSlugs = validateSlugs(applications, "application");
 async function assertExactCmsRouteDirectories(section, expectedSlugs) {
   const entries = await readdir(path.join(exportDirectory, section), { withFileTypes: true });
   const actualSlugs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-  const expected = [...expectedSlugs].sort();
+  const expected = (expectedSlugs.length ? expectedSlugs : [emptyCmsRouteSlug]).sort();
   assert(actualSlugs.length === expected.length && actualSlugs.every((slug, index) => slug === expected[index]),
     `Generated ${section} routes do not match the currently published Sanity documents.`);
 }

@@ -9,6 +9,9 @@ import {
 } from "@/lib/sanity/queries";
 import type { ApplicationDocument, BlogPostDocument, FaqDocument, ResourceDocument } from "@/lib/sanity/types";
 
+// Next.js static export requires at least one generated path for a dynamic route.
+export const EMPTY_CMS_ROUTE_SLUG = "no-published-content";
+
 export function getApplications() {
   return sanityFetch<ApplicationDocument[]>(applicationsQuery);
 }
