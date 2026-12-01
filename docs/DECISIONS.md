@@ -48,7 +48,7 @@ These are menu labels and URL paths in `components/site-header.tsx`; the product
 - Are the current homepage copy, product benefits, testimonial-like/trust statements, and application examples client-approved?
 - What client-approved product-specific calculator inputs and dosage guidance should be used? Until supplied, quantity output remains illustrative.
 - Is direct email delivery or request storage needed instead of the current user-sent email draft, and what privacy/consent language is required?
-- What content approval/publishing roles and static build/upload automation should be implemented for the existing Sanity CMS?
+- Has the owner completed staging verification and configured the Sanity webhook for the existing static publishing workflow?
 - Who owns Google Business Profile setup/verification and maintenance? What ongoing SEO activity, access, budget, reporting, and responsibility—if any—are explicitly in scope?
 - Are analytics, consent management, Search Console, hosting, and production deployment configured, and who owns each?
 

@@ -2,7 +2,7 @@
 
 The website is a Next.js static export hosted on the existing Hosting.com account. Sanity publication is reflected on `https://everspan.in` after the workflow builds and validates the export. There is no runtime CMS fetch or on-demand revalidation.
 
-Supported Sanity document types are `blogPost`, `faq`, `application`, and `resource`. Resources are PDF files grouped as Pricelists, Catalogues, or Technical documents; create them from **Resources** in the same Sanity Studio used for posts and applications. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator independently reads every published document, verifies required fields and generated listing/detail pages, checks exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
+Supported Sanity document types are `blogPost`, `faq`, `application`, and `resource`. Resources have a required PDF and title, a category, display order, optional short description and cover image, and an optional publication date. Create them from **Resources** in the same Sanity Studio used for posts and applications. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator independently reads every published document, verifies required fields, PDF file type, generated pages and actual Sanity PDF download URLs, checks exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
 
 ## One-time setup
 

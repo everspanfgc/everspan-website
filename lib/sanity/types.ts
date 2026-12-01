@@ -55,11 +55,14 @@ export type FaqDocument = {
 export type ResourceDocument = {
   _id: string;
   title: string;
-  description: string;
+  description?: string | null;
   category: string;
+  publishedAt?: string | null;
   displayOrder: number;
   file: {
     url: string;
     filename: string;
+    mimeType: string;
   };
+  coverImage?: SanityImageData | null;
 };

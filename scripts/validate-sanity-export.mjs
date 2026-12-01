@@ -24,8 +24,11 @@ const [posts, applications, faqs, resources] = await Promise.all([
   client.fetch(`*[_type == "faq"]{_id, question, answer, category}`),
   client.fetch(`*[_type == "resource"]{
     _id, title, description, category,
+    publishedAt, displayOrder,
+    "coverAsset": coverImage.asset._ref,
     "fileAsset": file.asset._ref,
     "fileUrl": file.asset->url,
+    "fileFilename": coalesce(file.asset->originalFilename, title + ".pdf"),
     "mimeType": file.asset->mimeType
   }`),
 ]);
@@ -60,8 +63,16 @@ for (const faq of faqs) {
     `Published FAQ "${faq._id}" is missing a field required by the website.`);
 }
 for (const resource of resources) {
-  assert(resource.title && resource.description && resource.category && resource.fileAsset && resource.fileUrl && resource.mimeType === "application/pdf",
+  assert(!resource._id.startsWith("drafts.") && !resource._id.startsWith("versions."),
+    `Resource query returned a non-published document: "${resource._id}".`);
+  assert(resource.title && resource.category && resource.fileAsset && resource.fileUrl && resource.fileFilename && resource.mimeType === "application/pdf",
     `Published resource "${resource._id}" is missing a required field or is not a PDF.`);
+  assert(["Catalogue", "Product Brochure", "Technical Datasheet", "Company Documents", "Other"].includes(resource.category),
+    `Published resource "${resource._id}" has an unsupported category.`);
+  assert(Number.isInteger(resource.displayOrder) && resource.displayOrder >= 0,
+    `Published resource "${resource._id}" is missing a valid display order.`);
+  assert(!resource.publishedAt || /^\d{4}-\d{2}-\d{2}$/.test(resource.publishedAt),
+    `Published resource "${resource._id}" has an invalid publication date.`);
 }
 
 const blogSlugs = validateSlugs(posts, "blog post");
@@ -173,6 +184,10 @@ for (const faq of faqs) {
 }
 for (const resource of resources) {
   assert(resourceListing.includes(escapeHtml(resource.title)), `Published resource is missing from the resources listing: ${resource._id}`);
+  const expectedDownloadUrl = new URL(resource.fileUrl);
+  expectedDownloadUrl.searchParams.set("dl", resource.fileFilename);
+  assert(resourceListing.includes(`href="${escapeHtml(expectedDownloadUrl.toString())}"`),
+    `Published resource download does not point to its Sanity PDF asset: ${resource._id}`);
 }
 
 const sitemap = await readFile(path.join(exportDirectory, "sitemap.xml"), "utf8");

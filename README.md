@@ -31,6 +31,7 @@ everspan-homepage-starter/
 │   ├── blogs/                # Sanity-managed article listing and detail pages
 │   ├── contact/page.tsx      # Contact form and enquiry handoff
 │   ├── faqs/page.tsx         # Sanity-managed product FAQs
+│   ├── resources/page.tsx    # Sanity-managed PDF resource library
 │   ├── layout.tsx           # Global shell, SEO metadata, header/footer/WhatsApp
 │   ├── page.tsx             # Homepage sections
 │   └── products/            # GFRP Rebar and catalogue product pages
@@ -58,7 +59,7 @@ everspan-homepage-starter/
 
 Applications, FAQs, blog posts, and PDF resources are managed in the existing Sanity project. The static build fetches published content from Sanity and generates the listings, detail pages, homepage blog highlights, and sitemap at build time. Add and publish resource PDFs from the Resources section in Sanity Studio. Read [docs/SANITY-CMS-SETUP.md](./docs/SANITY-CMS-SETUP.md) for environment setup and local Studio use.
 
-The intended production target is the existing Hosting.com Starter plan, which serves the generated files from `out/`. A new build and upload are required for Sanity changes to appear; build and upload automation is not configured in this stage. No live deployment or DNS changes are performed by this repository setup.
+The production target is the existing Hosting.com account, which serves generated files from `out/`. The existing GitHub Actions workflow rebuilds and deploys published Sanity changes after receiving the `sanity-publish` repository-dispatch event. Automatic publishing requires the owner to complete the staging check and configure the documented Sanity webhook. This task does not deploy to the live site or change DNS.
 
 ## Before showing this as final / launching
 
@@ -71,7 +72,7 @@ The intended production target is the existing Hosting.com Starter plan, which s
 - The two calculator modes use straightforward quantity formulas: rebar length × bar count and fibre dosage × concrete volume. Their calculation, validation and output units are in [`lib/product-calculators.ts`](./lib/product-calculators.ts); the UI is in [`components/product-calculator.tsx`](./components/product-calculator.tsx). Cost comparisons use illustrative demo rates only.
 - The contact form opens a prefilled email draft addressed to `everspan.fgc@gmail.com`; the visitor must send it from their email app. The website does not store or directly deliver submissions.
 - Applications, FAQs, blogs, and resources have no seed content; their public pages show empty states until approved entries are published in Sanity.
-- Sanity publishing updates the live static website only after a new successful build and upload. Build and upload automation remains a later task.
+- Sanity publishing updates the live static website after the publishing webhook dispatches the existing workflow and its build, export validation, and deployment succeed. See [docs/CONTENT-PUBLISHING.md](./docs/CONTENT-PUBLISHING.md) for owner setup steps.
 - The product catalogue button downloads `public/catalogue/Everspan_Catalogue.pdf`.
 
 ## Theme comparison

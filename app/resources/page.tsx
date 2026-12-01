@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import { Download, ExternalLink, FileText } from "lucide-react";
+import Image from "next/image";
+import { Download, FileText } from "lucide-react";
 
 import { getResources } from "@/lib/sanity/content";
+import { sanityImageUrl } from "@/lib/sanity/image";
 
 export const metadata: Metadata = {
   title: "Resources",
-  description: "View and download Everspan product pricelists, catalogues and technical resources.",
+  description: "Browse and download Everspan catalogues, product brochures, technical datasheets and company documents.",
   alternates: { canonical: "/resources/" },
+  openGraph: {
+    title: "Resources | Everspan",
+    description: "Browse and download Everspan product and company resources.",
+    url: "/resources/",
+    type: "website",
+  },
 };
 
 function downloadUrl(url: string, filename: string) {
@@ -15,53 +23,83 @@ function downloadUrl(url: string, filename: string) {
   return fileUrl.toString();
 }
 
+function formatPublicationDate(value: string) {
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(`${value}T00:00:00Z`));
+}
+
 export default async function ResourcesPage() {
   const resources = await getResources();
-  const categories = ["Pricelists", "Catalogues", "Technical"];
-  const groups = categories.map((category) => ({
-    category,
-    resources: resources.filter((resource) => resource.category === category),
-  })).filter((group) => group.resources.length > 0);
 
   return (
     <main className="resources-page">
-      <header className="simple-page-header">
-        <div className="container"><h1>Resources</h1></div>
-      </header>
-      <div className="container resources-listing">
-        {groups.length ? groups.map((group) => (
-          <section className="resource-group" key={group.category} aria-labelledby={`resource-${group.category}`}>
-            <h2 id={`resource-${group.category}`}>{group.category}</h2>
-            <div className="resource-grid">
-              {group.resources.map((resource) => (
+      <section className="faq-page-hero resources-hero">
+        <div className="container">
+          <p className="eyebrow eyebrow--light"><span className="eyebrow-line" /> RESOURCE LIBRARY</p>
+          <h1>Resources</h1>
+          <p>Browse Everspan catalogues, product brochures, technical datasheets and other useful documents.</p>
+        </div>
+      </section>
+      <section className="container resources-listing" aria-label="Published resources">
+        {resources.length ? (
+          <div className="resource-grid">
+            {resources.map((resource) => {
+              const coverImage = resource.coverImage?.assetId
+                ? sanityImageUrl({ _type: "image", asset: { _ref: resource.coverImage.assetId } }, 900)
+                : null;
+
+              return (
                 <article className="resource-card" key={resource._id}>
-                  <div className="resource-card-heading">
-                    <span className="resource-icon" aria-hidden="true"><FileText size={22} /></span>
-                    <div>
-                      <h3>{resource.title}</h3>
-                      <p>{resource.description}</p>
-                    </div>
+                  <div className="resource-card-cover">
+                    {coverImage ? (
+                      <Image
+                        src={coverImage}
+                        alt={resource.coverImage?.alt || `${resource.title} cover`}
+                        width={900}
+                        height={560}
+                        sizes="(max-width: 620px) 100vw, (max-width: 1050px) 50vw, 33vw"
+                      />
+                    ) : (
+                      <div className="resource-pdf-placeholder" role="img" aria-label="PDF document preview">
+                        <span className="resource-pdf-icon"><FileText size={30} aria-hidden="true" /></span>
+                        <span>PDF DOCUMENT</span>
+                      </div>
+                    )}
                   </div>
-                  <div className="resource-card-actions">
-                    <a className="resource-view-link" href={resource.file.url} target="_blank" rel="noreferrer">
-                      <ExternalLink size={16} aria-hidden="true" /> View
-                    </a>
-                    <a className="resource-download-link" href={downloadUrl(resource.file.url, resource.file.filename)}>
-                      <Download size={16} aria-hidden="true" /> Download
+                  <div className="resource-card-content">
+                    <div className="resource-card-meta">
+                      <span className="resource-category">{resource.category}</span>
+                      {resource.publishedAt ? (
+                        <time dateTime={resource.publishedAt}>{formatPublicationDate(resource.publishedAt)}</time>
+                      ) : null}
+                    </div>
+                    <h2>{resource.title}</h2>
+                    <p>{resource.description || "A downloadable PDF resource from Everspan."}</p>
+                    <a
+                      className="resource-download-link"
+                      href={downloadUrl(resource.file.url, resource.file.filename)}
+                    >
+                      <Download size={17} aria-hidden="true" />
+                      Download PDF
                     </a>
                   </div>
                 </article>
-              ))}
-            </div>
-          </section>
-        )) : (
+              );
+            })}
+          </div>
+        ) : (
           <div className="resource-empty-state">
-            <FileText size={28} aria-hidden="true" />
-            <h2>Resources will appear here</h2>
-            <p>Published PDF resources will be available to view and download from this page.</p>
+            <span className="resource-empty-icon"><FileText size={30} aria-hidden="true" /></span>
+            <p className="eyebrow eyebrow--blue">RESOURCE LIBRARY</p>
+            <h2>Resources coming soon</h2>
+            <p>Published catalogues, brochures and technical documents will be available here.</p>
           </div>
         )}
-      </div>
+      </section>
     </main>
   );
 }

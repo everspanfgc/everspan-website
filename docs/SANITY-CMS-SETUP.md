@@ -1,6 +1,6 @@
 # Sanity CMS and publishing setup
 
-The website uses the existing Sanity project (`cmpbwv81`, dataset `production`) for blog posts, FAQs, applications, and resource PDFs. The Studio is configured as a standalone Sanity-hosted dashboard. The static website build fetches content using the `published` perspective; draft documents are not returned to the website.
+The website uses the existing Sanity project (`cmpbwv81`, dataset `production`) for blog posts, FAQs, applications, and resource PDFs. The Studio is configured as a standalone Sanity-hosted dashboard. The static website build fetches content using the `published` perspective; draft documents are not returned to the website. Resource PDFs are uploaded directly in Studio; no website code or write token is needed to add one.
 
 ## Local configuration
 
@@ -19,7 +19,7 @@ The project ID and dataset are public identifiers, not credentials. The public w
 
 Use Node.js 20.9+ (Node 22 LTS recommended for a new setup). Install dependencies with `npm install`, then run the website with `npm run dev` (usually `http://localhost:3000`). Run Sanity Studio in a separate terminal with `npm run studio` (usually `http://localhost:3333`). Studio sign-in uses Sanity's own authentication.
 
-The Studio provides four sections: Blog Posts, FAQs, Applications, and Resources. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it.
+The Studio provides four sections: Blog Posts, FAQs, Applications, and Resources. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it. Resources require a title, PDF upload, category, and display order. Their short description and cover image are optional; publication date is populated by default and can be changed.
 
 ## Publish the Studio
 
@@ -32,7 +32,7 @@ Studio deployment is separate from website hosting and does not change `everspan
 
 ## Static website build and publishing
 
-The Next.js frontend is configured for static export. Run `npm run build`; Next.js fetches published content from Sanity and writes the site to `out/`. The export includes published blog and application detail pages for the slugs returned by the existing Sanity queries, CMS listings, homepage blog highlights, FAQs, and generated sitemap and robots files. Sanity images use direct CDN URLs, and Next.js image optimization is disabled so image requests do not depend on a Next.js server.
+The Next.js frontend is configured for static export. Run `npm run build`; Next.js fetches published content from Sanity and writes the site to `out/`. The export includes published blog and application detail pages for the slugs returned by the existing Sanity queries, CMS listings, homepage blog highlights, FAQs, the Resources PDF grid, and generated sitemap and robots files. Sanity images and resource files use direct CDN URLs, and Next.js image optimization is disabled so image requests do not depend on a Next.js server.
 
 The static website does not have runtime API routes, on-demand revalidation, or a persistent Next.js server. A published, edited, unpublished, or deleted Sanity document is reflected on the website only after a fresh successful build and deployment. The Sanity publishing workflow rebuilds and validates the export before any upload. It checks every published CMS document, generated listing and detail page, sitemap entry, product route, required local asset, and internal HTML link. A Sanity query failure, incomplete published document, missing page, or stale CMS sitemap route fails the build before deployment.
 
@@ -108,7 +108,7 @@ Host-side behavior cannot be confirmed until the staging run succeeds: SSH acces
 
 ## Content entry guidance
 
-- To add a PDF, open **Resources**, create a resource, enter its title and description, choose Pricelists, Catalogues, or Technical, upload a PDF, set its display order, and publish it. The published file appears on `/resources/` with View and Download actions.
+- To add a resource, open **Resources**, create a resource, enter its title, select a category (Catalogue, Product Brochure, Technical Datasheet, Company Documents, or Other), upload a PDF, set its display order, and publish it. Description and cover image are optional. The published PDF appears on `/resources/` with a download link to the Sanity-hosted file; the link uses its original filename where available.
 - Enter only client-approved project facts, photographs, locations, dimensions, and specifications. Optional project metadata can be left blank.
 - Add descriptive image alt text. Do not put unverified product or performance claims into article text, project details, or metadata.
 - Blog article content and FAQ answers use Sanity's rich-text editor, not Markdown or HTML.
@@ -117,4 +117,4 @@ Host-side behavior cannot be confirmed until the staging run succeeds: SSH acces
 
 ## Verification boundaries
 
-Local builds can validate static generation and query the published Sanity dataset without modifying it. The automation is not active until the owner completes the documented staging test and configures the Sanity webhook. Studio sign-in/deployment and hosting access are separate owner-controlled steps.
+Local builds can validate static generation and query the published Sanity dataset without modifying it. The repository already contains the publishing workflow and supports the `sanity-publish` repository-dispatch event; automatic publishing requires the owner to complete the documented staging test and configure/enable the Sanity webhook. Studio sign-in/deployment and hosting access are separate owner-controlled steps.

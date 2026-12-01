@@ -15,7 +15,7 @@ The repository is a homepage-first Next.js App Router project:
 - Lucide React supplies icons.
 - Montserrat is used for headings; Inter for body text and navigation, loaded by `app/layout.tsx` from Google Fonts.
 - `app/layout.tsx` contains root-level title, description, Open Graph basics, robots index/follow, metadata base, and viewport metadata. `https://everspan.in` is the canonical public URL configured for production builds.
-- `next.config.ts` enables static export. `npm run build` writes the complete static site to `out/`; content changes appear on the website after a successful rebuild and upload. Build/upload automation is not configured.
+- `next.config.ts` enables static export. `npm run build` writes the complete static site to `out/`; content changes appear on the website after a successful rebuild and upload. The existing GitHub Actions workflow supports Sanity repository dispatch; the owner must configure and enable the Sanity webhook after a successful staging test.
 - The package scripts include `dev`, `build`, `lint`, and Sanity Studio commands; no test script is defined.
 
 See [AGENTS.md](../AGENTS.md) for durable implementation and content guardrails.
@@ -81,7 +81,7 @@ The theme toggle stores the selected preview theme in local storage. Keep the he
 
 **Implemented:** the root homepage, shared header/footer, About page, product directory, all 15 product detail routes, `/faqs`, `/applications`, `/blogs`, `/resources`, generated blog/application detail pages, and `/contact`. Next.js exports static files to `out/`, including sitemap and robots output.
 
-**Still later work:** direct quote-request processing and any supporting backend/admin/database. Static files must be rebuilt and uploaded for Sanity changes to appear; publishing/deployment automation remains owner-controlled. The product catalogue PDF is stored at `public/catalogue/Everspan_Catalogue.pdf`.
+**Still later work:** direct quote-request processing and any supporting backend/admin/database. Static files must be rebuilt and uploaded for Sanity changes to appear; automatic dispatch requires the documented owner-side webhook setup. The product catalogue PDF is stored at `public/catalogue/Everspan_Catalogue.pdf`.
 
 The header groups the 15 current product paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Product names and claims remain subject to client approval.
 
@@ -133,7 +133,7 @@ Additional CSS tokens include muted grey `#6D7480`, ink `#15233C`, and soft blue
 - Replace placeholder imagery only with approved assets.
 - Confirm the official product list, final names, category structure, product priority, and product-specific approved data before creating product pages.
 - Obtain client-approved product-specific calculator inputs and dosage guidance before using calculator outputs as anything other than an illustrative quantity preview.
-- Configure and verify automatic static-site rebuild/upload for Sanity publish, edit, and unpublish events; no webhook or deployment workflow is configured in this stage.
+- Complete staging verification and configure/verify the Sanity webhook for automatic static-site rebuild/upload on publish, edit, and unpublish events.
 - Replace the email-draft handoff with a server-side form/CRM integration if Everspan needs guaranteed delivery or submission storage.
 - The README identifies quote requests, admin dashboard, blog CMS, database, analytics, structured data, and sitemap as later milestones.
 - Google Business Profile setup and verification and any ongoing SEO activity require separate client action unless later explicitly agreed. See [SEO-ROADMAP.md](SEO-ROADMAP.md).
