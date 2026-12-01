@@ -2,6 +2,13 @@ import HomePageContent from "@/components/homepage-content";
 import type { HomepageBlogHighlight } from "@/components/homepage-blog-highlights";
 import { getBlogPosts } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata = createPageMetadata({
+  title: "GFRP & FRP Products in Hubballi",
+  description: "Explore GFRP reinforcement, composite profiles and FRP construction products from Everspan in Hubballi, Karnataka.",
+  pathname: "/",
+});
 
 export default async function HomePage() {
   const posts = await getBlogPosts();

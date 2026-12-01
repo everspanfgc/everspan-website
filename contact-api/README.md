@@ -24,7 +24,7 @@ $env:PORT = "3001"
 npm start
 ```
 
-In another terminal at the repository root, run `npm install` and `npm run dev`. The contact form uses `http://localhost:3001/api/contact` on localhost. The backend binds to `0.0.0.0` and uses `process.env.PORT || 3000`.
+In another terminal at the repository root, run `npm install` and `npm run dev`. On localhost, the contact form sends requests to port `3001` at `/api/contact`. The backend binds to `0.0.0.0` and uses `process.env.PORT || 3000`.
 
 ## Endpoints and request body
 

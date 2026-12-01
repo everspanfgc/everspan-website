@@ -4,9 +4,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PortableTextContent } from "@/components/portable-text-content";
+import { JsonLd } from "@/components/json-ld";
 import { EMPTY_CMS_ROUTE_SLUG, getBlogPostBySlug, getBlogPosts } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/sanity/config";
+import { createPageMetadata } from "@/lib/seo";
 
 type BlogRouteProps = { params: Promise<{ slug: string }> };
 
@@ -30,22 +32,16 @@ export async function generateMetadata({ params }: BlogRouteProps): Promise<Meta
   const canonical = `/blogs/${post.slug}/`;
   const imageSource = post.socialImage || post.coverImage;
   const image = sanityImageUrl({ _type: "image", asset: { _ref: imageSource.assetId } }, 1200);
-
-  return {
+  return createPageMetadata({
     title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      url: canonical,
-      publishedTime: post.publishedAt,
-      authors: [post.author],
-      images: [{ url: image, alt: imageSource.alt || post.title }],
-    },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
-  };
+    pathname: canonical,
+    image,
+    imageAlt: imageSource.alt || post.title,
+    type: "article",
+    publishedTime: post.publishedAt,
+    authors: [post.author],
+  });
 }
 
 export default async function BlogArticlePage({ params }: BlogRouteProps) {
@@ -68,11 +64,28 @@ export default async function BlogArticlePage({ params }: BlogRouteProps) {
     publisher: { "@type": "Organization", name: "Everspan", url: siteUrl },
     mainEntityOfPage: `${siteUrl}/blogs/${post.slug}/`,
   };
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Blog", item: `${siteUrl}/blogs/` },
+      { "@type": "ListItem", position: 3, name: post.title, item: `${siteUrl}/blogs/${post.slug}/` },
+    ],
+  };
 
   return (
     <main className="blog-article-page">
       <article className="container blog-article">
-        <Link className="application-detail-back" href="/blogs/">&larr; All articles</Link>
+        <nav className="gfrp-breadcrumb container" aria-label="Breadcrumb">
+          <ol>
+            <li><Link href="/">Home</Link></li>
+            <li aria-hidden="true">/</li>
+            <li><Link href="/blogs/">Blog</Link></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page">{post.title}</li>
+          </ol>
+        </nav>
         <header className="blog-article-header">
           <p className="eyebrow eyebrow--blue">{post.category}</p>
           <h1>{post.title}</h1>
@@ -86,7 +99,8 @@ export default async function BlogArticlePage({ params }: BlogRouteProps) {
           <Image src={coverImage} alt={post.coverImage.alt || post.title} fill priority sizes="(max-width: 900px) 100vw, 1000px" />
         </figure>
         <PortableTextContent value={post.body} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+        <JsonLd data={structuredData} />
+        <JsonLd data={breadcrumbStructuredData} />
       </article>
     </main>
   );

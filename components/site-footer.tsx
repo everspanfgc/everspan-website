@@ -8,12 +8,12 @@ export function SiteFooter() {
     <footer className="site-footer" id="footer">
       <div className="container footer-main">
         <div className="footer-brand">
-          <Image src="/images/everspan-logo-dark.png" alt="Everspan" width={340} height={90} className="footer-logo" />
+          <Image src="/images/everspan-logo-dark.png" alt="Everspan logo" width={340} height={90} loading="lazy" className="footer-logo" />
           <p>Composite construction products for projects that demand thoughtful material choices.</p>
           <Link className="footer-text-link" href="/products/">Explore products <ArrowUpRight size={15} /></Link>
         </div>
         <div className="footer-column">
-          <h3>Explore</h3>
+          <h2>Explore</h2>
           <Link href="/products/">Products</Link>
           <Link href="/resources/">Resources</Link>
           <Link href="/applications/">Applications</Link>
@@ -21,12 +21,12 @@ export function SiteFooter() {
           <Link href="/faqs/">FAQs</Link>
         </div>
         <div className="footer-column">
-          <h3>Company</h3>
+          <h2>Company</h2>
           <Link href="/about/">About Everspan</Link>
           <Link href="/contact/">Contact</Link>
         </div>
         <div className="footer-column footer-contact">
-          <h3>Talk to our team</h3>
+          <h2>Talk to our team</h2>
           <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           <a href={`mailto:${siteConfig.email}`}><Mail size={16} /> {siteConfig.email}</a>
           <p><MapPin size={16} /> {siteConfig.address}</p>

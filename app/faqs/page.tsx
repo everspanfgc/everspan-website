@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
 import { PortableTextContent } from "@/components/portable-text-content";
 import { getFaqs } from "@/lib/sanity/content";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Product FAQs",
-  description: "Find published answers to common questions about Everspan products and applications.",
-  alternates: { canonical: "/faqs/" },
-};
+export const metadata = createPageMetadata({
+  title: "GFRP & FRP FAQs in Hubballi",
+  description: "Find published answers about Everspan GFRP, FRP products and applications from Hubballi, Karnataka.",
+  pathname: "/faqs/",
+});
 
 function categoryId(category: string) {
   return category.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -36,7 +35,7 @@ export default async function FaqsPage() {
   return (
     <main className="product-faq-page">
       <section className="faq-page-hero">
-        <div className="container"><h1>FAQs</h1></div>
+        <div className="container"><h1>GFRP &amp; FRP Product FAQs</h1></div>
       </section>
       {groups.length ? (
         <>

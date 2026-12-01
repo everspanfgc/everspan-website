@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { CatalogueProductPage } from "@/components/catalogue-product-page";
 import { catalogueProducts, getCatalogueProduct } from "@/lib/product-catalogue";
+import { createPageMetadata } from "@/lib/seo";
 
 type ProductPageProps = {
   params: Promise<{ slug: string }>;
@@ -17,10 +18,12 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const product = getCatalogueProduct(slug);
   if (!product) return {};
 
-  return {
-    title: product.name,
-    description: `${product.subtitle} Explore Everspan ${product.name} information and applications.`,
-  };
+  return createPageMetadata({
+    title: `${product.name} in Karnataka`,
+    description: `${product.name}: ${product.subtitle} Product information from Everspan, Hubballi, Karnataka.`,
+    pathname: `/products/${product.slug}/`,
+    image: product.image,
+  });
 }
 
 export default async function CatalogueProductRoute({ params }: ProductPageProps) {

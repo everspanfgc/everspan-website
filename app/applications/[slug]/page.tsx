@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin, Ruler } from "lucide-react";
 
 import { PortableTextContent } from "@/components/portable-text-content";
+import { createPageMetadata } from "@/lib/seo";
 import { EMPTY_CMS_ROUTE_SLUG, getApplicationBySlug, getApplications } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
 import { siteUrl } from "@/lib/sanity/config";
@@ -34,19 +35,13 @@ export async function generateMetadata({ params }: ApplicationRouteProps): Promi
     1200,
   );
 
-  return {
+  return createPageMetadata({
     title,
     description,
-    alternates: { canonical },
-    openGraph: {
-      type: "article",
-      title,
-      description,
-      url: canonical,
-      images: [{ url: image, alt: application.coverImage.alt || application.title }],
-    },
-    twitter: { card: "summary_large_image", title, description, images: [image] },
-  };
+    pathname: canonical,
+    image,
+    type: "article",
+  });
 }
 
 export default async function ApplicationDetailPage({ params }: ApplicationRouteProps) {
@@ -112,6 +107,7 @@ export default async function ApplicationDetailPage({ params }: ApplicationRoute
                   alt={photo.alt || `${application.title} project photograph ${index + 1}`}
                   width={1000}
                   height={700}
+                  loading="lazy"
                   sizes="(max-width: 700px) 100vw, 50vw"
                 />
               </figure>

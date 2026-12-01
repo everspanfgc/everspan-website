@@ -1,17 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
+import { JsonLd } from "@/components/json-ld";
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
 import { ProductCalculator } from "@/components/product-calculator";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { REBAR_CALCULATOR } from "@/lib/product-calculators";
 import { siteConfig } from "@/lib/site-data";
+import { siteUrl } from "@/lib/sanity/config";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "GFRP Rebar",
-  description: "Explore Everspan GFRP rebar for concrete reinforcement, including product benefits, technical properties, available sizes and an illustrative quantity calculator.",
-};
+export const metadata = createPageMetadata({
+  title: "GFRP Rebar for Concrete Projects",
+  description: "Explore GFRP rebar for concrete reinforcement, with product information and an illustrative calculator from Everspan, Hubballi, Karnataka.",
+  pathname: "/products/gfrp-rebar/",
+  image: "/images/products/gfrp-rebar/hero.jpg",
+});
 
 const rebarSizes = [
   { diameter: 6, strength: 1100, load: 31.10 },
@@ -46,6 +50,25 @@ const applications = [
 ];
 
 export default function GfrpRebarPage() {
+  const productStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: "GFRP Rebar",
+    image: `${siteUrl}/images/products/gfrp-rebar/hero.jpg`,
+    description: "GFRP rebar for concrete reinforcement. Everspan product information, applications, sizes and an illustrative quantity calculator.",
+    category: "Concrete reinforcement",
+    brand: { "@type": "Brand", name: "Everspan" },
+  };
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Products", item: `${siteUrl}/products/` },
+      { "@type": "ListItem", position: 3, name: "GFRP Rebar", item: `${siteUrl}/products/gfrp-rebar/` },
+    ],
+  };
+
   return (
     <main className="gfrp-rebar-page">
       <nav className="gfrp-breadcrumb container" aria-label="Breadcrumb">
@@ -209,7 +232,7 @@ export default function GfrpRebarPage() {
             <h2 id="gfrp-faq-heading">Need a little more detail?</h2>
             <p>Find answers about GFRP Rebar, its sizes and calculator assumptions.</p>
           </div>
-          <Link href="/faqs#gfrp-rebar" className="button button--outline">
+          <Link href="/faqs/#gfrp-rebar" className="button button--outline">
             Explore GFRP Rebar FAQs <ArrowUpRight size={17} />
           </Link>
         </div>
@@ -226,13 +249,15 @@ export default function GfrpRebarPage() {
             <a className="button button--white" href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent("Hi Everspan, I am interested in GFRP Rebar. Please share product and project details.")}`} target="_blank" rel="noreferrer">
               <WhatsAppIcon size={19} /> Ask about GFRP Rebar on WhatsApp
             </a>
-            <a className="button button--white" href="/contact">
+            <a className="button button--white" href="/contact/">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           </div>
         </div>
       </section>
+      <JsonLd data={productStructuredData} />
+      <JsonLd data={breadcrumbStructuredData} />
     </main>
   );
 }

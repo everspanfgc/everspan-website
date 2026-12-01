@@ -38,7 +38,7 @@ export function HomepageBlogHighlights({ posts }: { posts: HomepageBlogHighlight
           <article className="insight-card" key={post._id}>
             <Link href={`/blogs/${post.slug}/`} className="blog-card-link">
               <div className="blog-card-image">
-                <Image src={post.coverImage.url} alt={post.coverImage.alt} width={900} height={600} sizes="(max-width: 620px) 100vw, (max-width: 860px) 50vw, 33vw" />
+                <Image src={post.coverImage.url} alt={post.coverImage.alt} width={900} height={600} loading="lazy" sizes="(max-width: 620px) 100vw, (max-width: 860px) 50vw, 33vw" />
               </div>
               <div className="insight-card-copy">
                 <div className="insight-meta">

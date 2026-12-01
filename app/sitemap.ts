@@ -8,7 +8,8 @@ export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [applications, blogPosts] = await Promise.all([getApplications(), getBlogPosts()]);
-  const staticPages: MetadataRoute.Sitemap = [
+  const generatedAt = new Date();
+  const staticPageDetails: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/about/`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/products/`, changeFrequency: "monthly", priority: 0.8 },
@@ -18,12 +19,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/faqs/`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${siteUrl}/contact/`, changeFrequency: "yearly", priority: 0.5 },
     { url: `${siteUrl}/products/gfrp-rebar/`, changeFrequency: "monthly", priority: 0.7 },
-    ...catalogueProducts.map(({ slug }) => ({
-      url: `${siteUrl}/products/${slug}/`,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    })),
+    ...catalogueProducts.map(({ slug }) => ({ url: `${siteUrl}/products/${slug}/`, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
+  const staticPages = staticPageDetails.map((page) => ({ ...page, lastModified: generatedAt }));
 
   return [
     ...staticPages,

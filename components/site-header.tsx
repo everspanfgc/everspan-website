@@ -29,31 +29,31 @@ const productGroups: ProductGroup[] = [
   {
     title: "GFRP Reinforcement & Profiles",
     items: [
-      { name: "GFRP Rebar", href: "/products/gfrp-rebar" },
-      { name: "GFRP Bent Element", href: "/products/gfrp-bent-element" },
-      { name: "FRP Profiles", href: "/products/gfrp-profile" },
-      { name: "Concrete Fibers", href: "/products/concrete-fibers" },
-      { name: "Crack Control Fibres", href: "/products/crack-control-fibres" },
-      { name: "Fibre Glass Mesh", href: "/products/frp-mesh-for-plastering" },
-      { name: "GFRP Mesh", href: "/products/gfrp-mesh" },
+      { name: "GFRP Rebar", href: "/products/gfrp-rebar/" },
+      { name: "GFRP Bent Elements", href: "/products/gfrp-bent-element/" },
+      { name: "FRP Profiles", href: "/products/gfrp-profile/" },
+      { name: "Concrete Fiber", href: "/products/concrete-fibers/" },
+      { name: "Crack Control Fibres", href: "/products/crack-control-fibres/" },
+      { name: "Fibre Glass Mesh", href: "/products/frp-mesh-for-plastering/" },
+      { name: "GFRP Mesh", href: "/products/gfrp-mesh/" },
     ],
   },
   {
     title: "FRP Infrastructure & Fabrication",
     items: [
-      { name: "FRP Manhole Covers", href: "/products/frp-manhole-covers" },
-      { name: "FRP Jali for Bathroom", href: "/products/frp-jali-bathroom" },
-      { name: "FRP Cable Tray", href: "/products/frp-cable-tray" },
-      { name: "FRP Moulded Grating", href: "/products/frp-moulded-grating" },
-      { name: "FRP Handrails", href: "/products/frp-handrails" },
-      { name: "FRP Benches", href: "/products/frp-benches" },
+      { name: "FRP Manhole Covers", href: "/products/frp-manhole-covers/" },
+      { name: "FRP Jali for Bathroom", href: "/products/frp-jali-bathroom/" },
+      { name: "FRP Cable Tray", href: "/products/frp-cable-tray/" },
+      { name: "FRP Moulded Grating", href: "/products/frp-moulded-grating/" },
+      { name: "FRP Handrails", href: "/products/frp-handrails/" },
+      { name: "FRP Benches", href: "/products/frp-benches/" },
     ],
   },
   {
     title: "Construction Materials",
     items: [
-      { name: "Ready Plaster", href: "/products/ready-plaster" },
-      { name: "Block Joint", href: "/products/block-joint" },
+      { name: "Ready Plaster", href: "/products/ready-plaster/" },
+      { name: "Block Joint", href: "/products/block-joint/" },
     ],
   },
 ];
@@ -163,7 +163,7 @@ export function SiteHeader() {
             />
             <Image
               src="/images/everspan-logo-dark.png"
-              alt=""
+              alt="Everspan dark logo"
               width={420}
               height={110}
               priority
@@ -219,7 +219,7 @@ export function SiteHeader() {
                   <div className="es-product-menu-groups">
                     {productGroups.map((group) => (
                       <div className="es-product-menu-group" key={group.title}>
-                        <h3>{group.title}</h3>
+                        <p className="es-product-menu-heading">{group.title}</p>
                         {group.items.map((item) => (
                           <Link href={item.href} key={item.name} className="es-dropdown-link" onClick={closeMenus}>
                             <span>{item.name}</span>
@@ -232,7 +232,7 @@ export function SiteHeader() {
                 </div>
               </div>
 
-              <Link href="/applications" className="es-nav-label" onClick={closeMenus}>Applications</Link>
+              <Link href="/applications/" className="es-nav-label" onClick={closeMenus}>Applications</Link>
               <div className={`es-nav-dropdown es-nav-calculators${openMenu === "calculators" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("calculators")} onMouseLeave={() => setOpenMenu(null)}>
                 <button type="button" className="es-nav-trigger" aria-haspopup="true" aria-expanded={openMenu === "calculators"} aria-controls="calculators-menu" onClick={() => toggleMenu("calculators")}>
                   <span>Calculators</span><MenuArrow open={openMenu === "calculators"} />
@@ -241,12 +241,12 @@ export function SiteHeader() {
                   <DropdownLinkList items={calculatorLinks} close={closeMenus} />
                 </div>
               </div>
-              <Link href="/contact" className="es-nav-label" onClick={closeMenus}>Contact Us</Link>
+              <Link href="/contact/" className="es-nav-label" onClick={closeMenus}>Contact Us</Link>
 
               <button type="button" className={`es-search-button${searchOpen ? " is-active" : ""}`} aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
                 {searchOpen ? <X size={19} /> : <Search size={20} />}
               </button>
-              <Link href="/contact" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
+              <Link href="/contact/" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
               <a href="/catalogue/Everspan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
                 <Download size={16} aria-hidden="true" /><span>Download Catalogue</span>
               </a>
@@ -284,13 +284,13 @@ export function SiteHeader() {
                 </div>
               ))}
             </details>
-            <Link className="es-mobile-direct-link" href="/applications" onClick={closeMenus}>Applications</Link>
+            <Link className="es-mobile-direct-link" href="/applications/" onClick={closeMenus}>Applications</Link>
             <details className="es-mobile-disclosure">
               <summary>Calculators <ChevronDown size={16} /></summary>
               <DropdownLinkList items={calculatorLinks} close={closeMenus} />
             </details>
-            <Link className="es-mobile-direct-link" href="/contact" onClick={closeMenus}>Contact Us</Link>
-            <a href="/contact" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
+            <Link className="es-mobile-direct-link" href="/contact/" onClick={closeMenus}>Contact Us</Link>
+            <a href="/contact/" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
             <a href="/catalogue/Everspan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
               Download Catalogue <Download size={16} />
             </a>

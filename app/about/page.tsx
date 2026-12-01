@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 
-export const metadata: Metadata = {
+import { createPageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = createPageMetadata({
   title: "About Us",
-  description: "Learn about Everspan's approach to construction materials and project requirements.",
-  alternates: { canonical: "/about/" },
-};
+  description: "Learn about Everspan and its GFRP, FRP and construction-material product range from Hubballi, Karnataka.",
+  pathname: "/about/",
+});
 
 export default function AboutPage() {
   return (
@@ -15,7 +17,7 @@ export default function AboutPage() {
           <div className="about-visual-column">
             <div className="about-image-placeholder">
               <Image
-                src="/about us images/Same Structure, 15 Years Later.png"
+                src="/about-us-images/same-structure-15-years-later.png"
                 alt="The same structure shown at two points in time"
                 fill
                 priority

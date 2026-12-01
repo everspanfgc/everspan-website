@@ -1,21 +1,15 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import { Download, FileText } from "lucide-react";
 
 import { getResources } from "@/lib/sanity/content";
 import { sanityImageUrl } from "@/lib/sanity/image";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Resources",
-  description: "Browse and download Everspan catalogues, product brochures, technical datasheets and company documents.",
-  alternates: { canonical: "/resources/" },
-  openGraph: {
-    title: "Resources | Everspan",
-    description: "Browse and download Everspan product and company resources.",
-    url: "/resources/",
-    type: "website",
-  },
-};
+export const metadata = createPageMetadata({
+  title: "Construction Resources in Hubballi",
+  description: "Browse Everspan catalogues, product brochures and technical datasheets from Hubballi, Karnataka.",
+  pathname: "/resources/",
+});
 
 function downloadUrl(url: string, filename: string) {
   const fileUrl = new URL(url);
@@ -40,7 +34,7 @@ export default async function ResourcesPage() {
       <section className="faq-page-hero resources-hero">
         <div className="container">
           <p className="eyebrow eyebrow--light"><span className="eyebrow-line" /> RESOURCE LIBRARY</p>
-          <h1>Resources</h1>
+          <h1>Construction Product Resources</h1>
           <p>Browse Everspan catalogues, product brochures, technical datasheets and other useful documents.</p>
         </div>
       </section>
@@ -61,6 +55,7 @@ export default async function ResourcesPage() {
                         alt={resource.coverImage?.alt || `${resource.title} cover`}
                         width={900}
                         height={560}
+                        loading="lazy"
                         sizes="(max-width: 620px) 100vw, (max-width: 1050px) 50vw, 33vw"
                       />
                     ) : (

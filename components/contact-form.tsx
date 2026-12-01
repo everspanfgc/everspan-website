@@ -50,9 +50,9 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
       website: String(formData.get("website") ?? ""),
     };
     const isLocalDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-    const endpoint = isLocalDevelopment
-      ? `http://${window.location.hostname}:3001/api/contact`
-      : "https://everspan.in/api/contact";
+    const localEndpoint = new URL("/api/contact", window.location.origin);
+    localEndpoint.port = "3001";
+    const endpoint = isLocalDevelopment ? localEndpoint.toString() : "https://everspan.in/api/contact";
 
     isSubmitting.current = true;
     setStatus({ kind: "loading", message: "Sending your enquiry..." });

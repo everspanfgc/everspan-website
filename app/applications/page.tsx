@@ -1,13 +1,12 @@
-import type { Metadata } from "next";
-
 import { ApplicationsDirectory } from "@/components/applications-directory";
 import { getApplications } from "@/lib/sanity/content";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Applications",
-  description: "Browse published Everspan project applications, photographs and project details.",
-  alternates: { canonical: "/applications/" },
-};
+export const metadata = createPageMetadata({
+  title: "Construction Applications in Hubballi",
+  description: "Browse published Everspan construction application examples and project details from Hubballi, Karnataka.",
+  pathname: "/applications/",
+});
 
 export default async function ApplicationsPage() {
   const applications = await getApplications();
@@ -15,7 +14,7 @@ export default async function ApplicationsPage() {
   return (
     <main className="applications-page">
       <section className="faq-page-hero">
-        <div className="container"><h1>Applications</h1></div>
+        <div className="container"><h1>Construction Applications</h1></div>
       </section>
       <ApplicationsDirectory applications={applications} />
     </main>

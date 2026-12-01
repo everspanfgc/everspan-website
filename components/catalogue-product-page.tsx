@@ -4,11 +4,32 @@ import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { ProductCalculator } from "@/components/product-calculator";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
+import { JsonLd } from "@/components/json-ld";
 import { CALCULATOR_PRODUCTS } from "@/lib/product-calculators";
 import type { CatalogueProduct } from "@/lib/product-catalogue";
+import { siteUrl } from "@/lib/sanity/config";
 import { siteConfig } from "@/lib/site-data";
 
 export function CatalogueProductPage({ product }: { product: CatalogueProduct }) {
+  const canonicalUrl = `${siteUrl}/products/${product.slug}/`;
+  const productStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: new URL(product.image, siteUrl).toString(),
+    description: product.description,
+    category: product.eyebrow,
+    brand: { "@type": "Brand", name: "Everspan" },
+  };
+  const breadcrumbStructuredData = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+      { "@type": "ListItem", position: 2, name: "Products", item: `${siteUrl}/products/` },
+      { "@type": "ListItem", position: 3, name: product.name, item: canonicalUrl },
+    ],
+  };
   const calculator = product.calculatorId
     ? CALCULATOR_PRODUCTS.find((item) => item.id === product.calculatorId)
     : undefined;
@@ -60,7 +81,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
           </div>
           <div className="gfrp-hero-media catalogue-hero-media">
             <div className={heroImageClassName}>
-              <Image src={product.image} alt={product.imageAlt} fill priority sizes="(max-width: 800px) 100vw, 52vw" />
+              <Image src={product.image} alt={product.imageAlt} fill priority fetchPriority="high" sizes="(max-width: 800px) 100vw, 52vw" />
             </div>
             <span className="gfrp-image-caption">{product.name}</span>
           </div>
@@ -147,6 +168,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
                 alt={product.productSheet.alt}
                 width={product.productSheet.width}
                 height={product.productSheet.height}
+                loading="lazy"
                 sizes="(max-width: 800px) 100vw, 900px"
               />
               <span>Open full-size product sheet <ArrowUpRight size={16} /></span>
@@ -192,7 +214,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             <h2 id={`${product.slug}-faq-heading`}>Questions about {product.name}?</h2>
             <p>Contact Everspan for product-specific information and project requirements.</p>
           </div>
-          <Link href="/contact" className="button button--outline">
+          <Link href="/contact/" className="button button--outline">
             Ask Everspan <ArrowUpRight size={17} />
           </Link>
         </div>
@@ -209,13 +231,15 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             <a className="button button--white" href={whatsappHref} target="_blank" rel="noreferrer">
               <WhatsAppIcon size={19} /> Ask about this product on WhatsApp
             </a>
-            <a className="button button--white" href="/contact">
+            <a className="button button--white" href="/contact/">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           </div>
         </div>
       </section>
+      <JsonLd data={productStructuredData} />
+      <JsonLd data={breadcrumbStructuredData} />
     </main>
   );
 }

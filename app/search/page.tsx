@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { SiteSearchResults, type SiteSearchItem } from "@/components/site-search-results";
 import { getApplications, getBlogPosts } from "@/lib/sanity/content";
+import { createPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = createPageMetadata({
   title: "Search",
-  robots: { index: false, follow: true },
-};
+  description: "Search Everspan products, construction applications and resources.",
+  pathname: "/search/",
+  noIndex: true,
+});
 
 export default async function SearchPage() {
   const [applications, posts] = await Promise.all([getApplications(), getBlogPosts()]);
@@ -29,7 +31,19 @@ export default async function SearchPage() {
   ];
 
   return (
-    <Suspense fallback={<main className="search-page" aria-busy="true" />}>
+    <Suspense
+      fallback={
+        <main className="search-page" aria-busy="true">
+          <section className="faq-page-hero">
+            <div className="container">
+              <p className="eyebrow eyebrow--light"><span className="eyebrow-line" /> SITE SEARCH</p>
+              <h1>Search <span>Everspan.</span></h1>
+              <p>Find published project applications and articles.</p>
+            </div>
+          </section>
+        </main>
+      }
+    >
       <SiteSearchResults items={searchItems} />
     </Suspense>
   );

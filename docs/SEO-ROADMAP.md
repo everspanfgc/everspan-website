@@ -6,11 +6,17 @@ Do SEO for pages and facts that exist and can be substantiated. Everspan is a B2
 
 The route tree includes the homepage, implemented product pages, contact, and Sanity-managed blog, FAQ, and application pages. Other header destinations remain planned and must not be treated as live until a route exists.
 
+## Implemented technical foundations
+
+The app now uses shared route metadata for titles, descriptions, canonicals, Open Graph and Twitter cards. Product details emit `Product` and `BreadcrumbList` JSON-LD; blog details emit article and breadcrumb data. The global layout emits HardwareStore structured data using the identity and address values supplied for this implementation.
+
+The generated sitemap covers the homepage, implemented static pages, all 15 product pages, and published Sanity blog/application routes with modification timestamps. `robots.txt` allows crawling and references the sitemap. Confirm the final exported files and structured data after deployment; this code change does not itself verify production indexing or search results.
+
 ## Appropriate now: homepage and technical foundations
 
 These tasks apply to the live routes, subject to client approval of the underlying information:
 
-- Review page titles, descriptions, Open Graph metadata, locale, robots directives, and metadata base. `app/layout.tsx` contains site-wide metadata, including product/location wording; verify each claim. The configured canonical production URL is `https://everspan.in`.
+- Review the factual accuracy of page titles, descriptions, business identity, address/contact details, and product copy before public release. The configured canonical production URL is `https://everspan.in`.
 - Make the homepage's purpose and enquiry path clear using factual, client-approved copy. Use one clear main heading, descriptive section headings, meaningful image alternatives, and visible contact actions.
 - Replace placeholder images with approved assets and use descriptive, accurate alt text. Do not keyword-stuff alt text or describe an image that is not present.
 - Check responsive rendering, accessibility, loading performance, image dimensions, keyboard behavior, and reduced-motion behavior as part of general technical quality.

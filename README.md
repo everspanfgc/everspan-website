@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open the local development server at `localhost:3000`.
 
 To generate the static website:
 
@@ -63,7 +63,7 @@ The production target is the existing Hosting.com account, which serves generate
 
 ## Before showing this as final / launching
 
-- Replace remaining image placeholders with approved, high-resolution Everspan product, project, facility and application photography. The homepage hero and About section use the supplied local images in `public/hero images/` and `public/about us images/`.
+- Replace remaining image placeholders with approved, high-resolution Everspan product, project, facility and application photography. The homepage hero and About section use the supplied local images in `public/hero-images/` and `public/about-us-images/`.
 - Confirm the official product list, application list, product claims, sizes/specifications and supported service areas with the client.
 - Confirm that `+91 96066 06259` is the correct WhatsApp number before launch; it was taken from the supplied catalogue.
 - The canonical production URL is `https://everspan.in`; `NEXT_PUBLIC_SITE_URL` is used when generating canonical metadata, sitemap URLs, and structured data.

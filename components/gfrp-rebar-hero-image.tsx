@@ -17,9 +17,10 @@ export function GfrpRebarHeroImage() {
   return (
     <Image
       src="/images/products/gfrp-rebar/hero.jpg"
-      alt="GFRP Rebar"
+      alt="GFRP rebar for concrete reinforcement"
       fill
       priority
+      fetchPriority="high"
       sizes="(max-width: 800px) 100vw, 52vw"
       onError={() => setImageUnavailable(true)}
     />

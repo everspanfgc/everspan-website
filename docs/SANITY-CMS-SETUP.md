@@ -17,7 +17,7 @@ The project ID and dataset are public identifiers, not credentials. The public w
 
 ## Run the website and Studio
 
-Use Node.js 20.9+ (Node 22 LTS recommended for a new setup). Install dependencies with `npm install`, then run the website with `npm run dev` (usually `http://localhost:3000`). Run Sanity Studio in a separate terminal with `npm run studio` (usually `http://localhost:3333`). Studio sign-in uses Sanity's own authentication.
+Use Node.js 20.9+ (Node 22 LTS recommended for a new setup). Install dependencies with `npm install`, then run the website with `npm run dev` (usually `localhost:3000`). Run Sanity Studio in a separate terminal with `npm run studio` (usually `localhost:3333`). Studio sign-in uses Sanity's own authentication.
 
 The Studio provides four sections: Blog Posts, FAQs, Applications, and Resources. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it. Resources require a title, PDF upload, category, and display order. Their short description and cover image are optional; publication date is populated by default and can be changed.
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 type ImagePlaceholderProps = {
   label: string;
@@ -113,13 +114,16 @@ export function ImagePlaceholder({ label, variant = "default", className = "" }:
 
   return (
     <div className={`image-placeholder image-placeholder--${variant} ${className}`}>
-      <img
+      <Image
         className={`image-placeholder-photo${imageLoaded ? " is-loaded" : ""}`}
         src={image.src}
         alt={image.alt || label}
-        loading={ ["hero", "rebar", "profiles", "fibres", "bent"].includes(variant) ? "eager" : "lazy" }
+        width={1200}
+        height={800}
+        loading={variant === "hero" ? "eager" : "lazy"}
         fetchPriority={variant === "hero" ? "high" : "auto"}
         decoding="async"
+        unoptimized
         onLoad={() => setImageLoaded(true)}
         style={{ objectPosition: image.position ?? "center" }}
       />

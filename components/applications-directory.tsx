@@ -32,6 +32,7 @@ export function ApplicationsDirectory({ applications }: { applications: Applicat
                     alt={application.coverImage.alt || application.title}
                     width={960}
                     height={640}
+                    loading="lazy"
                     sizes="(max-width: 620px) 100vw, (max-width: 860px) 50vw, 33vw"
                   />
                   <span className="application-directory-number">{String(index + 1).padStart(2, "0")}</span>

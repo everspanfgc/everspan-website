@@ -59,7 +59,7 @@ const HERO_SLIDES: HeroSlide[] = [
     product: "GFRP flooring reinforcement",
     phrase: "WITH GFRP FLOORING REINFORCEMENT",
     variant: "rebar",
-    image: "/hero images/flooring reinforcement.webp",
+    image: "/hero-images/flooring-reinforcement.webp",
     imageAlt: "GFRP reinforcement used in flooring construction",
     icon: ShieldCheck,
     description: "A high-performance alternative to steel reinforcement, delivering an impressive tensile strength of 1100 MPa.",
@@ -77,7 +77,7 @@ const HERO_SLIDES: HeroSlide[] = [
     product: "GFRP fabrication",
     phrase: "WITH GFRP FABRICATION",
     variant: "profiles",
-    image: "/hero images/fabrication.webp",
+    image: "/hero-images/fabrication.webp",
     imageAlt: "GFRP fabrication work in a workshop",
     icon: Wrench,
     description: "A one-time investment, lightweight and corrosion-resistant alternative to Steel Fabrication, engineered for strength, durability and long-lasting performance.",
@@ -96,7 +96,7 @@ const HERO_SLIDES: HeroSlide[] = [
     product: "Concrete reinforcement",
     phrase: "WITH CONCRETE REINFORCEMENT",
     variant: "fibres",
-    image: "/hero images/Everspan_Fibers_Pouring_Fixed.webp",
+    image: "/hero-images/everspan-fibers-pouring-fixed.webp",
     imageAlt: "Concrete being poured with reinforcement fibers",
     icon: Activity,
     description: "Enhancing concrete from within, our advanced fibers help in crack control and strength by eliminating honeycomb structures",
@@ -113,7 +113,7 @@ const HERO_SLIDES: HeroSlide[] = [
     product: "Advanced plastering solutions",
     phrase: "WITH ADVANCED PLASTERING SOLUTIONS",
     variant: "mesh",
-    image: "/hero images/Crack Control Plastering in Progress.webp",
+    image: "/hero-images/crack-control-plastering-in-progress.webp",
     imageAlt: "Crack-control mesh being applied during plastering",
     icon: Hammer,
     description: "A smarter approach to plastering, combining ready plaster, fiber mesh and microfiber for improved crack control, 2 days curing and a durable finish.",
@@ -130,7 +130,7 @@ const HERO_SLIDES: HeroSlide[] = [
     product: "High-quality FRP products",
     phrase: "WITH HIGH-QUALITY FRP PRODUCTS",
     variant: "cover",
-    image: "/hero images/FRP Product Showcase with Bathroom Jali.webp",
+    image: "/hero-images/frp-product-showcase-with-bathroom-jali.webp",
     imageAlt: "FRP product showcase including a bathroom jali",
     icon: PlugZap,
     description: "From manhole covers and bathroom jalis to cable trays, gratings and park benches — one-time investment, rust-proof alternatives to conventional steel.",
@@ -198,7 +198,7 @@ function HeroSection() {
           <p className="hero-description" key={`${slide.id}-description`}>{slide.description}</p>
           <div className="hero-actions">
             <a href="#products" className="button button--primary">Explore products <ArrowUpRight size={17} /></a>
-            <a href="/contact" className="button button--text">Discuss a project <MoveRight size={18} /></a>
+            <a href="/contact/" className="button button--text">Discuss a project <MoveRight size={18} /></a>
           </div>
         </div>
 
@@ -211,7 +211,7 @@ function HeroSection() {
                 </div>
               )}
               <div key={`incoming-${slide.id}`} className="hero-slide-image-wrap hero-slide-image-wrap--incoming">
-                <Image src={slide.image} alt={slide.imageAlt} fill priority={activeSlide === 0} sizes="(max-width: 800px) 100vw, 52vw" className="hero-slide-photo" />
+                <Image src={slide.image} alt={slide.imageAlt} fill priority={activeSlide === 0} fetchPriority={activeSlide === 0 ? "high" : "auto"} sizes="(max-width: 800px) 100vw, 52vw" className="hero-slide-photo" />
               </div>
             </div>
             <div className="hero-media-index"><i /> PRODUCT SPOTLIGHT <span>{String(activeSlide + 1).padStart(2, "0")}/{String(HERO_SLIDES.length).padStart(2, "0")}</span></div>
@@ -327,7 +327,7 @@ function ProductsSection() {
                       >
                         <div className="featured-product-image-wrap">
                           {product.image ? (
-                            <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} sizes="(max-width: 620px) 50vw, 25vw" className={`featured-product-image featured-product-photo${product.slug === "ready-plaster" ? " featured-product-photo--contain" : ""}`} />
+                            <Image src={product.image} alt={product.imageAlt ?? `${product.name} product image`} width={900} height={600} loading="lazy" sizes="(max-width: 620px) 50vw, 25vw" className={`featured-product-image featured-product-photo${product.slug === "ready-plaster" ? " featured-product-photo--contain" : ""}`} />
                           ) : (
                             <ImagePlaceholder label={`${product.name} product photograph`} variant={product.variant} className="featured-product-image" />
                           )}
@@ -426,9 +426,10 @@ export default function HomePage({ blogHighlights }: { blogHighlights: HomepageB
           <div className="about-visual-column">
             <div className="about-image-placeholder">
               <Image
-                src="/about us images/Same Structure, 15 Years Later.png"
+                src="/about-us-images/same-structure-15-years-later.png"
                 alt="The same structure shown at two points in time"
                 fill
+                loading="lazy"
                 unoptimized
                 sizes="(max-width: 800px) 100vw, 48vw"
               />
