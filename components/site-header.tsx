@@ -17,7 +17,7 @@ import {
   Truck,
   X,
 } from "lucide-react";
-import { siteConfig } from "@/lib/site-data";
+import { siteConfig, socialProfiles } from "@/lib/site-data";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 type MenuKey = "products" | "company" | "calculators";
@@ -188,8 +188,7 @@ export function SiteHeader() {
                 </span>
               </div>
               <div className="es-social-links" aria-label="Social media and display settings">
-                {/* Replace these platform homepages with Everspan's official profiles when the client supplies them. */}
-                <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+                <a href={socialProfiles.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
                   <Instagram size={16} aria-hidden="true" />
                 </a>
                 <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
@@ -297,7 +296,7 @@ export function SiteHeader() {
             <div className="es-mobile-contact-row">
               <a href={`tel:${siteConfig.phone}`} aria-label="Call Everspan"><Phone size={16} /> Call</a>
               <a href={`mailto:${siteConfig.email}`} aria-label="Email Everspan"><Mail size={16} /> Email</a>
-              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a>
+              <a href={socialProfiles.instagram} target="_blank" rel="noreferrer" aria-label="Instagram"><Instagram size={16} /></a>
               <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin size={16} /></a>
             </div>
           </nav>

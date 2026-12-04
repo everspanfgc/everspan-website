@@ -8,7 +8,6 @@ export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [applications, blogPosts] = await Promise.all([getApplications(), getBlogPosts()]);
-  const generatedAt = new Date();
   const staticPageDetails: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/about/`, changeFrequency: "monthly", priority: 0.6 },
@@ -21,10 +20,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/products/gfrp-rebar/`, changeFrequency: "monthly", priority: 0.7 },
     ...catalogueProducts.map(({ slug }) => ({ url: `${siteUrl}/products/${slug}/`, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
-  const staticPages = staticPageDetails.map((page) => ({ ...page, lastModified: generatedAt }));
-
   return [
-    ...staticPages,
+    ...staticPageDetails,
     ...applications.map(({ slug, _updatedAt }) => ({
       url: `${siteUrl}/applications/${slug}/`,
       lastModified: _updatedAt,

@@ -5,10 +5,14 @@ export const siteConfig = {
   phoneDisplay: "+91 96066 06259",
   phone: "+919606606259",
   email: "everspan.fgc@gmail.com",
-  address: "2nd Cross Road, Deshpande Nagar, Opp. Gurudwara, Hubballi, Karnataka, 580029, India",
+  address: "2nd Cross Road, Deshpande Nagar, Opp. Gurudwara, Hubballi (Hubli), Karnataka, 580029, India",
   // Confirm that this number is WhatsApp-enabled before launch.
   whatsappNumber: "919606606259",
 };
+
+export const socialProfiles = {
+  instagram: "https://www.instagram.com/everspan_fgc/",
+} as const;
 
 // These are provisional featured families based on the supplied catalogue.
 // Confirm the final product names and prioritisation with the client before launch.

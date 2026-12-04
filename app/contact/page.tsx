@@ -7,8 +7,8 @@ import { createPageMetadata } from "@/lib/seo";
 import { ContactFormWithQuery } from "./contact-content";
 
 export const metadata = createPageMetadata({
-  title: "Contact in Hubballi",
-  description: "Contact Everspan in Hubballi, Karnataka, to discuss GFRP, FRP and construction-material project requirements.",
+  title: "Contact Everspan in Hubballi (Hubli)",
+  description: "Contact Everspan in Hubballi (Hubli), Karnataka, to discuss GFRP, FRP and construction-material project requirements.",
   pathname: "/contact/",
 });
 

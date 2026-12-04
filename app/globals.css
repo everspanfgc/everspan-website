@@ -2198,21 +2198,20 @@ html[data-theme="dark"] .gfrp-image-fallback span { color: var(--muted-copy); }
 .faq-group-heading .eyebrow { margin-bottom: 10px; }
 .faq-group-heading h2 { margin: 0 0 16px; font: 700 23px/1.3 "Montserrat", sans-serif; }
 .faq-group-heading > a { display: inline-flex; align-items: center; gap: 7px; color: var(--blue); font-size: 11px; font-weight: 700; }
-.faq-questions { display: grid; gap: 10px; }
-.faq-item { border: 1px solid var(--border); background: white; }
-.faq-item summary { position: relative; padding: 16px 48px 16px 18px; color: var(--navy); font: 700 13px/1.5 "Montserrat", sans-serif; cursor: pointer; list-style: none; }
+.faq-questions { display: grid; gap: 0; }
+.faq-item { border: 0; border-bottom: 1px solid var(--border); background: transparent; }
+.faq-item summary { position: relative; padding: 14px 38px 14px 0; color: var(--navy); font: 700 13px/1.5 "Montserrat", sans-serif; cursor: pointer; list-style: none; }
 .faq-item summary::-webkit-details-marker { display: none; }
-.faq-item summary::after { content: "+"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: var(--blue); font: 500 23px/1 "Inter", sans-serif; }
+.faq-item summary::after { content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); color: var(--blue); font: 500 23px/1 "Inter", sans-serif; }
 .faq-item[open] summary::after { content: "−"; }
 .faq-item summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-.faq-item p { margin: 0; padding: 0 18px 17px; color: #626E7C; font-size: 12px; line-height: 1.75; }
+.faq-item p { margin: 0; padding: 0 30px 14px 0; color: #626E7C; font-size: 12px; line-height: 1.75; }
 .faq-product-nav a:focus-visible,
 .faq-group a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 
 html[data-theme="dark"] .catalogue-highlight-band { background: #102238; }
 html[data-theme="dark"] .catalogue-hero-subtitle { color: var(--blue); }
-html[data-theme="dark"] .catalogue-hero-actions .button--outline,
-html[data-theme="dark"] .faq-item { background: var(--surface); }
+html[data-theme="dark"] .catalogue-hero-actions .button--outline { background: var(--surface); }
 html[data-theme="dark"] .catalogue-notes { background: var(--surface-soft, var(--surface-raised)); border-color: var(--border); }
 html[data-theme="dark"] .catalogue-notes p,
 html[data-theme="dark"] .catalogue-faq-panel > div > p:last-child,
@@ -3328,7 +3327,7 @@ html[data-theme="dark"] .footer-logo--dark {
   .faq-groups { padding-top: 8px; padding-bottom: 48px; }
   .faq-group { grid-template-columns: 1fr; gap: 8px; padding: 26px 0; }
   .faq-group-heading h2 { font-size: 21px; }
-  .faq-item summary { min-height: 52px; padding: 14px 38px 14px 14px; font-size: 13px; }
+  .faq-item summary { min-height: 52px; padding: 14px 38px 14px 0; font-size: 13px; }
   .contact-page { padding-block: 38px; }
   .contact-page-layout { grid-template-columns: 1fr; gap: 23px; }
   .contact-page-intro h1 { font-size: clamp(36px, 9vw, 46px); }

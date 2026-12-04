@@ -5,7 +5,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createPageMetadata({
   title: "About Us",
-  description: "Learn about Everspan and its GFRP, FRP and construction-material product range from Hubballi, Karnataka.",
+  description: "Learn about Everspan and its GFRP, FRP and construction-material product range from Hubballi (Hubli), Karnataka, India.",
   pathname: "/about/",
 });
 

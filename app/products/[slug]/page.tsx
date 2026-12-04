@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) return {};
 
   return createPageMetadata({
-    title: `${product.name} in Karnataka`,
-    description: `${product.name}: ${product.subtitle} Product information from Everspan, Hubballi, Karnataka.`,
+    title: `${product.name} in India`,
+    description: `${product.name}: ${product.subtitle} Everspan product information from Hubballi (Hubli), Karnataka, India.`,
     pathname: `/products/${product.slug}/`,
     image: product.image,
   });

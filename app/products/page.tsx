@@ -7,8 +7,8 @@ import { productDirectoryItems } from "@/lib/product-catalogue";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "GFRP & FRP Construction Products",
-  description: "Browse Everspan GFRP reinforcement, FRP profiles and construction products from Hubballi, Karnataka.",
+  title: "GFRP & FRP Products in India",
+  description: "Browse Everspan GFRP reinforcement, FRP profiles and construction products. Based in Hubballi (Hubli), Karnataka, with product enquiries from across India.",
   pathname: "/products/",
 });
 

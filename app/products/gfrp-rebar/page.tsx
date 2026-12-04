@@ -11,8 +11,8 @@ import { siteUrl } from "@/lib/sanity/config";
 import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
-  title: "GFRP Rebar for Concrete Projects",
-  description: "Explore GFRP rebar for concrete reinforcement, with product information and an illustrative calculator from Everspan, Hubballi, Karnataka.",
+  title: "GFRP Rebar in India",
+  description: "Explore GFRP rebar product information and an illustrative calculator from Everspan in Hubballi (Hubli), Karnataka, India.",
   pathname: "/products/gfrp-rebar/",
   image: "/images/products/gfrp-rebar/hero.jpg",
 });
