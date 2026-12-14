@@ -66,3 +66,38 @@ export type ResourceDocument = {
   };
   coverImage?: SanityImageData | null;
 };
+
+export type FlooringCalculatorSettingsDocument = {
+  tmt?: {
+    pricePerKg?: number | null;
+    gstPercentage?: number | null;
+    priceIncludesGst?: boolean | null;
+    weightOverrides?: Array<{
+      diameterMm?: number | null;
+      weightKgPerMetre?: number | null;
+    }> | null;
+  } | null;
+  gfrp?: {
+    priceIncludesGst?: boolean | null;
+    byDiameter?: Array<{
+      diameterMm?: number | null;
+      weightKgPerMetre?: number | null;
+      pricePerMetre?: number | null;
+      tensileLoadKN?: number | null;
+    }> | null;
+    lowerDiameterMapping?: Array<{
+      selectedDiameterMm?: number | null;
+      lowerDiameterMm?: number | null;
+    }> | null;
+  } | null;
+  gridSpacingOptions?: Array<{
+    label?: string | null;
+    spacingMm?: number | null;
+  }> | null;
+  co2?: {
+    enabled?: boolean | null;
+    tmtEmissionFactor?: number | null;
+    gfrpEmissionFactor?: number | null;
+    unit?: string | null;
+  } | null;
+};

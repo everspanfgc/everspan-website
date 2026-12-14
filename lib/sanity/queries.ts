@@ -95,3 +95,19 @@ export const resourcesQuery = groq`*[_type == "resource" && defined(file.asset)]
   },
   "coverImage": coverImage${imageProjection}
 }`;
+
+export const flooringCalculatorSettingsQuery = groq`*[_type == "flooringCalculatorSettings" && _id == "flooringCalculatorSettings"][0] {
+  tmt {
+    pricePerKg,
+    gstPercentage,
+    priceIncludesGst,
+    weightOverrides[]{diameterMm, weightKgPerMetre}
+  },
+  gfrp {
+    priceIncludesGst,
+    byDiameter[]{diameterMm, weightKgPerMetre, pricePerMetre, tensileLoadKN},
+    lowerDiameterMapping[]{selectedDiameterMm, lowerDiameterMm}
+  },
+  gridSpacingOptions[]{label, spacingMm},
+  co2 {enabled, tmtEmissionFactor, gfrpEmissionFactor, unit}
+}`;

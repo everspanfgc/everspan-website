@@ -14,7 +14,7 @@ const exportDirectory = path.resolve("out");
 const emptyCmsRouteSlug = "no-published-content";
 const client = createClient({ projectId, dataset, apiVersion, perspective: "published", useCdn: false });
 
-const [posts, applications, faqs, resources] = await Promise.all([
+const [posts, applications, faqs, resources, flooringSettings] = await Promise.all([
   client.fetch(`*[_type == "blogPost"]{
     _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref,
     excerpt, body, author, category, publishedAt
@@ -32,10 +32,85 @@ const [posts, applications, faqs, resources] = await Promise.all([
     "fileFilename": coalesce(file.asset->originalFilename, title + ".pdf"),
     "mimeType": file.asset->mimeType
   }`),
+  client.fetch(`*[_type == "flooringCalculatorSettings" && _id == "flooringCalculatorSettings"][0] {
+    _id,
+    tmt {pricePerKg, gstPercentage, priceIncludesGst, weightOverrides[]{diameterMm, weightKgPerMetre}},
+    gfrp {priceIncludesGst, byDiameter[]{diameterMm, weightKgPerMetre, pricePerMetre, tensileLoadKN}, lowerDiameterMapping[]{selectedDiameterMm, lowerDiameterMm}},
+    gridSpacingOptions[]{label, spacingMm},
+    co2 {enabled, tmtEmissionFactor, gfrpEmissionFactor, unit}
+  }`),
 ]);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+function validateFlooringSettings(settings) {
+  if (!settings) return;
+
+  assert(settings._id === "flooringCalculatorSettings",
+    "Flooring calculator settings must use the singleton document ID.");
+  assert(settings.tmt && Number.isFinite(settings.tmt.pricePerKg) && settings.tmt.pricePerKg >= 0,
+    "Flooring calculator settings require a non-negative TMT price per kg.");
+  assert(Number.isFinite(settings.tmt.gstPercentage) && settings.tmt.gstPercentage >= 0 && settings.tmt.gstPercentage <= 100,
+    "Flooring calculator settings require a GST percentage from 0 to 100.");
+  assert(typeof settings.tmt.priceIncludesGst === "boolean",
+    "Flooring calculator settings must specify whether the TMT price includes GST.");
+  assert(settings.gfrp && typeof settings.gfrp.priceIncludesGst === "boolean",
+    "Flooring calculator settings must specify whether GFRP prices include GST.");
+  assert(settings.gfrp.byDiameter == null || Array.isArray(settings.gfrp.byDiameter),
+    "GFRP settings by diameter must be an array.");
+  assert(settings.tmt.weightOverrides == null || Array.isArray(settings.tmt.weightOverrides),
+    "TMT weight overrides must be an array.");
+  assert(settings.gfrp.lowerDiameterMapping == null || Array.isArray(settings.gfrp.lowerDiameterMapping),
+    "Lower-diameter mapping must be an array.");
+
+  const supportedDiameters = new Set([6, 8, 10, 12, 14, 16, 20]);
+  const seenGfrpDiameters = new Set();
+  for (const value of settings.gfrp.byDiameter ?? []) {
+    assert(supportedDiameters.has(value.diameterMm), "GFRP settings contain an unsupported diameter.");
+    assert(!seenGfrpDiameters.has(value.diameterMm), `GFRP settings repeat ${value.diameterMm} mm.`);
+    seenGfrpDiameters.add(value.diameterMm);
+    for (const field of ["weightKgPerMetre", "pricePerMetre", "tensileLoadKN"]) {
+      assert(value[field] == null || (Number.isFinite(value[field]) && value[field] > 0),
+        `GFRP ${value.diameterMm} mm ${field} must be positive when provided.`);
+    }
+  }
+  const seenTmtOverrideDiameters = new Set();
+  for (const value of settings.tmt.weightOverrides ?? []) {
+    assert(supportedDiameters.has(value.diameterMm), "TMT weight overrides contain an unsupported diameter.");
+    assert(!seenTmtOverrideDiameters.has(value.diameterMm), `TMT weight overrides repeat ${value.diameterMm} mm.`);
+    seenTmtOverrideDiameters.add(value.diameterMm);
+    assert(value.weightKgPerMetre == null || (Number.isFinite(value.weightKgPerMetre) && value.weightKgPerMetre > 0),
+      `TMT ${value.diameterMm} mm weight override must be positive when provided.`);
+  }
+
+  const seenMappings = new Set();
+  for (const value of settings.gfrp.lowerDiameterMapping ?? []) {
+    assert(supportedDiameters.has(value.selectedDiameterMm), "Lower-diameter mapping contains an unsupported selected diameter.");
+    assert(!seenMappings.has(value.selectedDiameterMm), `Lower-diameter mapping repeats ${value.selectedDiameterMm} mm.`);
+    seenMappings.add(value.selectedDiameterMm);
+    assert(value.lowerDiameterMm == null
+      || (supportedDiameters.has(value.lowerDiameterMm) && value.lowerDiameterMm < value.selectedDiameterMm),
+    `Lower-diameter mapping for ${value.selectedDiameterMm} mm must be a smaller supported diameter.`);
+  }
+
+  assert(Array.isArray(settings.gridSpacingOptions) && settings.gridSpacingOptions.length > 0,
+    "Flooring calculator settings require at least one grid spacing option.");
+  for (const option of settings.gridSpacingOptions) {
+    assert(typeof option.label === "string" && option.label.trim().length > 0
+      && Number.isFinite(option.spacingMm) && option.spacingMm >= 25 && option.spacingMm <= 2000,
+    "Flooring calculator grid spacing options require a label and a spacing from 25 to 2,000 mm.");
+  }
+
+  if (settings.co2?.enabled) {
+    assert(Number.isFinite(settings.co2.tmtEmissionFactor) && settings.co2.tmtEmissionFactor >= 0
+      && Number.isFinite(settings.co2.gfrpEmissionFactor) && settings.co2.gfrpEmissionFactor >= 0,
+    "CO₂ display is enabled but one or more emission factors are missing or invalid.");
+    assert(["kgCO2ePerKg", "kgCO2ePerTonne"].includes(settings.co2.unit),
+      "CO₂ display is enabled with an unsupported emission-factor unit.");
+  }
+
 }
 
 function validateSlugs(documents, type) {
@@ -75,6 +150,7 @@ for (const resource of resources) {
   assert(!resource.publishedAt || /^\d{4}-\d{2}-\d{2}$/.test(resource.publishedAt),
     `Published resource "${resource._id}" has an invalid publication date.`);
 }
+validateFlooringSettings(flooringSettings);
 
 const blogSlugs = validateSlugs(posts, "blog post");
 const applicationSlugs = validateSlugs(applications, "application");
@@ -162,8 +238,13 @@ const blogListing = await readExport("/blogs/");
 const applicationListing = await readExport("/applications/");
 const faqListing = await readExport("/faqs/");
 const resourceListing = await readExport("/resources/");
+const gfrpCalculatorPage = await readExport("/products/gfrp-rebar/");
 await readExport("/about/");
 await readExport("/products/");
+assert(gfrpCalculatorPage.includes("CALCULATE YOUR SAVINGS"),
+  "The GFRP Rebar product page is missing the Flooring Cost & Savings Calculator.");
+assert(gfrpCalculatorPage.includes("Final reinforcement selection must be approved by a qualified structural engineer."),
+  "The flooring calculator is missing its required engineering disclaimer.");
 await assertExactCmsRouteDirectories("blogs", blogSlugs);
 await assertExactCmsRouteDirectories("applications", applicationSlugs);
 
@@ -281,6 +362,7 @@ if (manifestFileArgument) {
   await writeFile(manifestFile, manifestEntries.join("\n") + "\n", "utf8");
 }
 
+console.log(`FLOORING_SETTINGS_OK source=${flooringSettings ? "published" : "fallback"}`);
 console.log(`SANITY_EXPORT_OK blogPosts=${posts.length} applications=${applications.length} faqs=${faqs.length} resources=${resources.length}`);
 console.log(`PRODUCT_ROUTES_OK count=${productRoutes.length}`);
 console.log(`SITEMAP_OK cmsRoutes=${blogSlugs.length + applicationSlugs.length}`);

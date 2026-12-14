@@ -20,8 +20,24 @@ export default defineConfig({
             S.documentTypeListItem("faq").title("FAQs"),
             S.documentTypeListItem("application").title("Applications"),
             S.documentTypeListItem("resource").title("Resources"),
+            S.listItem()
+              .id("flooringCalculatorSettings")
+              .title("Flooring Calculator Settings")
+              .child(
+                S.document()
+                  .schemaType("flooringCalculatorSettings")
+                  .documentId("flooringCalculatorSettings"),
+              ),
           ]),
     }),
   ],
-  schema: { types: schemaTypes },
+  schema: {
+    types: schemaTypes,
+    templates: (templates) => templates.filter((template) => template.schemaType !== "flooringCalculatorSettings"),
+  },
+  document: {
+    actions: (actions, context) => context.schemaType === "flooringCalculatorSettings"
+      ? actions.filter(({ action }) => action !== "delete" && action !== "duplicate")
+      : actions,
+  },
 });

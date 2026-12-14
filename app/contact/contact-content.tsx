@@ -24,6 +24,8 @@ export function ContactFormWithQuery() {
   const initialMessage =
     requestedAction === "sample" && initialProduct
       ? `I would like to request a free sample of ${products[initialProduct]}. Please share the details and availability.`
+      : requestedAction === "quote" && initialProduct
+      ? `I would like to request a quotation for ${products[initialProduct]}. Please confirm current pricing and project requirements.`
       : "";
 
   return (

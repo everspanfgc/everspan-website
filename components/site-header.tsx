@@ -66,8 +66,8 @@ const companyLinks: ProductLink[] = [
 ];
 
 const calculatorLinks: ProductLink[] = [
-  { name: "GFRP Rebar", href: "/#calculator-rebar" },
-  { name: "Concrete Fiber", href: "/#calculator-fiber" },
+  { name: "Flooring Cost & Savings", href: "/products/gfrp-rebar/#calculator" },
+  { name: "Concrete Fiber", href: "/products/concrete-fibers/#calculator" },
 ];
 
 const tickerItems = [

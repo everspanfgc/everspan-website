@@ -9,6 +9,7 @@ import {
   ArrowUpRight,
   Bug,
   Cable,
+  Calculator,
   ChevronLeft,
   ChevronRight,
   Droplets,
@@ -31,8 +32,10 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { ImagePlaceholder } from "@/components/image-placeholder";
+import { FlooringCalculator } from "@/components/flooring-calculator";
 import { ProductCalculator } from "@/components/product-calculator";
 import { CALCULATOR_PRODUCTS, type ProductId } from "@/lib/product-calculators";
+import type { FlooringCalculatorSettings } from "@/lib/flooring-calculator";
 import { HomepageBlogHighlights, type HomepageBlogHighlight } from "@/components/homepage-blog-highlights";
 import { productDirectoryItems } from "@/lib/product-catalogue";
 
@@ -356,22 +359,32 @@ function ProductsSection() {
   );
 }
 
-function CalculatorSection() {
-  const [activeProductId, setActiveProductId] = useState<ProductId>("rebar");
-  const selectedProduct = CALCULATOR_PRODUCTS.find((product) => product.id === activeProductId) ?? CALCULATOR_PRODUCTS[0];
+type HomepageCalculatorId = ProductId | "flooring";
+
+function CalculatorSection({ settings }: { settings: FlooringCalculatorSettings }) {
+  const [activeCalculatorId, setActiveCalculatorId] = useState<HomepageCalculatorId>("rebar");
+  const selectedProduct = CALCULATOR_PRODUCTS.find((product) => product.id === activeCalculatorId);
   const productIcons = {
     rebar: ShieldCheck,
     fiber: Feather,
   } satisfies Record<ProductId, LucideIcon>;
+  const calculatorOptions = [
+    ...CALCULATOR_PRODUCTS.map((product) => ({
+      id: product.id,
+      name: product.name,
+      icon: productIcons[product.id],
+    })),
+    { id: "flooring" as const, name: "Flooring Cost & Savings", icon: Calculator },
+  ];
 
-  const isCalculatorProductId = (id: string): id is ProductId =>
-    CALCULATOR_PRODUCTS.some((product) => product.id === id);
+  const isCalculatorId = (id: string): id is HomepageCalculatorId =>
+    id === "flooring" || CALCULATOR_PRODUCTS.some((product) => product.id === id);
 
   useEffect(() => {
     const selectCalculatorFromHash = () => {
       const requestedId = window.location.hash.replace("#calculator-", "");
-      if (isCalculatorProductId(requestedId)) {
-        setActiveProductId(requestedId);
+      if (isCalculatorId(requestedId)) {
+        setActiveCalculatorId(requestedId);
       }
     };
 
@@ -387,38 +400,51 @@ function CalculatorSection() {
           <h2>Estimate Your Quantity. <span>Plan Your Budget</span></h2>
         </div>
 
-        <div className="calculator-product-picker" aria-label="Choose a product calculator">
-          <div className="calculator-picker-label">SELECT A PRODUCT</div>
+        <div className={`calculator-product-picker${activeCalculatorId === "flooring" ? " calculator-product-picker--flooring" : ""}`} aria-label="Choose a calculator">
+          <div className="calculator-picker-label">SELECT A CALCULATOR</div>
           <div className="calculator-product-options">
-            {CALCULATOR_PRODUCTS.map((product) => {
-              const Icon = productIcons[product.id];
+            {calculatorOptions.map(({ id, name, icon: Icon }) => {
               return (
-                <button id={`calculator-${product.id}`} key={product.id} type="button" className={`calculator-product-option${product.id === activeProductId ? " is-active" : ""}`} data-product={product.id} onClick={() => setActiveProductId(product.id)} aria-pressed={product.id === activeProductId}>
+                <button id={`calculator-${id}`} key={id} type="button" className={`calculator-product-option${id === activeCalculatorId ? " is-active" : ""}`} data-product={id} onClick={() => setActiveCalculatorId(id)} aria-pressed={id === activeCalculatorId}>
                   <span className="calculator-option-icon"><Icon size={20} /></span>
-                  <strong>{product.name}</strong>
+                  <strong>{name}</strong>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="calculator-workspace">
+        <div className={`calculator-workspace${activeCalculatorId === "flooring" ? " calculator-workspace--flooring" : ""}`}>
           <div className="calculator-active-tool">
-            <ProductCalculator key={selectedProduct.id} product={selectedProduct} />
+            {activeCalculatorId === "flooring"
+              ? <FlooringCalculator key="flooring" layout="split" settings={settings} />
+              : selectedProduct && <ProductCalculator key={selectedProduct.id} product={selectedProduct} />}
           </div>
         </div>
-        <p className="calculator-global-disclaimer">Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use.</p>
+        {activeCalculatorId !== "flooring" && (
+          <p className="calculator-global-disclaimer">
+            {activeCalculatorId === "rebar"
+              ? "Uses average GFRP and steel reference rates and includes 18% GST. The 6 mm steel weight is scaled from the 8 mm reference by diameter squared. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Not a quotation or engineering advice; this material comparison does not establish structural equivalence."
+              : "Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use."}
+          </p>
+        )}
       </div>
     </section>
   );
 }
 
-export default function HomePage({ blogHighlights }: { blogHighlights: HomepageBlogHighlight[] }) {
+export default function HomePage({
+  blogHighlights,
+  flooringCalculatorSettings,
+}: {
+  blogHighlights: HomepageBlogHighlight[];
+  flooringCalculatorSettings: FlooringCalculatorSettings;
+}) {
   return (
     <main id="home">
       <HeroSection />
       <ProductsSection />
-      <CalculatorSection />
+      <CalculatorSection settings={flooringCalculatorSettings} />
 
 
       <section className="section about-section" id="about">

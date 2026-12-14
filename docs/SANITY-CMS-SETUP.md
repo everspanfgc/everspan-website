@@ -19,7 +19,7 @@ The project ID and dataset are public identifiers, not credentials. The public w
 
 Use Node.js 20.9+ (Node 22 LTS recommended for a new setup). Install dependencies with `npm install`, then run the website with `npm run dev` (usually `localhost:3000`). Run Sanity Studio in a separate terminal with `npm run studio` (usually `localhost:3333`). Studio sign-in uses Sanity's own authentication.
 
-The Studio provides four sections: Blog Posts, FAQs, Applications, and Resources. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it. Resources require a title, PDF upload, category, and display order. Their short description and cover image are optional; publication date is populated by default and can be changed.
+The Studio provides Blog Posts, FAQs, Applications, Resources, and a fixed-ID **Flooring Calculator Settings** singleton. Edit the existing singleton rather than creating another settings document. Its TMT price of INR 73/kg and 18% GST are starting defaults; verify the current rate before publishing. TMT weights are editable and seeded from the supplied reference image, with 14 mm derived from its D² ÷ 162 formula because that diameter is not listed. Shinestar GFRP weights and GST-inclusive prices are seeded from the supplied price list dated 1 April 2026; verify current prices before publishing. Tensile-load values are intentionally blank because the supplied price list does not provide them. CO₂ estimates are disabled and no emission factors are pre-populated. Sanity's built-in draft/published workflow controls public visibility; save a draft to keep it private, and choose Publish to expose it. Resources require a title, PDF upload, category, and display order. Their short description and cover image are optional; publication date is populated by default and can be changed.
 
 ## Publish the Studio
 
@@ -32,7 +32,7 @@ Studio deployment is separate from website hosting and does not change `everspan
 
 ## Static website build and publishing
 
-The Next.js frontend is configured for static export. Run `npm run build`; Next.js fetches published content from Sanity and writes the site to `out/`. The export includes published blog and application detail pages for the slugs returned by the existing Sanity queries, CMS listings, homepage blog highlights, FAQs, the Resources PDF grid, and generated sitemap and robots files. Sanity images and resource files use direct CDN URLs, and Next.js image optimization is disabled so image requests do not depend on a Next.js server.
+The Next.js frontend is configured for static export. Run `npm run build`; Next.js fetches published content and flooring calculator settings from Sanity and writes the site to `out/`. The export includes published blog and application detail pages for the slugs returned by the existing Sanity queries, CMS listings, homepage blog highlights, FAQs, the Resources PDF grid, and generated sitemap and robots files. Sanity images and resource files use direct CDN URLs, and Next.js image optimization is disabled so image requests do not depend on a Next.js server.
 
 The static website does not have runtime API routes, on-demand revalidation, or a persistent Next.js server. A published, edited, unpublished, or deleted Sanity document is reflected on the website only after a fresh successful build and deployment. The Sanity publishing workflow rebuilds and validates the export before any upload. It checks every published CMS document, generated listing and detail page, sitemap entry, product route, required local asset, and internal HTML link. A Sanity query failure, incomplete published document, missing page, or stale CMS sitemap route fails the build before deployment.
 
@@ -79,10 +79,10 @@ In the Sanity project, open **Manage → API → Webhooks → Create webhook** a
 | Header `Authorization` | Enter the literal `Bearer`, one space, then paste the fine-grained token directly into Sanity |
 | Header `Accept` | `application/vnd.github+json` |
 | Header `X-GitHub-Api-Version` | `2022-11-28` |
-| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource"]` |
+| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource", "flooringCalculatorSettings"]` |
 | Projection (GROQ) | See below |
 
-Enter the token directly into the Sanity webhook's `Authorization` header value. Sanity sends webhook projections as JSON with `Content-Type: application/json`; do not configure a form-encoded body. The project schema type names are `blogPost`, `faq`, `application`, and `resource`.
+Enter the token directly into the Sanity webhook's `Authorization` header value. Sanity sends webhook projections as JSON with `Content-Type: application/json`; do not configure a form-encoded body. The project schema type names are `blogPost`, `faq`, `application`, `resource`, and `flooringCalculatorSettings`. If the webhook already exists, manually update its Filter (GROQ) field to include `flooringCalculatorSettings`; editing this repository does not modify the external webhook.
 
 Use this projection:
 

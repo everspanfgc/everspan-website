@@ -3,9 +3,9 @@ import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/json-ld";
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
-import { ProductCalculator } from "@/components/product-calculator";
+import { FlooringCalculator } from "@/components/flooring-calculator";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { REBAR_CALCULATOR } from "@/lib/product-calculators";
+import { getFlooringCalculatorSettings } from "@/lib/sanity/content";
 import { siteConfig } from "@/lib/site-data";
 import { siteUrl } from "@/lib/sanity/config";
 import { createPageMetadata } from "@/lib/seo";
@@ -49,7 +49,8 @@ const applications = [
   "Marine structures",
 ];
 
-export default function GfrpRebarPage() {
+export default async function GfrpRebarPage() {
+  const flooringCalculatorSettings = await getFlooringCalculatorSettings();
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -213,14 +214,14 @@ export default function GfrpRebarPage() {
         <div className="container calculator-section-inner">
           <div className="calculator-section-intro">
             <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
-            <h2 id="gfrp-calculator-heading">GFRP Rebar <span>calculator.</span></h2>
-            <p>Enter the bar diameter, length and quantity to view an illustrative total length.</p>
+            <h2 id="gfrp-calculator-heading">Flooring Cost &amp; <span>Savings Calculator.</span></h2>
+            <p>Compare indicative TMT and GFRP material costs for a flooring grid using your project area or dimensions, grid spacing and selected rebar diameter.</p>
           </div>
           <div className="gfrp-calculator-wrap">
-            <ProductCalculator product={REBAR_CALCULATOR} />
+            <FlooringCalculator settings={flooringCalculatorSettings} />
           </div>
           <p className="calculator-global-disclaimer">
-            <strong>Preview disclaimer:</strong> This calculation multiplies the entered bar length by the number of bars. Any displayed cost comparison uses illustrative demo rates only; it is not a quote or approved savings estimate. The calculator is not engineering advice; confirm specifications and quantities with the project design and product guidance.
+            Calculator estimates are indicative only and depend on the published settings. Shinestar weights and GST-inclusive prices start from the supplied 1 April 2026 price list and must be verified before publishing. Tensile capacities and CO₂ factors remain unavailable until approved values are configured. The lower-diameter comparison is an indicative cost comparison, not structural equivalence or engineering approval.
           </p>
         </div>
       </section>
