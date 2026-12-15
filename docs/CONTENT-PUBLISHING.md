@@ -2,7 +2,7 @@
 
 The website is a Next.js static export hosted on the existing Hosting.com account. Sanity publication is reflected on `https://everspan.in` after the workflow builds and validates the export. There is no runtime CMS fetch or on-demand revalidation.
 
-Supported Sanity document types are `blogPost`, `faq`, `application`, `resource`, and the singleton `flooringCalculatorSettings`. The flooring settings are fetched at build time for the calculator on the GFRP Rebar product page; missing settings use fallback values, including Shinestar weights and GST-inclusive prices from the supplied price list dated 1 April 2026. Verify current prices before publishing. Values left blank in a published settings document, including tensile capacities and unconfigured CO₂ factors, remain unavailable rather than being inferred. Resources have a required PDF and title, a category, display order, optional short description and cover image, and an optional publication date. Create them from **Resources** in the same Sanity Studio used for posts and applications. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator independently checks settings, CMS documents, PDF file type, generated pages and actual Sanity PDF download URLs, exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
+Supported Sanity document types are `blogPost`, `faq`, `application`, `resource`, and the singleton `rebarCalculatorSettings`. Resources have a required PDF and title, a category, display order, optional short description and cover image, and an optional publication date. Create them from **Resources** in the same Sanity Studio used for posts and applications. The rebar calculator singleton provides editable rates, weights, GST treatment, grid options, tensile-load capacity, and verified CO₂ factors. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator checks CMS documents, PDF file type, published calculator settings when present, generated pages and actual Sanity PDF download URLs, exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
 
 ## One-time setup
 
@@ -41,7 +41,7 @@ In the Sanity project, open **Manage → API → Webhooks → Create webhook**:
 | `Authorization` header | Enter the literal `Bearer`, one space, then paste the fine-grained token directly into Sanity |
 | `Accept` header | `application/vnd.github+json` |
 | `X-GitHub-Api-Version` header | `2022-11-28` |
-| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource", "flooringCalculatorSettings"]` |
+| Filter (GROQ) | `coalesce(after()._type, before()._type) in ["blogPost", "faq", "application", "resource", "rebarCalculatorSettings"]` |
 
 Set the projection to:
 
@@ -61,7 +61,7 @@ Draft and version events stay disabled. Sanity's default webhook behavior ignore
 
 ## Ongoing publishing
 
-Once the webhook is enabled with the filter above, publish a supported post, FAQ, application, resource, or flooring settings document in Sanity Studio; the webhook dispatches the `sanity-publish` repository event and GitHub builds from `main`. The checked-in workflows currently have `repository_dispatch` and `workflow_dispatch` triggers only; none has a `push` trigger. A regular push to `main` does not deploy production. Manual workflow runs default to staging. Production can also be chosen manually, but should only be used intentionally.
+Once the webhook is enabled with the filter above, publish a supported post, FAQ, application, resource, or rebar calculator settings document in Sanity Studio; the webhook dispatches the `sanity-publish` repository event and GitHub builds from `main`. The checked-in workflows currently have `repository_dispatch` and `workflow_dispatch` triggers only; none has a `push` trigger. A regular push to `main` does not deploy production. Manual workflow runs default to staging. Production can also be chosen manually, but should only be used intentionally.
 
 The filter shown here is a required **manual update in Sanity** for an existing webhook. Repository documentation and code cannot change that external configuration, and this work does not claim that the Sanity webhook has been edited or verified.
 

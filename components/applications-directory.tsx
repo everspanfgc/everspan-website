@@ -7,15 +7,7 @@ import type { ApplicationDocument } from "@/lib/sanity/types";
 
 export function ApplicationsDirectory({ applications }: { applications: ApplicationDocument[] }) {
   return (
-    <section className="container applications-directory" aria-label="Application examples">
-      <div className="applications-directory-header">
-        <div>
-          <p className="eyebrow eyebrow--blue">PROJECT GALLERY</p>
-          <h2>Application examples</h2>
-        </div>
-        <p>Explore project applications shared by Everspan. Project details are shown only when provided.</p>
-      </div>
-
+    <section className="container applications-directory" aria-label="GFRP and FRP applications">
       {applications.length ? (
         <div className="applications-directory-grid">
           {applications.map((application, index) => (
@@ -74,8 +66,8 @@ export function ApplicationsDirectory({ applications }: { applications: Applicat
       ) : (
         <div className="applications-empty-state">
           <span aria-hidden="true"><Ruler size={24} /></span>
-          <h3>Project gallery coming soon</h3>
-          <p>Approved project photographs and details will appear here when published.</p>
+          <h3>Application details coming soon</h3>
+          <p>Approved application photographs and details will appear here when published.</p>
         </div>
       )}
 

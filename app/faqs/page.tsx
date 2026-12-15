@@ -30,7 +30,11 @@ export default async function FaqsPage() {
       groupedFaqs.set(category, { category, id: categoryId(category), questions: [item] });
     }
   });
-  const groups = [...groupedFaqs.values()];
+  const groups = [...groupedFaqs.values()].sort((a, b) => {
+    if (a.category === "General") return -1;
+    if (b.category === "General") return 1;
+    return 0;
+  });
 
   return (
     <main className="product-faq-page">

@@ -3,12 +3,13 @@ import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/json-ld";
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
-import { FlooringCalculator } from "@/components/flooring-calculator";
+import { ProductCalculator } from "@/components/product-calculator";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
-import { getFlooringCalculatorSettings } from "@/lib/sanity/content";
 import { siteConfig } from "@/lib/site-data";
 import { siteUrl } from "@/lib/sanity/config";
+import { getRebarCalculatorSettings } from "@/lib/sanity/content";
 import { createPageMetadata } from "@/lib/seo";
+import { REBAR_CALCULATOR } from "@/lib/product-calculators";
 
 export const metadata = createPageMetadata({
   title: "GFRP Rebar in India",
@@ -50,7 +51,7 @@ const applications = [
 ];
 
 export default async function GfrpRebarPage() {
-  const flooringCalculatorSettings = await getFlooringCalculatorSettings();
+  const rebarSettings = await getRebarCalculatorSettings();
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -214,14 +215,14 @@ export default async function GfrpRebarPage() {
         <div className="container calculator-section-inner">
           <div className="calculator-section-intro">
             <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
-            <h2 id="gfrp-calculator-heading">Flooring Cost &amp; <span>Savings Calculator.</span></h2>
-            <p>Compare indicative TMT and GFRP material costs for a flooring grid using your project area or dimensions, grid spacing and selected rebar diameter.</p>
+            <h2 id="gfrp-calculator-heading">GFRP Rebar <span>Calculator.</span></h2>
+            <p>Estimate rebar quantities and compare indicative GFRP and steel material costs using project area, grid spacing and bar diameter.</p>
           </div>
           <div className="gfrp-calculator-wrap">
-            <FlooringCalculator settings={flooringCalculatorSettings} />
+            <ProductCalculator product={REBAR_CALCULATOR} rebarSettings={rebarSettings} />
           </div>
           <p className="calculator-global-disclaimer">
-            Calculator estimates are indicative only and depend on the published settings. Shinestar weights and GST-inclusive prices start from the supplied 1 April 2026 price list and must be verified before publishing. Tensile capacities and CO₂ factors remain unavailable until approved values are configured. The lower-diameter comparison is an indicative cost comparison, not structural equivalence or engineering approval.
+            Uses administrator-configured reference rates, weights and GST treatment. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Estimates are not a quotation or engineering advice and do not establish structural equivalence.
           </p>
         </div>
       </section>

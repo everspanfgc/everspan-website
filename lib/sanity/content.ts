@@ -5,18 +5,14 @@ import {
   blogPostBySlugQuery,
   blogPostsQuery,
   faqsQuery,
-  flooringCalculatorSettingsQuery,
+  rebarCalculatorSettingsQuery,
   resourcesQuery,
 } from "@/lib/sanity/queries";
-import {
-  normalizeFlooringCalculatorSettings,
-  type FlooringCalculatorSettings,
-} from "@/lib/flooring-calculator";
 import type {
   ApplicationDocument,
   BlogPostDocument,
   FaqDocument,
-  FlooringCalculatorSettingsDocument,
+  RebarCalculatorSettings,
   ResourceDocument,
 } from "@/lib/sanity/types";
 
@@ -47,7 +43,6 @@ export function getResources() {
   return sanityFetch<ResourceDocument[]>(resourcesQuery);
 }
 
-export async function getFlooringCalculatorSettings(): Promise<FlooringCalculatorSettings> {
-  const document = await sanityFetch<FlooringCalculatorSettingsDocument | null>(flooringCalculatorSettingsQuery);
-  return normalizeFlooringCalculatorSettings(document);
+export function getRebarCalculatorSettings() {
+  return sanityFetch<RebarCalculatorSettings | null>(rebarCalculatorSettingsQuery);
 }

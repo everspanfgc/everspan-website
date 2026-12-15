@@ -61,12 +61,12 @@ const productGroups: ProductGroup[] = [
 const companyLinks: ProductLink[] = [
   { name: "About Us", href: "/about/" },
   { name: "Resources", href: "/resources/" },
-  { name: "Blogs", href: "/blogs" },
-  { name: "FAQs", href: "/faqs" },
+  { name: "Blogs", href: "/blogs/" },
+  { name: "FAQs", href: "/faqs/" },
 ];
 
 const calculatorLinks: ProductLink[] = [
-  { name: "Flooring Cost & Savings", href: "/products/gfrp-rebar/#calculator" },
+  { name: "GFRP Rebar", href: "/products/gfrp-rebar/#calculator" },
   { name: "Concrete Fiber", href: "/products/concrete-fibers/#calculator" },
 ];
 
@@ -83,10 +83,10 @@ function DropdownLinkList({ items, close }: { items: ProductLink[]; close: () =>
   return (
     <div className="es-dropdown-link-list">
       {items.map((item) => (
-        <Link href={item.href} key={item.name} onClick={close} className="es-dropdown-link">
+        <a href={item.href} key={item.name} onClick={close} className="es-dropdown-link">
           <span>{item.name}</span>
           <ArrowRight size={14} aria-hidden="true" />
-        </Link>
+        </a>
       ))}
     </div>
   );
@@ -220,10 +220,10 @@ export function SiteHeader() {
                       <div className="es-product-menu-group" key={group.title}>
                         <p className="es-product-menu-heading">{group.title}</p>
                         {group.items.map((item) => (
-                          <Link href={item.href} key={item.name} className="es-dropdown-link" onClick={closeMenus}>
+                          <a href={item.href} key={item.name} className="es-dropdown-link" onClick={closeMenus}>
                             <span>{item.name}</span>
                             <ArrowRight size={13} aria-hidden="true" />
-                          </Link>
+                          </a>
                         ))}
                       </div>
                     ))}
@@ -240,12 +240,12 @@ export function SiteHeader() {
                   <DropdownLinkList items={calculatorLinks} close={closeMenus} />
                 </div>
               </div>
-              <Link href="/contact/" className="es-nav-label" onClick={closeMenus}>Contact Us</Link>
+              <a href="/contact/" className="es-nav-label" onClick={closeMenus}>Contact Us</a>
 
               <button type="button" className={`es-search-button${searchOpen ? " is-active" : ""}`} aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
                 {searchOpen ? <X size={19} /> : <Search size={20} />}
               </button>
-              <Link href="/contact/" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></Link>
+              <a href="/contact/" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
               <a href="/catalogue/Everspan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
                 <Download size={16} aria-hidden="true" /><span>Download Catalogue</span>
               </a>
@@ -279,7 +279,7 @@ export function SiteHeader() {
               {productGroups.map((group) => (
                 <div className="es-mobile-product-group" key={group.title}>
                   <span>{group.title}</span>
-                  {group.items.map((item) => <Link href={item.href} key={item.name} onClick={closeMenus}>{item.name}</Link>)}
+                  {group.items.map((item) => <a href={item.href} key={item.name} onClick={closeMenus}>{item.name}</a>)}
                 </div>
               ))}
             </details>
@@ -288,7 +288,7 @@ export function SiteHeader() {
               <summary>Calculators <ChevronDown size={16} /></summary>
               <DropdownLinkList items={calculatorLinks} close={closeMenus} />
             </details>
-            <Link className="es-mobile-direct-link" href="/contact/" onClick={closeMenus}>Contact Us</Link>
+            <a className="es-mobile-direct-link" href="/contact/" onClick={closeMenus}>Contact Us</a>
             <a href="/contact/" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
             <a href="/catalogue/Everspan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
               Download Catalogue <Download size={16} />

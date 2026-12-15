@@ -21,23 +21,15 @@ export default defineConfig({
             S.documentTypeListItem("application").title("Applications"),
             S.documentTypeListItem("resource").title("Resources"),
             S.listItem()
-              .id("flooringCalculatorSettings")
-              .title("Flooring Calculator Settings")
+              .id("rebarCalculatorSettings")
+              .title("Rebar Calculator Settings")
               .child(
                 S.document()
-                  .schemaType("flooringCalculatorSettings")
-                  .documentId("flooringCalculatorSettings"),
+                  .schemaType("rebarCalculatorSettings")
+                  .documentId("rebarCalculatorSettings"),
               ),
           ]),
     }),
   ],
-  schema: {
-    types: schemaTypes,
-    templates: (templates) => templates.filter((template) => template.schemaType !== "flooringCalculatorSettings"),
-  },
-  document: {
-    actions: (actions, context) => context.schemaType === "flooringCalculatorSettings"
-      ? actions.filter(({ action }) => action !== "delete" && action !== "duplicate")
-      : actions,
-  },
+  schema: { types: schemaTypes },
 });

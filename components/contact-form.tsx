@@ -24,13 +24,10 @@ type SubmissionStatus = {
 
 type ContactFormProps = {
   initialProduct?: string;
-  initialMessage?: string;
-  initialRequestType?: string;
 };
 
-export function ContactForm({ initialProduct = "", initialMessage = "" }: ContactFormProps) {
+export function ContactForm({ initialProduct = "" }: ContactFormProps) {
   const [product, setProduct] = useState(initialProduct);
-  const [message, setMessage] = useState(initialMessage);
   const [status, setStatus] = useState<SubmissionStatus>({ kind: "idle", message: "" });
   const isSubmitting = useRef(false);
 
@@ -125,15 +122,11 @@ export function ContactForm({ initialProduct = "", initialMessage = "" }: Contac
           <input name="city" type="text" autoComplete="address-level2" placeholder="Your city" maxLength={100} required />
         </label>
         <label className="contact-form-field">
-          <span>Product <small>(optional)</small></span>
+          <span>Product</span>
           <select name="product" value={product} onChange={(event) => setProduct(event.target.value)}>
             <option value="">Select a product</option>
             {productOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select>
-        </label>
-        <label className="contact-form-field contact-form-field--wide">
-          <span>Tell us about your project <small>(optional)</small></span>
-          <textarea name="message" value={message} onChange={(event) => setMessage(event.target.value)} rows={5} maxLength={5000} placeholder="Share your project requirements..." />
         </label>
       </div>
       <p

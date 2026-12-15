@@ -17,6 +17,7 @@ import {
   type RebarComparisonDelta,
   type CalculatorResult,
 } from "@/lib/product-calculators";
+import type { RebarCalculatorSettings } from "@/lib/sanity/types";
 import { siteConfig } from "@/lib/site-data";
 
 const formatQuantity = (value: number) => new Intl.NumberFormat("en-IN", {
@@ -45,18 +46,28 @@ function createWhatsAppMessage(product: CalculatorProduct, result: CalculatorRes
     ? ` Illustrative estimate: ${formatINR(result.cost)}. Illustrative comparison against ${result.referenceName}: ${formatINR(result.referenceCost)}. Indicative difference: ${result.savings}% (${result.savingsAmount >= 0 ? "indicative savings" : "indicative extra cost"}: ${formatINR(Math.abs(result.savingsAmount))}).`
     : "";
   const resultDetails = result.rebarComparison
-    ? `Estimated running length: ${formatQuantity(result.amount)} m. At ${result.rebarComparison.diameterMm} mm, estimated GFRP total: ${formatINR(result.rebarComparison.gfrp.totalIncludingGst)}; conventional steel total: ${formatINR(result.rebarComparison.steel.totalIncludingGst)}. Estimated material cost difference: ${formatCostDifference(result.rebarComparison.costSavings)}. Estimated weight reduction: ${formatWeight(result.rebarComparison.weightReduction.amount)} kg (${formatPercentage(result.rebarComparison.weightReduction.percentage)}).`
+    ? `Estimated running length: ${formatQuantity(result.amount)} m. At ${result.rebarComparison.diameterMm} mm, estimated GFRP total: ${formatINR(result.rebarComparison.gfrp.totalIncludingGst)}; conventional steel total: ${formatINR(result.rebarComparison.steel.totalIncludingGst)}. Estimated material cost difference: ${formatCostDifference(result.rebarComparison.costSavings)}. Estimated weight reduction: ${formatWeight(result.rebarComparison.weightReduction.amount)} kg (${formatPercentage(result.rebarComparison.weightReduction.percentage)}).${result.rebarComparison.tensileLoadKN ? ` Configured GFRP tensile load reference: ${result.rebarComparison.tensileLoadKN} kN per bar.` : ""}${result.rebarComparison.co2 ? ` CO₂e estimate: GFRP ${formatWeight(result.rebarComparison.co2.gfrpKg)} kg; TMT ${formatWeight(result.rebarComparison.co2.steelKg)} kg.` : ""}`
     : `Illustrative calculated requirement: ${formatQuantity(result.amount)} ${result.unit}.${fiberComparisonDetails}`;
 
   return `Hi Everspan, I used the ${product.name} calculator on your website. Inputs: ${result.inputSummary}. ${resultDetails} Please confirm current pricing, specifications, dosage and project requirements.`;
 }
 
-export function ProductCalculator({ product }: { product: CalculatorProduct }) {
+export function ProductCalculator({
+  product,
+  rebarSettings,
+}: {
+  product: CalculatorProduct;
+  rebarSettings?: RebarCalculatorSettings | null;
+}) {
   const [plotArea, setPlotArea] = useState("10000");
   const [plotAreaUnit, setPlotAreaUnit] = useState<"sqft" | "sqm">("sqft");
-  const [gridSpacingMm, setGridSpacingMm] = useState("150");
-  const [rebarDiameterMm, setRebarDiameterMm] = useState<6 | 8>(8);
-  const [fiberType, setFiberType] = useState<"glass" | "pp">("glass");
+  const [gridSpacingMm, setGridSpacingMm] = useState(() => String(rebarSettings?.gridSpacingOptions[0]?.spacingMm ?? ""));
+  const [rebarDiameterMm, setRebarDiameterMm] = useState(() => String(
+    rebarSettings?.diameters?.find((item) => item.diameterMm === 8)?.diameterMm
+      ?? rebarSettings?.diameters?.[0]?.diameterMm
+      ?? "",
+  ));
+  const fiberType = "glass";
   const [dosage, setDosage] = useState("");
   const [volume, setVolume] = useState("");
   const [result, setResult] = useState<CalculatorResult | null>(null);
@@ -78,7 +89,7 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
           plotArea: Number(plotArea),
           plotAreaUnit,
           gridSpacingMm: Number(gridSpacingMm),
-          diameterMm: rebarDiameterMm,
+          diameterMm: Number(rebarDiameterMm),
         };
         break;
       case "fiber":
@@ -86,7 +97,7 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
         break;
     }
 
-    const outcome = calculateProductQuantity(input);
+    const outcome = calculateProductQuantity(input, rebarSettings);
     if (!outcome.success) {
       setResult(null);
       setCalculationError(outcome.error);
@@ -106,6 +117,22 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
   const contactHref = `/contact?product=${product.id}&request=sample`;
   const contactLabel = "Request a free sample";
 
+  if (product.id === "rebar" && !rebarSettings) {
+    return (
+      <div className="calculator-settings-missing" role="status">
+        Rebar calculator settings have not been published in Sanity yet. The calculator will be available after an administrator publishes its settings.
+      </div>
+    );
+  }
+
+  if (product.id === "rebar" && rebarSettings && (!rebarSettings.diameters.length || !rebarSettings.gridSpacingOptions.length)) {
+    return (
+      <div className="calculator-settings-missing" role="alert">
+        Rebar calculator settings need at least one diameter and grid spacing option in Sanity.
+      </div>
+    );
+  }
+
   return (
     <div className="calculator-preview">
       <div className="calculator-preview-head">
@@ -119,7 +146,7 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
 
       <div className={`calculator-layout${product.id === "rebar" ? " calculator-layout--rebar" : ""}`}>
         <form onSubmit={calculate} className={`calculator-form${product.id === "rebar" ? " calculator-form--rebar" : ""}`}>
-          {product.id === "rebar" && (
+          {product.id === "rebar" && rebarSettings && (
             <>
               <div className="calculator-input-group">
                 <label htmlFor="rebar-area">Plot area</label>
@@ -133,16 +160,21 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
               </div>
               <div className="calculator-input-group">
                 <label htmlFor="rebar-spacing">Grid spacing (mm)</label>
-                <input id="rebar-spacing" type="number" min="25" max="2000" step="1" required value={gridSpacingMm} onChange={(event) => { setGridSpacingMm(event.target.value); clearCalculation(); }} />
+                <select id="rebar-spacing" required value={gridSpacingMm} onChange={(event) => { setGridSpacingMm(event.target.value); clearCalculation(); }}>
+                  {rebarSettings.gridSpacingOptions.map((option) => (
+                    <option key={`${option.label}-${option.spacingMm}`} value={option.spacingMm}>{option.label}</option>
+                  ))}
+                </select>
               </div>
               <div className="calculator-input-group">
                 <label htmlFor="rebar-diameter">Bar diameter</label>
-                <select id="rebar-diameter" value={rebarDiameterMm} onChange={(event) => { setRebarDiameterMm(event.target.value === "6" ? 6 : 8); clearCalculation(); }}>
-                  <option value={6}>6 mm</option>
-                  <option value={8}>8 mm</option>
+                <select id="rebar-diameter" required value={rebarDiameterMm} onChange={(event) => { setRebarDiameterMm(event.target.value); clearCalculation(); }}>
+                  {rebarSettings.diameters.map((item) => (
+                    <option key={item.diameterMm} value={item.diameterMm}>{item.diameterMm} mm</option>
+                  ))}
                 </select>
               </div>
-              <p className="calculator-input-note">Uses average reference rates. Assumes equal spacing both ways and one layer; excludes wastage, laps and cutting allowance.</p>
+              <p className="calculator-input-note">Uses administrator-configured reference rates and weights. Assumes equal spacing both ways and one layer; excludes wastage, laps and cutting allowance.</p>
             </>
           )}
 
@@ -150,9 +182,8 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
             <>
               <div className="calculator-input-group">
                 <label htmlFor="fiber-type">Fibre type</label>
-                <select id="fiber-type" value={fiberType} onChange={(event) => { setFiberType(event.target.value as "glass" | "pp"); clearCalculation(); }}>
+                <select id="fiber-type" value={fiberType} onChange={clearCalculation}>
                   <option value="glass">AR glass fibre</option>
-                  <option value="pp">Polypropylene fibre</option>
                 </select>
               </div>
               <div className="calculator-input-group">
@@ -186,13 +217,27 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
                     <div>
                       <span>Estimated material cost reduction</span>
                       <strong>{formatCostDifference(result.rebarComparison.costSavings)}</strong>
-                      <small>GFRP vs steel · includes GST</small>
+                      <small>GFRP vs TMT · GST treatment from settings</small>
                     </div>
                     <div>
                       <span>Estimated weight reduction</span>
                       <strong>{formatWeight(result.rebarComparison.weightReduction.amount)} kg ({formatPercentage(result.rebarComparison.weightReduction.percentage)})</strong>
                       <small>Same diameter and running length</small>
                     </div>
+                    {result.rebarComparison.tensileLoadKN ? (
+                      <div>
+                        <span>Configured tensile load reference</span>
+                        <strong>{formatWeight(result.rebarComparison.tensileLoadKN)} kN</strong>
+                        <small>Per bar; confirm with the project engineer</small>
+                      </div>
+                    ) : null}
+                    {result.rebarComparison.co2 ? (
+                      <div>
+                        <span>Verified CO₂e estimate</span>
+                        <strong>{formatWeight(result.rebarComparison.co2.differenceKg)} kg difference</strong>
+                        <small>GFRP {formatWeight(result.rebarComparison.co2.gfrpKg)} kg · TMT {formatWeight(result.rebarComparison.co2.steelKg)} kg</small>
+                      </div>
+                    ) : null}
                   </div>
                 </>
               ) : (
@@ -237,7 +282,7 @@ export function ProductCalculator({ product }: { product: CalculatorProduct }) {
             </div>
           ) : (
             <div className="calculator-empty-state">
-              <span>{product.id === "rebar" ? "Enter the plot area, grid spacing and bar diameter to compare average GFRP and steel estimates." : "Enter project details and calculate to see your estimate."}</span>
+              <span>{product.id === "rebar" ? "Enter the plot area, grid spacing and bar diameter to compare administrator-configured GFRP and TMT estimates." : "Enter project details and calculate to see your estimate."}</span>
             </div>
           )}
         </div>

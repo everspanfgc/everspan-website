@@ -4,7 +4,6 @@ const imageProjection = `{
   "assetId": asset._ref,
   "alt": coalesce(alt, "")
 }`;
-
 export const applicationsQuery = groq`*[_type == "application" && defined(slug.current) && defined(coverImage.asset)] | order(displayOrder asc, _createdAt desc) {
   _id,
   title,
@@ -96,18 +95,12 @@ export const resourcesQuery = groq`*[_type == "resource" && defined(file.asset)]
   "coverImage": coverImage${imageProjection}
 }`;
 
-export const flooringCalculatorSettingsQuery = groq`*[_type == "flooringCalculatorSettings" && _id == "flooringCalculatorSettings"][0] {
-  tmt {
-    pricePerKg,
-    gstPercentage,
-    priceIncludesGst,
-    weightOverrides[]{diameterMm, weightKgPerMetre}
-  },
-  gfrp {
-    priceIncludesGst,
-    byDiameter[]{diameterMm, weightKgPerMetre, pricePerMetre, tensileLoadKN},
-    lowerDiameterMapping[]{selectedDiameterMm, lowerDiameterMm}
-  },
+export const rebarCalculatorSettingsQuery = groq`*[_type == "rebarCalculatorSettings" && _id == "rebarCalculatorSettings"][0] {
+  tmtRatePerKg,
+  tmtPriceIncludesGst,
+  gfrpPriceIncludesGst,
+  gstPercentage,
+  diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tensileLoadKN},
   gridSpacingOptions[]{label, spacingMm},
-  co2 {enabled, tmtEmissionFactor, gfrpEmissionFactor, unit}
+  co2 {verified, tmtEmissionFactor, gfrpEmissionFactor, unit}
 }`;

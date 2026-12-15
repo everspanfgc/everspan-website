@@ -65,15 +65,15 @@ The homepage source currently contains:
 
 1. Hero with an automatically advancing five-slide product spotlight, supplied local images, changing headline/benefits, manual controls, and reduced-motion handling.
 2. A four-card-at-a-time product portfolio slider populated from all 15 current product routes.
-3. GFRP Rebar area/grid-spacing/diameter comparison and Concrete Fiber quantity calculator. Rebar shows one average GFRP reference estimate versus one average steel estimate for the selected 6 mm or 8 mm diameter, with 18% GST and estimated cost/weight differences. The 6 mm steel weight is scaled from the 8 mm reference by diameter squared. These are arithmetic reference estimates, not verified market savings, quotations, or structural-equivalence recommendations. Fiber rates remain illustrative demo values. Both calculators are not engineering advice.
+3. GFRP Rebar area/grid-spacing/diameter comparison and Concrete Fiber quantity calculator. Rebar rates, GST, weights, diameter options, and grid spacing are loaded from the published Sanity Rebar Calculator Settings singleton; without it, the calculator explains that settings must be published. Seeded values are provisional and unverified. Tensile capacity is shown only when configured, and CO₂ estimates only when both factors are marked verified. These are arithmetic estimates, not quotations or engineering advice, and do not establish structural equivalence. Fiber rates remain illustrative demo values.
 4. About section using the supplied "Same Structure, 15 Years Later" image and user-provided copy.
-5. Insights preview populated from up to three published Sanity blog posts at build time.
+5. Blogs preview populated with up to four published Sanity blog posts at build time; it remains empty until posts are published.
 
 Product tiles still use replaceable image placeholders. No ecommerce flow is implemented.
 
 The header currently includes a promotional ticker, centered brand/logo, phone and email links, a shipping statement, the supplied Everspan Instagram profile, a generic LinkedIn platform-homepage link, search, theme control, menu groups, direct contact/customer-care navigation, catalogue download, and quote CTA. The LinkedIn profile and shipping statement must be verified before public use. Calculator menu links lead directly to the calculator on each relevant product page.
 
-The homepage calculator selector offers GFRP Rebar, Concrete Fiber, and Flooring Cost & Savings. The flooring calculator shares its component with the GFRP Rebar product page; on the homepage, inputs and results are side-by-side on wider screens and stack responsively. Its settings are fetched from the published Sanity singleton at static-build time; missing settings fall back safely, blank GFRP commercial/technical values stay unavailable, and CO₂ estimates are off until approved factors are configured.
+The homepage calculator selector offers GFRP Rebar and Concrete Fiber. The rebar quantity and reference-cost calculator is also available on the GFRP Rebar product page; estimates are not quotations or engineering advice.
 
 The footer links to products, resources, applications, blogs, FAQs, about, and contact. The contact form opens an email draft to the requester-specified Everspan address; it does not send or store the request. Blog posts, FAQs, applications, and PDF resources are published in Sanity and included in static output during a build.
 
@@ -134,8 +134,8 @@ Additional CSS tokens include muted grey `#6D7480`, ink `#15233C`, and soft blue
 - Verify the contact values, production domain, current address, service/shipping claims, and official social links with the client before launch.
 - Replace placeholder imagery only with approved assets.
 - Confirm the official product list, final names, category structure, product priority, and product-specific approved data before creating product pages.
-- Verify the supplied GFRP Rebar comparison rates and weights before presenting them as current prices; confirm Concrete Fiber dosage guidance before use. The rebar estimate assumes one layer in both directions and excludes wastage, laps and cutting allowance.
-- Complete staging verification and configure/verify the Sanity webhook for automatic static-site rebuild/upload on publish, edit, and unpublish events.
+- Verify and update the provisional GFRP Rebar calculator settings in Sanity before presenting rates or weights as current; add only approved tensile-load or CO₂ factors. Confirm Concrete Fiber dosage guidance before use. The rebar estimate assumes one layer in both directions and excludes wastage, laps and cutting allowance.
+- Complete staging verification and configure/verify the Sanity webhook, including `rebarCalculatorSettings`, for automatic static-site rebuild/upload on publish, edit, and unpublish events.
 - Replace the email-draft handoff with a server-side form/CRM integration if Everspan needs guaranteed delivery or submission storage.
 - The README identifies quote requests, admin dashboard, blog CMS, database, analytics, structured data, and sitemap as later milestones.
 - Google Business Profile setup and verification and any ongoing SEO activity require separate client action unless later explicitly agreed. See [SEO-ROADMAP.md](SEO-ROADMAP.md).

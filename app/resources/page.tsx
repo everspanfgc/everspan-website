@@ -7,7 +7,7 @@ import { createPageMetadata } from "@/lib/seo";
 
 export const metadata = createPageMetadata({
   title: "Construction Resources in Hubballi",
-  description: "Browse Everspan catalogues, product brochures and technical datasheets from Hubballi, Karnataka.",
+  description: "Browse Everspan catalogues, technical datasheets and price lists from Hubballi, Karnataka.",
   pathname: "/resources/",
 });
 
@@ -35,7 +35,7 @@ export default async function ResourcesPage() {
         <div className="container">
           <p className="eyebrow eyebrow--light"><span className="eyebrow-line" /> RESOURCE LIBRARY</p>
           <h1>Construction Product Resources</h1>
-          <p>Browse Everspan catalogues, product brochures, technical datasheets and other useful documents.</p>
+          <p>Browse Everspan catalogues, technical datasheets and price lists.</p>
         </div>
       </section>
       <section className="container resources-listing" aria-label="Published resources">

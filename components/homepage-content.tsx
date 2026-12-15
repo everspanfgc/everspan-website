@@ -9,7 +9,6 @@ import {
   ArrowUpRight,
   Bug,
   Cable,
-  Calculator,
   ChevronLeft,
   ChevronRight,
   Droplets,
@@ -32,10 +31,9 @@ import {
 import type { LucideIcon } from "lucide-react";
 
 import { ImagePlaceholder } from "@/components/image-placeholder";
-import { FlooringCalculator } from "@/components/flooring-calculator";
 import { ProductCalculator } from "@/components/product-calculator";
 import { CALCULATOR_PRODUCTS, type ProductId } from "@/lib/product-calculators";
-import type { FlooringCalculatorSettings } from "@/lib/flooring-calculator";
+import type { RebarCalculatorSettings } from "@/lib/sanity/types";
 import { HomepageBlogHighlights, type HomepageBlogHighlight } from "@/components/homepage-blog-highlights";
 import { productDirectoryItems } from "@/lib/product-catalogue";
 
@@ -359,26 +357,23 @@ function ProductsSection() {
   );
 }
 
-type HomepageCalculatorId = ProductId | "flooring";
+type HomepageCalculatorId = ProductId;
 
-function CalculatorSection({ settings }: { settings: FlooringCalculatorSettings }) {
+function CalculatorSection({ rebarSettings }: { rebarSettings: RebarCalculatorSettings | null }) {
   const [activeCalculatorId, setActiveCalculatorId] = useState<HomepageCalculatorId>("rebar");
   const selectedProduct = CALCULATOR_PRODUCTS.find((product) => product.id === activeCalculatorId);
   const productIcons = {
     rebar: ShieldCheck,
     fiber: Feather,
   } satisfies Record<ProductId, LucideIcon>;
-  const calculatorOptions = [
-    ...CALCULATOR_PRODUCTS.map((product) => ({
-      id: product.id,
-      name: product.name,
-      icon: productIcons[product.id],
-    })),
-    { id: "flooring" as const, name: "Flooring Cost & Savings", icon: Calculator },
-  ];
+  const calculatorOptions = CALCULATOR_PRODUCTS.map((product) => ({
+    id: product.id,
+    name: product.name,
+    icon: productIcons[product.id],
+  }));
 
   const isCalculatorId = (id: string): id is HomepageCalculatorId =>
-    id === "flooring" || CALCULATOR_PRODUCTS.some((product) => product.id === id);
+    CALCULATOR_PRODUCTS.some((product) => product.id === id);
 
   useEffect(() => {
     const selectCalculatorFromHash = () => {
@@ -400,7 +395,7 @@ function CalculatorSection({ settings }: { settings: FlooringCalculatorSettings 
           <h2>Estimate Your Quantity. <span>Plan Your Budget</span></h2>
         </div>
 
-        <div className={`calculator-product-picker${activeCalculatorId === "flooring" ? " calculator-product-picker--flooring" : ""}`} aria-label="Choose a calculator">
+        <div className="calculator-product-picker" aria-label="Choose a calculator">
           <div className="calculator-picker-label">SELECT A CALCULATOR</div>
           <div className="calculator-product-options">
             {calculatorOptions.map(({ id, name, icon: Icon }) => {
@@ -414,20 +409,16 @@ function CalculatorSection({ settings }: { settings: FlooringCalculatorSettings 
           </div>
         </div>
 
-        <div className={`calculator-workspace${activeCalculatorId === "flooring" ? " calculator-workspace--flooring" : ""}`}>
+        <div className="calculator-workspace">
           <div className="calculator-active-tool">
-            {activeCalculatorId === "flooring"
-              ? <FlooringCalculator key="flooring" layout="split" settings={settings} />
-              : selectedProduct && <ProductCalculator key={selectedProduct.id} product={selectedProduct} />}
+            {selectedProduct && <ProductCalculator key={selectedProduct.id} product={selectedProduct} rebarSettings={rebarSettings} />}
           </div>
         </div>
-        {activeCalculatorId !== "flooring" && (
-          <p className="calculator-global-disclaimer">
-            {activeCalculatorId === "rebar"
-              ? "Uses average GFRP and steel reference rates and includes 18% GST. The 6 mm steel weight is scaled from the 8 mm reference by diameter squared. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Not a quotation or engineering advice; this material comparison does not establish structural equivalence."
-              : "Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use."}
-          </p>
-        )}
+        <p className="calculator-global-disclaimer">
+          {activeCalculatorId === "rebar"
+            ? "Uses administrator-configured reference rates, weights and GST treatment. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Not a quotation or engineering advice; this material comparison does not establish structural equivalence."
+            : "Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use."}
+        </p>
       </div>
     </section>
   );
@@ -435,16 +426,16 @@ function CalculatorSection({ settings }: { settings: FlooringCalculatorSettings 
 
 export default function HomePage({
   blogHighlights,
-  flooringCalculatorSettings,
+  rebarSettings,
 }: {
   blogHighlights: HomepageBlogHighlight[];
-  flooringCalculatorSettings: FlooringCalculatorSettings;
+  rebarSettings: RebarCalculatorSettings | null;
 }) {
   return (
     <main id="home">
       <HeroSection />
       <ProductsSection />
-      <CalculatorSection settings={flooringCalculatorSettings} />
+      <CalculatorSection rebarSettings={rebarSettings} />
 
 
       <section className="section about-section" id="about">
@@ -462,7 +453,7 @@ export default function HomePage({
             </div>
           </div>
           <div className="about-copy">
-            <div className="eyebrow eyebrow--blue">WHY EVERSPAN?</div>
+            <div className="eyebrow eyebrow--blue homepage-about-eyebrow">WHY EVERSPAN?</div>
             <h2>CONSTRUCTION HAS MOVED ON.<br /><span>SO SHOULD YOUR MATERIALS.</span></h2>
             <p className="about-lead">We bring smarter materials to everyday construction — from reinforcement and plastering to durable FRP solutions.</p>
             <p className="about-lead">Our focus is simple: help builders, engineers and project owners explore better material choices without making construction unnecessarily complicated.</p>
@@ -486,13 +477,7 @@ export default function HomePage({
 
             <div>
 
-              <div className="eyebrow eyebrow--blue">INSIGHTS &amp; GUIDES</div>
-
-              <h2>
-
-                Clear answers for <span>better decisions.</span>
-
-              </h2>
+              <h2>Blogs</h2>
 
             </div>
 

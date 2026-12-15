@@ -1,3 +1,5 @@
+import type { RebarCalculatorSettings } from "@/lib/sanity/types";
+
 export type ProductId = "rebar" | "fiber";
 
 export type CalculatorProduct = {
@@ -7,13 +9,12 @@ export type CalculatorProduct = {
 };
 
 export type CalculatorInput =
-  | { productId: "rebar"; plotArea: number; plotAreaUnit: "sqft" | "sqm"; gridSpacingMm: number; diameterMm: 6 | 8 }
+  | { productId: "rebar"; plotArea: number; plotAreaUnit: "sqft" | "sqm"; gridSpacingMm: number; diameterMm: number }
   | { productId: "fiber"; fiberType: "glass" | "pp"; dosage: number; volume: number };
 
 export type RebarCostEstimate = {
-  weightPerMetreGrams: number;
+  weightPerMetreKg: number;
   totalWeightKg: number;
-  ratePerKg: number;
   materialCost: number;
   gstAmount: number;
   totalIncludingGst: number;
@@ -25,11 +26,17 @@ export type RebarComparisonDelta = {
 };
 
 export type RebarComparison = {
-  diameterMm: 6 | 8;
+  diameterMm: number;
   gfrp: RebarCostEstimate;
   steel: RebarCostEstimate;
   costSavings: RebarComparisonDelta;
   weightReduction: RebarComparisonDelta;
+  tensileLoadKN?: number;
+  co2?: {
+    gfrpKg: number;
+    steelKg: number;
+    differenceKg: number;
+  };
 };
 
 export type CalculatorResult = {
@@ -48,19 +55,13 @@ export type CalculationOutcome =
   | { success: true; result: CalculatorResult }
   | { success: false; error: string };
 
-const gfrpReferenceRates = {
-  6: { weightPerMetreGrams: 65, ratesPerKg: [200, 170] },
-  8: { weightPerMetreGrams: 114, ratesPerKg: [195, 170] },
-} as const;
-const steelReferenceRatesPerKg = [73, 55.5];
-const steelReferenceWeightAt8MmGrams = 395;
-const gstRate = 0.18;
 const fiberDemoRates = {
   glass: { everspan: 235, reference: 285, label: "AR glass fibre" },
   pp: { everspan: 110, reference: 140, label: "polypropylene fibre" },
 };
 
-const isPositiveFinite = (value: number) => Number.isFinite(value) && value > 0;
+const isPositiveFinite = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value) && value > 0;
 
 function quantityResult(amount: number, unit: string, inputSummary: string): CalculationOutcome {
   if (!isPositiveFinite(amount)) {
@@ -74,26 +75,31 @@ function comparisonDelta(reference: number, candidate: number): RebarComparisonD
   return { amount, percentage: reference > 0 ? amount / reference * 100 : 0 };
 }
 
-function average(values: readonly number[]) {
-  return values.reduce((total, value) => total + value, 0) / values.length;
-}
-
 function calculateRebarEstimate(
   runningMetres: number,
-  weightPerMetreGrams: number,
-  ratePerKg: number,
+  weightPerMetreKg: number,
+  materialCostBeforeGst: number,
+  priceIncludesGst: boolean,
+  gstPercentage: number,
 ): RebarCostEstimate {
-  const totalWeightKg = runningMetres * weightPerMetreGrams / 1000;
-  const materialCost = Math.round(totalWeightKg * ratePerKg);
-  const gstAmount = Math.round(materialCost * gstRate);
+  const totalWeightKg = runningMetres * weightPerMetreKg;
+  const materialCost = Math.round(materialCostBeforeGst);
+  const gstAmount = priceIncludesGst ? 0 : Math.round(materialCost * gstPercentage / 100);
   return {
-    weightPerMetreGrams,
+    weightPerMetreKg,
     totalWeightKg,
-    ratePerKg,
     materialCost,
     gstAmount,
     totalIncludingGst: materialCost + gstAmount,
   };
+}
+
+function getCo2Estimate(
+  totalWeightKg: number,
+  emissionFactor: number,
+  unit: RebarCalculatorSettings["co2"]["unit"],
+) {
+  return totalWeightKg * emissionFactor / (unit === "kgCO2ePerTonne" ? 1000 : 1);
 }
 
 function addDemoComparison(
@@ -117,17 +123,48 @@ function addDemoComparison(
   };
 }
 
-export function calculateProductQuantity(input: CalculatorInput): CalculationOutcome {
+export function calculateProductQuantity(
+  input: CalculatorInput,
+  rebarSettings?: RebarCalculatorSettings | null,
+): CalculationOutcome {
   switch (input.productId) {
     case "rebar": {
-      if (input.diameterMm !== 6 && input.diameterMm !== 8) {
-        return { success: false, error: "Select a supported reference diameter of 6 or 8 mm." };
+      if (!rebarSettings) {
+        return { success: false, error: "Rebar calculator settings have not been published in Sanity yet." };
       }
       if (!isPositiveFinite(input.plotArea) || input.plotArea < 1 || input.plotArea > 100_000_000) {
         return { success: false, error: "Enter a plot area from 1 to 100,000,000 in the selected area unit." };
       }
-      if (!isPositiveFinite(input.gridSpacingMm) || input.gridSpacingMm < 25 || input.gridSpacingMm > 2000) {
-        return { success: false, error: "Enter a grid spacing from 25 to 2,000 mm." };
+      if (!Number.isInteger(input.diameterMm)) {
+        return { success: false, error: "Select a diameter from the published calculator settings." };
+      }
+      if (!rebarSettings.gridSpacingOptions.some((option) => option.spacingMm === input.gridSpacingMm)) {
+        return { success: false, error: "Select a grid spacing from the published calculator settings." };
+      }
+      const diameterSettings = rebarSettings.diameters.find((item) => item.diameterMm === input.diameterMm);
+      if (!diameterSettings) {
+        return { success: false, error: "Select a diameter from the published calculator settings." };
+      }
+      const co2Settings = rebarSettings.co2;
+      if (
+        !isPositiveFinite(diameterSettings.tmtWeightKgPerMetre)
+        || !isPositiveFinite(diameterSettings.gfrpWeightKgPerMetre)
+        || !Number.isFinite(diameterSettings.gfrpPricePerMetre)
+        || diameterSettings.gfrpPricePerMetre < 0
+        || !Number.isFinite(rebarSettings.tmtRatePerKg)
+        || rebarSettings.tmtRatePerKg < 0
+        || !Number.isFinite(rebarSettings.gstPercentage)
+        || rebarSettings.gstPercentage < 0
+        || rebarSettings.gstPercentage > 100
+      ) {
+        return { success: false, error: "Calculator rate and weight settings are incomplete. Update them in Sanity." };
+      }
+      if (
+        co2Settings.verified
+        && (!isPositiveFinite(co2Settings.tmtEmissionFactor)
+          || !isPositiveFinite(co2Settings.gfrpEmissionFactor))
+      ) {
+        return { success: false, error: "Verified CO₂ factors are incomplete. Update them in Sanity." };
       }
 
       const plotAreaSquareMetres = input.plotAreaUnit === "sqft" ? input.plotArea * 0.09290304 : input.plotArea;
@@ -140,24 +177,39 @@ export function calculateProductQuantity(input: CalculatorInput): CalculationOut
       );
       if (!outcome.success) return outcome;
 
-      const gfrpReference = gfrpReferenceRates[input.diameterMm];
       const gfrp = calculateRebarEstimate(
         runningMetres,
-        gfrpReference.weightPerMetreGrams,
-        average(gfrpReference.ratesPerKg),
+        diameterSettings.gfrpWeightKgPerMetre,
+        runningMetres * diameterSettings.gfrpPricePerMetre,
+        rebarSettings.gfrpPriceIncludesGst,
+        rebarSettings.gstPercentage,
       );
-      const steelWeightPerMetreGrams = steelReferenceWeightAt8MmGrams * (input.diameterMm / 8) ** 2;
       const steel = calculateRebarEstimate(
         runningMetres,
-        steelWeightPerMetreGrams,
-        average(steelReferenceRatesPerKg),
+        diameterSettings.tmtWeightKgPerMetre,
+        runningMetres * diameterSettings.tmtWeightKgPerMetre * rebarSettings.tmtRatePerKg,
+        rebarSettings.tmtPriceIncludesGst,
+        rebarSettings.gstPercentage,
       );
+      let co2: RebarComparison["co2"];
+      if (co2Settings.verified) {
+        const tmtFactor = co2Settings.tmtEmissionFactor;
+        const gfrpFactor = co2Settings.gfrpEmissionFactor;
+        if (!isPositiveFinite(tmtFactor) || !isPositiveFinite(gfrpFactor)) {
+          return { success: false, error: "Verified CO₂ factors are incomplete. Update them in Sanity." };
+        }
+        const gfrpKg = getCo2Estimate(gfrp.totalWeightKg, gfrpFactor, co2Settings.unit);
+        const steelKg = getCo2Estimate(steel.totalWeightKg, tmtFactor, co2Settings.unit);
+        co2 = { gfrpKg, steelKg, differenceKg: steelKg - gfrpKg };
+      }
       const rebarComparison: RebarComparison = {
         diameterMm: input.diameterMm,
         gfrp,
         steel,
         costSavings: comparisonDelta(steel.totalIncludingGst, gfrp.totalIncludingGst),
         weightReduction: comparisonDelta(steel.totalWeightKg, gfrp.totalWeightKg),
+        tensileLoadKN: isPositiveFinite(diameterSettings.tensileLoadKN) ? diameterSettings.tensileLoadKN : undefined,
+        co2,
       };
 
       return { success: true, result: { ...outcome.result, rebarComparison } };
@@ -194,7 +246,7 @@ export function calculateProductQuantity(input: CalculatorInput): CalculationOut
 export const REBAR_CALCULATOR: CalculatorProduct = {
   id: "rebar",
   name: "GFRP Rebar",
-  description: "Enter a plot area, grid spacing and diameter to compare estimated GFRP rebar with conventional steel using averaged reference rates and weights. This planning aid is not a quotation or engineering recommendation.",
+  description: "Enter a plot area, grid spacing and diameter to compare estimated GFRP rebar with conventional steel using administrator-configured rates and weights. This planning aid is not a quotation or engineering recommendation.",
 };
 
 export const CALCULATOR_PRODUCTS: CalculatorProduct[] = [

@@ -14,7 +14,7 @@ const exportDirectory = path.resolve("out");
 const emptyCmsRouteSlug = "no-published-content";
 const client = createClient({ projectId, dataset, apiVersion, perspective: "published", useCdn: false });
 
-const [posts, applications, faqs, resources, flooringSettings] = await Promise.all([
+const [posts, applications, faqs, resources, rebarSettings] = await Promise.all([
   client.fetch(`*[_type == "blogPost"]{
     _id, title, "slug": slug.current, "coverAsset": coverImage.asset._ref,
     excerpt, body, author, category, publishedAt
@@ -32,85 +32,16 @@ const [posts, applications, faqs, resources, flooringSettings] = await Promise.a
     "fileFilename": coalesce(file.asset->originalFilename, title + ".pdf"),
     "mimeType": file.asset->mimeType
   }`),
-  client.fetch(`*[_type == "flooringCalculatorSettings" && _id == "flooringCalculatorSettings"][0] {
-    _id,
-    tmt {pricePerKg, gstPercentage, priceIncludesGst, weightOverrides[]{diameterMm, weightKgPerMetre}},
-    gfrp {priceIncludesGst, byDiameter[]{diameterMm, weightKgPerMetre, pricePerMetre, tensileLoadKN}, lowerDiameterMapping[]{selectedDiameterMm, lowerDiameterMm}},
+  client.fetch(`*[_type == "rebarCalculatorSettings" && _id == "rebarCalculatorSettings"][0]{
+    _id, tmtRatePerKg, tmtPriceIncludesGst, gfrpPriceIncludesGst, gstPercentage,
+    diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tensileLoadKN},
     gridSpacingOptions[]{label, spacingMm},
-    co2 {enabled, tmtEmissionFactor, gfrpEmissionFactor, unit}
+    co2{verified, tmtEmissionFactor, gfrpEmissionFactor, unit}
   }`),
 ]);
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
-}
-
-function validateFlooringSettings(settings) {
-  if (!settings) return;
-
-  assert(settings._id === "flooringCalculatorSettings",
-    "Flooring calculator settings must use the singleton document ID.");
-  assert(settings.tmt && Number.isFinite(settings.tmt.pricePerKg) && settings.tmt.pricePerKg >= 0,
-    "Flooring calculator settings require a non-negative TMT price per kg.");
-  assert(Number.isFinite(settings.tmt.gstPercentage) && settings.tmt.gstPercentage >= 0 && settings.tmt.gstPercentage <= 100,
-    "Flooring calculator settings require a GST percentage from 0 to 100.");
-  assert(typeof settings.tmt.priceIncludesGst === "boolean",
-    "Flooring calculator settings must specify whether the TMT price includes GST.");
-  assert(settings.gfrp && typeof settings.gfrp.priceIncludesGst === "boolean",
-    "Flooring calculator settings must specify whether GFRP prices include GST.");
-  assert(settings.gfrp.byDiameter == null || Array.isArray(settings.gfrp.byDiameter),
-    "GFRP settings by diameter must be an array.");
-  assert(settings.tmt.weightOverrides == null || Array.isArray(settings.tmt.weightOverrides),
-    "TMT weight overrides must be an array.");
-  assert(settings.gfrp.lowerDiameterMapping == null || Array.isArray(settings.gfrp.lowerDiameterMapping),
-    "Lower-diameter mapping must be an array.");
-
-  const supportedDiameters = new Set([6, 8, 10, 12, 14, 16, 20]);
-  const seenGfrpDiameters = new Set();
-  for (const value of settings.gfrp.byDiameter ?? []) {
-    assert(supportedDiameters.has(value.diameterMm), "GFRP settings contain an unsupported diameter.");
-    assert(!seenGfrpDiameters.has(value.diameterMm), `GFRP settings repeat ${value.diameterMm} mm.`);
-    seenGfrpDiameters.add(value.diameterMm);
-    for (const field of ["weightKgPerMetre", "pricePerMetre", "tensileLoadKN"]) {
-      assert(value[field] == null || (Number.isFinite(value[field]) && value[field] > 0),
-        `GFRP ${value.diameterMm} mm ${field} must be positive when provided.`);
-    }
-  }
-  const seenTmtOverrideDiameters = new Set();
-  for (const value of settings.tmt.weightOverrides ?? []) {
-    assert(supportedDiameters.has(value.diameterMm), "TMT weight overrides contain an unsupported diameter.");
-    assert(!seenTmtOverrideDiameters.has(value.diameterMm), `TMT weight overrides repeat ${value.diameterMm} mm.`);
-    seenTmtOverrideDiameters.add(value.diameterMm);
-    assert(value.weightKgPerMetre == null || (Number.isFinite(value.weightKgPerMetre) && value.weightKgPerMetre > 0),
-      `TMT ${value.diameterMm} mm weight override must be positive when provided.`);
-  }
-
-  const seenMappings = new Set();
-  for (const value of settings.gfrp.lowerDiameterMapping ?? []) {
-    assert(supportedDiameters.has(value.selectedDiameterMm), "Lower-diameter mapping contains an unsupported selected diameter.");
-    assert(!seenMappings.has(value.selectedDiameterMm), `Lower-diameter mapping repeats ${value.selectedDiameterMm} mm.`);
-    seenMappings.add(value.selectedDiameterMm);
-    assert(value.lowerDiameterMm == null
-      || (supportedDiameters.has(value.lowerDiameterMm) && value.lowerDiameterMm < value.selectedDiameterMm),
-    `Lower-diameter mapping for ${value.selectedDiameterMm} mm must be a smaller supported diameter.`);
-  }
-
-  assert(Array.isArray(settings.gridSpacingOptions) && settings.gridSpacingOptions.length > 0,
-    "Flooring calculator settings require at least one grid spacing option.");
-  for (const option of settings.gridSpacingOptions) {
-    assert(typeof option.label === "string" && option.label.trim().length > 0
-      && Number.isFinite(option.spacingMm) && option.spacingMm >= 25 && option.spacingMm <= 2000,
-    "Flooring calculator grid spacing options require a label and a spacing from 25 to 2,000 mm.");
-  }
-
-  if (settings.co2?.enabled) {
-    assert(Number.isFinite(settings.co2.tmtEmissionFactor) && settings.co2.tmtEmissionFactor >= 0
-      && Number.isFinite(settings.co2.gfrpEmissionFactor) && settings.co2.gfrpEmissionFactor >= 0,
-    "CO₂ display is enabled but one or more emission factors are missing or invalid.");
-    assert(["kgCO2ePerKg", "kgCO2ePerTonne"].includes(settings.co2.unit),
-      "CO₂ display is enabled with an unsupported emission-factor unit.");
-  }
-
 }
 
 function validateSlugs(documents, type) {
@@ -150,8 +81,53 @@ for (const resource of resources) {
   assert(!resource.publishedAt || /^\d{4}-\d{2}-\d{2}$/.test(resource.publishedAt),
     `Published resource "${resource._id}" has an invalid publication date.`);
 }
-validateFlooringSettings(flooringSettings);
-
+if (rebarSettings) {
+  assert(rebarSettings.tmtRatePerKg >= 0
+    && Number.isFinite(rebarSettings.tmtRatePerKg)
+    && typeof rebarSettings.tmtPriceIncludesGst === "boolean"
+    && typeof rebarSettings.gfrpPriceIncludesGst === "boolean"
+    && Number.isFinite(rebarSettings.gstPercentage)
+    && rebarSettings.gstPercentage >= 0
+    && rebarSettings.gstPercentage <= 100,
+  "Published rebar calculator settings have invalid rates, GST, or tax-inclusion options.");
+  assert(Array.isArray(rebarSettings.diameters) && rebarSettings.diameters.length > 0,
+    "Published rebar calculator settings need at least one diameter.");
+  const diameterValues = new Set();
+  for (const diameter of rebarSettings.diameters) {
+    assert(Number.isInteger(diameter.diameterMm)
+      && !diameterValues.has(diameter.diameterMm)
+      && Number.isFinite(diameter.tmtWeightKgPerMetre)
+      && diameter.tmtWeightKgPerMetre > 0
+      && Number.isFinite(diameter.gfrpWeightKgPerMetre)
+      && diameter.gfrpWeightKgPerMetre > 0
+      && Number.isFinite(diameter.gfrpPricePerMetre)
+      && diameter.gfrpPricePerMetre >= 0
+      && (diameter.tensileLoadKN == null || (Number.isFinite(diameter.tensileLoadKN) && diameter.tensileLoadKN > 0)),
+    `Published rebar calculator settings have an invalid or duplicate diameter: ${diameter.diameterMm}.`);
+    diameterValues.add(diameter.diameterMm);
+  }
+  assert(Array.isArray(rebarSettings.gridSpacingOptions) && rebarSettings.gridSpacingOptions.length > 0,
+    "Published rebar calculator settings need at least one grid spacing option.");
+  const gridSpacingValues = new Set();
+  for (const option of rebarSettings.gridSpacingOptions) {
+    assert(typeof option.label === "string"
+      && option.label.trim().length > 0
+      && Number.isFinite(option.spacingMm)
+      && option.spacingMm >= 25
+      && option.spacingMm <= 2000
+      && !gridSpacingValues.has(option.spacingMm),
+    `Published rebar calculator settings have an invalid or duplicate grid spacing: ${option.spacingMm}.`);
+    gridSpacingValues.add(option.spacingMm);
+  }
+  assert(typeof rebarSettings.co2?.verified === "boolean"
+    && ["kgCO2ePerKg", "kgCO2ePerTonne"].includes(rebarSettings.co2.unit),
+  "Published rebar calculator settings have an invalid CO₂ unit or verification flag.");
+  if (rebarSettings.co2.verified) {
+    assert(Number.isFinite(rebarSettings.co2.tmtEmissionFactor) && rebarSettings.co2.tmtEmissionFactor > 0
+      && Number.isFinite(rebarSettings.co2.gfrpEmissionFactor) && rebarSettings.co2.gfrpEmissionFactor > 0,
+    "Verified CO₂ settings must include positive TMT and GFRP emission factors.");
+  }
+}
 const blogSlugs = validateSlugs(posts, "blog post");
 const applicationSlugs = validateSlugs(applications, "application");
 
@@ -239,12 +215,26 @@ const applicationListing = await readExport("/applications/");
 const faqListing = await readExport("/faqs/");
 const resourceListing = await readExport("/resources/");
 const gfrpCalculatorPage = await readExport("/products/gfrp-rebar/");
+const fiberCalculatorPage = await readExport("/products/concrete-fibers/");
 await readExport("/about/");
 await readExport("/products/");
-assert(gfrpCalculatorPage.includes("CALCULATE YOUR SAVINGS"),
-  "The GFRP Rebar product page is missing the Flooring Cost & Savings Calculator.");
-assert(gfrpCalculatorPage.includes("Final reinforcement selection must be approved by a qualified structural engineer."),
-  "The flooring calculator is missing its required engineering disclaimer.");
+if (rebarSettings) {
+  assert(gfrpCalculatorPage.includes('id="rebar-area"')
+    && gfrpCalculatorPage.includes('id="rebar-spacing"')
+    && gfrpCalculatorPage.includes('id="rebar-diameter"')
+    && !gfrpCalculatorPage.includes("calculator-settings-missing"),
+  "The GFRP Rebar calculator settings exist, but the generated calculator is unavailable.");
+} else {
+  assert(homepage.includes("Rebar calculator settings have not been published in Sanity yet.")
+    && gfrpCalculatorPage.includes("Rebar calculator settings have not been published in Sanity yet."),
+  "Missing rebar calculator settings must be explained on the homepage and GFRP Rebar page.");
+}
+const fiberTypeSelect = fiberCalculatorPage.match(/<select id="fiber-type"[\s\S]*?<\/select>/)?.[0];
+assert(fiberTypeSelect?.includes("AR glass fibre") && (fiberTypeSelect.match(/<option\b/g) ?? []).length === 1,
+  "The Concrete Fiber calculator must offer only AR glass fibre.");
+const homepageBlogCardCount = (homepage.match(/class="featured-product-card homepage-blog-card"/g) ?? []).length;
+assert(homepageBlogCardCount === Math.min(posts.length, 4),
+  "The homepage must display up to four published blog cards.");
 await assertExactCmsRouteDirectories("blogs", blogSlugs);
 await assertExactCmsRouteDirectories("applications", applicationSlugs);
 
@@ -253,7 +243,7 @@ for (const post of posts) {
   assert(detail.includes(escapeHtml(post.title)), `Published blog post is missing from its generated detail page: ${post.slug}`);
   assert(blogListing.includes(escapeHtml(post.title)), `Published blog post is missing from the blog listing: ${post.slug}`);
 }
-for (const post of posts.slice(0, 3)) {
+for (const post of posts.slice(0, 4)) {
   assert(homepage.includes(escapeHtml(post.title)), `Published blog post is missing from the homepage highlights: ${post.slug}`);
 }
 for (const application of applications) {
@@ -362,8 +352,8 @@ if (manifestFileArgument) {
   await writeFile(manifestFile, manifestEntries.join("\n") + "\n", "utf8");
 }
 
-console.log(`FLOORING_SETTINGS_OK source=${flooringSettings ? "published" : "fallback"}`);
 console.log(`SANITY_EXPORT_OK blogPosts=${posts.length} applications=${applications.length} faqs=${faqs.length} resources=${resources.length}`);
+console.log(`REBAR_CALCULATOR_SETTINGS_${rebarSettings ? "OK" : "MISSING"}${rebarSettings ? ` diameters=${rebarSettings.diameters.length} gridOptions=${rebarSettings.gridSpacingOptions.length}` : " publish the singleton in Sanity to enable calculations"}`);
 console.log(`PRODUCT_ROUTES_OK count=${productRoutes.length}`);
 console.log(`SITEMAP_OK cmsRoutes=${blogSlugs.length + applicationSlugs.length}`);
 console.log(`INTERNAL_LINKS_OK checked=${checkedInternalLinks} htmlFiles=${htmlFiles.length}`);
