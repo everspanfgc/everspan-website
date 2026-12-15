@@ -68,7 +68,7 @@ The production target is the existing Hosting.com account, which serves generate
 - Confirm that `+91 96066 06259` is the correct WhatsApp number before launch; it was taken from the supplied catalogue.
 - The canonical production URL is `https://everspan.in`; `NEXT_PUBLIC_SITE_URL` is used when generating canonical metadata, sitemap URLs, and structured data.
 - Approve the homepage wording and publish only verified article content in Sanity.
-- The homepage calculator selector offers GFRP Rebar and Concrete Fiber. Rebar estimates use average reference rates; fiber rates remain illustrative. Neither calculator provides a quotation or engineering advice.
+- The homepage calculator selector offers the Flooring Cost & Savings Calculator and Concrete Fiber. The flooring calculator compares TMT steel, same-diameter GFRP and the next smaller configured GFRP diameter, with area-only and length-by-breadth methods. Its settings are loaded from the published Sanity singleton; seeded rates and specifications remain provisional. CO₂ output is hidden unless emission factors are marked verified. Neither calculator provides a quotation or engineering advice.
 - GFRP Rebar and Concrete Fiber calculator logic and UI are in [`lib/product-calculators.ts`](./lib/product-calculators.ts) and [`components/product-calculator.tsx`](./components/product-calculator.tsx).
 - The contact form opens a prefilled email draft addressed to `everspan.fgc@gmail.com`; the visitor must send it from their email app. The website does not store or directly deliver submissions.
 - Applications, FAQs, blogs, and resources have no seed content; their public pages show empty states until approved entries are published in Sanity.

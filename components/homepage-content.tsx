@@ -416,7 +416,7 @@ function CalculatorSection({ rebarSettings }: { rebarSettings: RebarCalculatorSe
         </div>
         <p className="calculator-global-disclaimer">
           {activeCalculatorId === "rebar"
-            ? "Uses administrator-configured reference rates, weights and GST treatment. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Not a quotation or engineering advice; this material comparison does not establish structural equivalence."
+            ? "Calculations are indicative estimates based on the selected grid spacing and material specifications. Actual quantities may vary depending on structural design, site conditions, laps, wastage and cover requirements. Final reinforcement selection must be approved by a qualified structural engineer."
             : "Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use."}
         </p>
       </div>

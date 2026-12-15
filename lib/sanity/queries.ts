@@ -100,7 +100,7 @@ export const rebarCalculatorSettingsQuery = groq`*[_type == "rebarCalculatorSett
   tmtPriceIncludesGst,
   gfrpPriceIncludesGst,
   gstPercentage,
-  diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tensileLoadKN},
+  diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tmtTensileLoadKN, tensileLoadKN},
   gridSpacingOptions[]{label, spacingMm},
   co2 {verified, tmtEmissionFactor, gfrpEmissionFactor, unit}
 }`;

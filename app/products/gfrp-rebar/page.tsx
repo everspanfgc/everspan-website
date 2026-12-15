@@ -216,13 +216,13 @@ export default async function GfrpRebarPage() {
           <div className="calculator-section-intro">
             <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
             <h2 id="gfrp-calculator-heading">GFRP Rebar <span>Calculator.</span></h2>
-            <p>Estimate rebar quantities and compare indicative GFRP and steel material costs using project area, grid spacing and bar diameter.</p>
+            <p>Compare indicative TMT steel, same-diameter Shinestar GFRP and lower-diameter GFRP flooring estimates.</p>
           </div>
           <div className="gfrp-calculator-wrap">
             <ProductCalculator product={REBAR_CALCULATOR} rebarSettings={rebarSettings} />
           </div>
           <p className="calculator-global-disclaimer">
-            Uses administrator-configured reference rates, weights and GST treatment. Assumes one layer in both directions; excludes wastage, laps and cutting allowance. Estimates are not a quotation or engineering advice and do not establish structural equivalence.
+            Calculations are indicative estimates based on the selected grid spacing and material specifications. Actual quantities may vary depending on structural design, site conditions, laps, wastage and cover requirements. Final reinforcement selection must be approved by a qualified structural engineer.
           </p>
         </div>
       </section>

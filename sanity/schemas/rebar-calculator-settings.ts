@@ -60,7 +60,7 @@ export const rebarCalculatorSettings = defineType({
       type: "number",
       group: "rates",
       description: "Provisional starting value. Confirm the current rate before publishing comparisons.",
-      validation: (Rule) => Rule.required().min(0),
+      validation: (Rule) => Rule.required().min(0.01),
     }),
     defineField({
       name: "tmtPriceIncludesGst",
@@ -122,8 +122,15 @@ export const rebarCalculatorSettings = defineType({
               validation: (Rule) => Rule.required().min(0),
             }),
             defineField({
+              name: "tmtTensileLoadKN",
+              title: "TMT tensile load capacity per bar (kN)",
+              type: "number",
+              description: "Leave blank until an approved value is available.",
+              validation: (Rule) => Rule.min(0.0001),
+            }),
+            defineField({
               name: "tensileLoadKN",
-              title: "Tensile load capacity per bar (kN)",
+              title: "GFRP tensile load capacity per bar (kN)",
               type: "number",
               description: "Leave blank until an approved value is available. This calculator is not engineering advice.",
               validation: (Rule) => Rule.min(0.0001),

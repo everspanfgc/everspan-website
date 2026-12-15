@@ -77,6 +77,7 @@ export type RebarCalculatorSettings = {
     tmtWeightKgPerMetre: number;
     gfrpWeightKgPerMetre: number;
     gfrpPricePerMetre: number;
+    tmtTensileLoadKN?: number | null;
     tensileLoadKN?: number | null;
   }>;
   gridSpacingOptions: Array<{ label: string; spacingMm: number }>;

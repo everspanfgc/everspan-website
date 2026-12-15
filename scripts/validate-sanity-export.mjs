@@ -34,7 +34,7 @@ const [posts, applications, faqs, resources, rebarSettings] = await Promise.all(
   }`),
   client.fetch(`*[_type == "rebarCalculatorSettings" && _id == "rebarCalculatorSettings"][0]{
     _id, tmtRatePerKg, tmtPriceIncludesGst, gfrpPriceIncludesGst, gstPercentage,
-    diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tensileLoadKN},
+    diameters[]{diameterMm, tmtWeightKgPerMetre, gfrpWeightKgPerMetre, gfrpPricePerMetre, tmtTensileLoadKN, tensileLoadKN},
     gridSpacingOptions[]{label, spacingMm},
     co2{verified, tmtEmissionFactor, gfrpEmissionFactor, unit}
   }`),
@@ -82,7 +82,7 @@ for (const resource of resources) {
     `Published resource "${resource._id}" has an invalid publication date.`);
 }
 if (rebarSettings) {
-  assert(rebarSettings.tmtRatePerKg >= 0
+  assert(rebarSettings.tmtRatePerKg > 0
     && Number.isFinite(rebarSettings.tmtRatePerKg)
     && typeof rebarSettings.tmtPriceIncludesGst === "boolean"
     && typeof rebarSettings.gfrpPriceIncludesGst === "boolean"
@@ -102,6 +102,7 @@ if (rebarSettings) {
       && diameter.gfrpWeightKgPerMetre > 0
       && Number.isFinite(diameter.gfrpPricePerMetre)
       && diameter.gfrpPricePerMetre >= 0
+      && (diameter.tmtTensileLoadKN == null || (Number.isFinite(diameter.tmtTensileLoadKN) && diameter.tmtTensileLoadKN > 0))
       && (diameter.tensileLoadKN == null || (Number.isFinite(diameter.tensileLoadKN) && diameter.tensileLoadKN > 0)),
     `Published rebar calculator settings have an invalid or duplicate diameter: ${diameter.diameterMm}.`);
     diameterValues.add(diameter.diameterMm);
@@ -219,11 +220,14 @@ const fiberCalculatorPage = await readExport("/products/concrete-fibers/");
 await readExport("/about/");
 await readExport("/products/");
 if (rebarSettings) {
-  assert(gfrpCalculatorPage.includes('id="rebar-area"')
+  assert(gfrpCalculatorPage.includes('id="flooring-method"')
+    && gfrpCalculatorPage.includes('id="flooring-area"')
     && gfrpCalculatorPage.includes('id="rebar-spacing"')
     && gfrpCalculatorPage.includes('id="rebar-diameter"')
+    && gfrpCalculatorPage.includes("CALCULATE YOUR SAVINGS")
+    && gfrpCalculatorPage.includes("Enter the floor area or dimensions")
     && !gfrpCalculatorPage.includes("calculator-settings-missing"),
-  "The GFRP Rebar calculator settings exist, but the generated calculator is unavailable.");
+  "The generated Flooring Cost & Savings Calculator is missing required controls or results.");
 } else {
   assert(homepage.includes("Rebar calculator settings have not been published in Sanity yet.")
     && gfrpCalculatorPage.includes("Rebar calculator settings have not been published in Sanity yet."),
