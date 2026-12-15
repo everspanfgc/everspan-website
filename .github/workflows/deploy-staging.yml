@@ -37,7 +37,7 @@ jobs:
           NEXT_PUBLIC_SITE_URL: https://everspan.in
         run: |
           set -eu
-          npm run test:flooring
+          npm run test:calculators
           npm run build
           npm run validate:export -- --write-manifest="$RUNNER_TEMP/export-manifest.txt"
           test -f out/index.html

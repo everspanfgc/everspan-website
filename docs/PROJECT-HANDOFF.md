@@ -16,7 +16,7 @@ The repository is a homepage-first Next.js App Router project:
 - Montserrat is used for headings; Inter for body text and navigation, loaded by `app/layout.tsx` from Google Fonts.
 - `app/layout.tsx` contains root-level title, description, Open Graph basics, robots index/follow, metadata base, and viewport metadata. `https://everspan.in` is the canonical public URL configured for production builds.
 - `next.config.ts` enables static export. `npm run build` writes the complete static site to `out/`; content changes appear on the website after a successful rebuild and upload. The existing GitHub Actions workflow supports Sanity repository dispatch; the owner must configure and enable the Sanity webhook after a successful staging test.
-- The package scripts include `dev`, `build`, `lint`, and Sanity Studio commands; no test script is defined.
+- The package scripts include `dev`, `build`, `lint`, `test:calculators`, `validate:export`, and Sanity Studio commands.
 
 See [AGENTS.md](../AGENTS.md) for durable implementation and content guardrails.
 
@@ -147,6 +147,8 @@ npm install
 npm run dev
 npm run build
 npm run lint
+npm run test:calculators
+npm run validate:export
 ```
 
 The README recommends Node.js 20.9+ (Node 22 LTS for a new setup). The static export was built successfully during the migration; lint completed with existing warnings for custom-font placement and a raw image element.
