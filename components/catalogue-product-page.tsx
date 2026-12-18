@@ -36,7 +36,6 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
   const containHeroImage = [
     "concrete-fibers",
     "frp-jali-bathroom",
-    "crack-control-fibres",
     "ready-plaster",
     "block-joint",
   ].includes(product.slug);
@@ -117,66 +116,6 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
         </div>
       </section>
 
-      {product.tables && (
-        <section className="gfrp-specs-section catalogue-specs-section" aria-label="Product specifications">
-          <div className="container catalogue-tables-grid">
-            {product.tables.map((table) => (
-              <div className="catalogue-table-block" key={table.title}>
-                <div className="gfrp-section-heading">
-                  <p className="eyebrow eyebrow--blue">PRODUCT INFORMATION</p>
-                  <h2>{table.title}</h2>
-                </div>
-                <div className="gfrp-table-scroll" role="region" aria-label={table.title} tabIndex={0}>
-                  <table className="gfrp-size-table">
-                    <thead>
-                      <tr>{table.columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
-                    </thead>
-                    <tbody>
-                      {table.rows.map((row, rowIndex) => (
-                        <tr key={`${table.title}-${rowIndex}`}>
-                          {row.map((value, cellIndex) => (
-                            cellIndex === 0
-                              ? <th scope="row" key={`${rowIndex}-${cellIndex}`}>{value}</th>
-                              : <td key={`${rowIndex}-${cellIndex}`}>{value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            ))}
-          </div>
-          {product.notes && (
-            <div className="container catalogue-notes">
-              {product.notes.map((note) => <p key={note}>{note}</p>)}
-            </div>
-          )}
-        </section>
-      )}
-
-      {product.productSheet && (
-        <section className="gfrp-section catalogue-product-sheet-section" aria-labelledby={`${product.slug}-sheet-heading`}>
-          <div className="container">
-            <div className="gfrp-section-heading">
-              <p className="eyebrow eyebrow--blue">SUPPLIED PRODUCT INFORMATION</p>
-              <h2 id={`${product.slug}-sheet-heading`}>Product <span>sheet.</span></h2>
-            </div>
-            <a className="catalogue-product-sheet" href={product.productSheet.image} target="_blank" rel="noreferrer">
-              <Image
-                src={product.productSheet.image}
-                alt={product.productSheet.alt}
-                width={product.productSheet.width}
-                height={product.productSheet.height}
-                loading="lazy"
-                sizes="(max-width: 800px) 100vw, 900px"
-              />
-              <span>Open full-size product sheet <ArrowUpRight size={16} /></span>
-            </a>
-          </div>
-        </section>
-      )}
-
       <section className="gfrp-section catalogue-applications" aria-labelledby={`${product.slug}-applications`}>
         <div className="container">
           <div className="gfrp-section-heading">
@@ -201,7 +140,7 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
               <ProductCalculator product={calculator} />
             </div>
             <p className="calculator-global-disclaimer">
-              <strong>Preview disclaimer:</strong> Quantity previews only multiply the project inputs entered above. Any displayed cost comparison uses illustrative demo rates only; it is not a quote or approved savings estimate. These calculations are not engineering advice or approved dosage recommendations. Confirm specifications and dosage with the project design and product guidance.
+              <strong>Preview disclaimer:</strong> Illustrative dosage preview only. Final application-specific dosage and fibre selection need to be configured.
             </p>
           </div>
         </section>

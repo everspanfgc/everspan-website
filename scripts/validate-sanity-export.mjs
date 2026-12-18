@@ -178,13 +178,17 @@ const catalogueSourceEnd = productCatalogue.indexOf("export const productDirecto
 const catalogueSource = catalogueSourceEnd < 0 ? productCatalogue : productCatalogue.slice(0, catalogueSourceEnd);
 const productSlugs = [...catalogueSource.matchAll(/\bslug:\s*"([a-z0-9-]+)"/g)].map((match) => match[1]);
 const productImages = [...catalogueSource.matchAll(/\bimage:\s*"\/([^"]+)"/g)].map((match) => match[1]);
-assert(productSlugs.length === 14, `Expected 14 catalogue product routes; found ${productSlugs.length}.`);
+assert(productSlugs.length === 13, `Expected 13 catalogue product routes; found ${productSlugs.length}.`);
 assert(new Set(productSlugs).size === productSlugs.length, "Catalogue product routes contain duplicate slugs.");
 const productRoutes = ["gfrp-rebar", ...productSlugs];
-assert(new Set(productRoutes).size === 15, "Expected 15 unique product routes.");
+assert(new Set(productRoutes).size === 14, "Expected 14 unique product routes.");
 
 for (const route of productRoutes) {
-  await readExport(`/products/${route}/`);
+  const productPage = await readExport(`/products/${route}/`);
+  assert(!productPage.includes("catalogue-specs-section")
+    && !productPage.includes("catalogue-product-sheet-section")
+    && !productPage.includes("catalogue-notes"),
+  `Product reference-only sections must not be published: ${route}`);
 }
 
 const requiredAssets = [...new Set([
@@ -219,6 +223,8 @@ const gfrpCalculatorPage = await readExport("/products/gfrp-rebar/");
 const fiberCalculatorPage = await readExport("/products/concrete-fibers/");
 await readExport("/about/");
 await readExport("/products/");
+assert(!await exists(path.join(exportDirectory, "products", "crack-control-fibres")),
+  "The retired Crack Control Fibres product route must not be exported.");
 if (rebarSettings) {
   assert(gfrpCalculatorPage.includes('id="flooring-method"')
     && gfrpCalculatorPage.includes('id="flooring-area"')
@@ -233,9 +239,13 @@ if (rebarSettings) {
     && gfrpCalculatorPage.includes("Rebar calculator settings have not been published in Sanity yet."),
   "Missing rebar calculator settings must be explained on the homepage and GFRP Rebar page.");
 }
-const fiberTypeSelect = fiberCalculatorPage.match(/<select id="fiber-type"[\s\S]*?<\/select>/)?.[0];
-assert(fiberTypeSelect?.includes("AR glass fibre") && (fiberTypeSelect.match(/<option\b/g) ?? []).length === 1,
-  "The Concrete Fiber calculator must offer only AR glass fibre.");
+assert(fiberCalculatorPage.includes("What is your application?")
+  && fiberCalculatorPage.includes("Plastering Fibre")
+  && fiberCalculatorPage.includes("Number of cement bags")
+  && /<strong>20\.00(?:<!-- -->)? kg<\/strong>/.test(fiberCalculatorPage)
+  && !fiberCalculatorPage.includes("Supplied dosage examples")
+  && !fiberCalculatorPage.includes("SUPPLIED PRODUCT INFORMATION"),
+  "The Concrete Fiber calculator or reference-only product content is incorrect.");
 const homepageBlogCardCount = (homepage.match(/class="featured-product-card homepage-blog-card"/g) ?? []).length;
 assert(homepageBlogCardCount === Math.min(posts.length, 4),
   "The homepage must display up to four published blog cards.");

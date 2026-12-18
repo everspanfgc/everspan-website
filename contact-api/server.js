@@ -22,7 +22,6 @@ const products = new Map([
   ["moulded-grating", "FRP Moulded Grating"],
   ["ready-plaster", "Ready Plaster"],
   ["block-joint", "Block Joint"],
-  ["crack-control-fibres", "Crack Control Fibres"],
   ["other", "Other / not sure"],
 ]);
 const allowedFields = new Set([

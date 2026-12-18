@@ -9,7 +9,6 @@ const products: Record<string, string> = {
   fiber: "Concrete Fiber",
   "ready-plaster": "Ready Plaster",
   "block-joint": "Block Joint",
-  "crack-control-fibres": "Crack Control Fibres",
   profile: "FRP Profiles",
   "bent-elements": "GFRP Bent Elements",
   other: "Other / not sure",

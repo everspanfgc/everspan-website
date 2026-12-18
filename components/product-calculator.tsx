@@ -7,16 +7,17 @@ import { jsPDF } from "jspdf";
 import {
   ArrowRight,
   ArrowUpRight,
+  Building2,
   Calculator,
   Download,
   MessageCircle,
+  PaintRoller,
 } from "lucide-react";
 
 import {
   calculateProductQuantity,
   calculateRebarFlooringEstimate,
   type CalculatorProduct,
-  type CalculatorResult,
   type FiberCalculatorInput,
   type FlooringMaterialEstimate,
   type RebarFlooringInput,
@@ -26,6 +27,10 @@ import type { RebarCalculatorSettings } from "@/lib/sanity/types";
 import { siteConfig } from "@/lib/site-data";
 
 const formatQuantity = (value: number) => new Intl.NumberFormat("en-IN", {
+  maximumFractionDigits: 2,
+}).format(value);
+const formatFiberQuantity = (value: number) => new Intl.NumberFormat("en-IN", {
+  minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 }).format(value);
 const formatINR = (value: number, maximumFractionDigits = 0) => new Intl.NumberFormat("en-IN", {
@@ -480,103 +485,85 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
   );
 }
 
-function FiberCalculator({ product }: { product: CalculatorProduct }) {
-  const fiberType = "glass" as const;
-  const [dosage, setDosage] = useState("");
-  const [volume, setVolume] = useState("");
-  const [result, setResult] = useState<CalculatorResult | null>(null);
-  const [calculationError, setCalculationError] = useState<string | null>(null);
-  const clearCalculation = () => {
-    setResult(null);
-    setCalculationError(null);
-  };
-
-  const calculate = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const input: FiberCalculatorInput = {
-      productId: "fiber",
-      fiberType,
-      dosage: Number(dosage),
-      volume: Number(volume),
-    };
-    const outcome = calculateProductQuantity(input);
-    if (!outcome.success) {
-      setResult(null);
-      setCalculationError(outcome.error);
-      return;
-    }
-    setCalculationError(null);
-    setResult(outcome.result);
-  };
-
-  const fiberComparisonDetails = result?.cost !== undefined
-    && result.referenceCost !== undefined
-    && result.savings !== undefined
-    && result.savingsAmount !== undefined
-    && result.referenceName
-    ? ` Illustrative estimate: ${formatINR(result.cost)}. Comparison against ${result.referenceName}: ${formatINR(result.referenceCost)}.`
-    : "";
-  const whatsappMessage = result
-    ? `Hi Everspan, I used the ${product.name} calculator. Inputs: ${result.inputSummary}. Estimated requirement: ${formatQuantity(result.amount)} ${result.unit}.${fiberComparisonDetails} Please confirm current pricing, dosage and project requirements.`
-    : "";
-  const whatsappHref = result
-    ? `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(whatsappMessage)}`
-    : "";
-  const contactHref = `/contact/?product=${product.id}&request=sample`;
+function FiberCalculator() {
+  const [application, setApplication] = useState<FiberCalculatorInput["application"]>("plastering");
+  const [basis, setBasis] = useState<"cementBags" | "concreteVolume">("cementBags");
+  const [quantity, setQuantity] = useState("200");
+  const input = application === "plastering"
+    ? { application: "plastering", cementBags: Number(quantity) } as const
+    : basis === "cementBags"
+      ? { application: "concrete", basis: "cementBags", cementBags: Number(quantity) } as const
+      : { application: "concrete", basis: "concreteVolume", concreteVolume: Number(quantity) } as const;
+  const outcome = calculateProductQuantity(input);
 
   return (
-    <div className="calculator-preview">
-      <div className="calculator-preview-head">
-        <div className="calculator-icon"><Calculator size={20} /></div>
-        <div>
-          <span>PROJECT INPUTS</span>
-          <strong>Quantity preview</strong>
+    <div className="calculator-preview fiber-calculator">
+      <div className="fiber-application-picker">
+        <p>What is your application?</p>
+        <div className="fiber-application-options" role="group" aria-label="Application">
+          <button
+            type="button"
+            className={`fiber-application-option${application === "plastering" ? " is-active" : ""}`}
+            onClick={() => { setApplication("plastering"); setBasis("cementBags"); }}
+            aria-pressed={application === "plastering"}
+          >
+            <PaintRoller size={24} aria-hidden="true" />
+            <span><strong>Plastering</strong><small>Fibre for plaster applications</small></span>
+          </button>
+          <button
+            type="button"
+            className={`fiber-application-option${application === "concrete" ? " is-active" : ""}`}
+            onClick={() => setApplication("concrete")}
+            aria-pressed={application === "concrete"}
+          >
+            <Building2 size={24} aria-hidden="true" />
+            <span><strong>Concrete application</strong><small>Fibre for concrete applications</small></span>
+          </button>
         </div>
-        <span className="preview-status">DEMO</span>
       </div>
-      <div className="calculator-layout">
-        <form onSubmit={calculate} className="calculator-form calculator-form--fiber">
-          <div className="calculator-input-group">
-            <label htmlFor="fiber-type">Fibre type</label>
-            <select id="fiber-type" value={fiberType} onChange={clearCalculation}>
-              <option value="glass">AR glass fibre</option>
-            </select>
+
+      {application === "concrete" && (
+        <div className="fiber-basis-picker">
+          <p>How would you like to calculate?</p>
+          <div role="group" aria-label="Calculation basis">
+            <button type="button" className={basis === "cementBags" ? "is-active" : ""} onClick={() => setBasis("cementBags")} aria-pressed={basis === "cementBags"}>Cement bags</button>
+            <button type="button" className={basis === "concreteVolume" ? "is-active" : ""} onClick={() => setBasis("concreteVolume")} aria-pressed={basis === "concreteVolume"}>Concrete m³</button>
           </div>
-          <div className="calculator-input-group">
-            <label htmlFor="fiber-dosage">Project dosage (kg/m³)</label>
-            <input id="fiber-dosage" type="number" min="0.01" max="100" step="0.01" required value={dosage} onChange={(event) => { setDosage(event.target.value); clearCalculation(); }} />
-          </div>
-          <div className="calculator-input-group">
-            <label htmlFor="fiber-volume">Concrete volume (m³)</label>
-            <input id="fiber-volume" type="number" min="0.01" max="100000" step="0.01" required value={volume} onChange={(event) => { setVolume(event.target.value); clearCalculation(); }} />
-          </div>
-          <button type="submit" className="button button--primary calculator-submit">Calculate estimate <ArrowRight size={16} /></button>
-        </form>
-        <div className="calculator-output">
-          {calculationError ? <p className="calculator-global-disclaimer" role="alert">{calculationError}</p> : null}
-          {result ? (
-            <div className="calculator-results" aria-live="polite">
-              <div className="calculator-quantity-result">
-                <span>ILLUSTRATIVE MATERIAL REQUIREMENT</span>
-                <strong>{formatQuantity(result.amount)} {result.unit}</strong>
-                <small>{result.inputSummary}</small>
-              </div>
-              {result.cost !== undefined && result.referenceCost !== undefined && result.savings !== undefined && result.savingsAmount !== undefined && result.referenceName ? (
-                <div className="calculator-result-metrics">
-                  <div className="calculator-result-cost"><span>ILLUSTRATIVE ESTIMATED COST</span><strong>{formatINR(result.cost)}</strong><small>Demo rate only</small></div>
-                  <div className="calculator-result-savings"><span>INDICATIVE DIFFERENCE</span><strong>{result.savings >= 0 ? `${result.savings}%` : `${Math.abs(result.savings)}% higher`}</strong><small>Versus illustrative reference</small></div>
-                  <div className="calculator-result-amount"><span>{result.savingsAmount >= 0 ? "INDICATIVE COST SAVED" : "INDICATIVE EXTRA COST"}</span><strong>{formatINR(Math.abs(result.savingsAmount))}</strong><small>Illustrative difference only</small></div>
-                </div>
-              ) : null}
-              <div className="calculator-result-actions">
-                <Link className="button button--primary" href={contactHref}>Request a free sample <ArrowRight size={16} /></Link>
-                <a className="button button--whatsapp-estimate" href={whatsappHref} target="_blank" rel="noreferrer"><MessageCircle size={17} /> Discuss this estimate <ArrowUpRight size={16} /></a>
-              </div>
-            </div>
-          ) : (
-            <div className="calculator-empty-state"><span>Enter project details and calculate to see your estimate.</span></div>
-          )}
         </div>
+      )}
+
+      <div className="fiber-quantity-input">
+        <label htmlFor="fiber-quantity">{basis === "concreteVolume" && application === "concrete" ? "Concrete volume (m³)" : "Number of cement bags"}</label>
+        <input
+          id="fiber-quantity"
+          type="number"
+          min="0.01"
+          max="100000"
+          step="any"
+          value={quantity}
+          onChange={(event) => setQuantity(event.target.value)}
+        />
+      </div>
+
+      <div className="fiber-calculator-result" aria-live="polite">
+        <h3>Automatically selected product</h3>
+        {outcome.success ? (
+          <>
+            <div className="fiber-selected-product">
+              <strong>{outcome.result.productName}</strong>
+              <small>{outcome.result.fiberLengthMm} mm fibre · Product length and dosage configured by Everspan</small>
+            </div>
+            <div className="fiber-estimated-requirement">
+              <h4>Estimated fibre requirement</h4>
+              <strong>{formatFiberQuantity(outcome.result.amount)} kg</strong>
+            </div>
+          </>
+        ) : (
+          <p className="fiber-calculation-error" role="alert">{outcome.error}</p>
+        )}
+        <p className="fiber-calculator-disclaimer">
+          Illustrative dosage preview only. Final application-specific dosage and fibre selection need to be configured.
+        </p>
       </div>
     </div>
   );
@@ -591,5 +578,5 @@ export function ProductCalculator({
 }) {
   return product.id === "rebar"
     ? <RebarFlooringCalculator settings={rebarSettings} />
-    : <FiberCalculator product={product} />;
+    : <FiberCalculator />;
 }

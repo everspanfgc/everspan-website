@@ -33,7 +33,6 @@ const productGroups: ProductGroup[] = [
       { name: "GFRP Bent Elements", href: "/products/gfrp-bent-element/" },
       { name: "FRP Profiles", href: "/products/gfrp-profile/" },
       { name: "Concrete Fiber", href: "/products/concrete-fibers/" },
-      { name: "Crack Control Fibres", href: "/products/crack-control-fibres/" },
       { name: "Fibre Glass Mesh", href: "/products/frp-mesh-for-plastering/" },
       { name: "GFRP Mesh", href: "/products/gfrp-mesh/" },
     ],

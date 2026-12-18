@@ -145,13 +145,39 @@ test("CO2 savings are included only after factors are verified", () => {
   assert.match(incompleteOutcome.error, /Verified CO₂ factors are incomplete/);
 });
 
-test("concrete fiber quantity estimate remains available", () => {
-  const outcome = calculateProductQuantity({
-    productId: "fiber",
-    fiberType: "glass",
-    dosage: 1.5,
-    volume: 20,
-  });
+test("plastering fibre preview applies 100 g per cement bag and selects 6 mm fibre", () => {
+  const outcome = calculateProductQuantity({ application: "plastering", cementBags: 200 });
   assert.equal(outcome.success, true);
-  assert.equal(outcome.result.amount, 30);
+  assert.equal(outcome.result.amount, 20);
+  assert.equal(outcome.result.unit, "kg");
+  assert.equal(outcome.result.productName, "Plastering Fibre");
+  assert.equal(outcome.result.fiberLengthMm, 6);
+});
+
+test("concrete fibre preview supports cement bags and cubic metres with 12 mm fibre", () => {
+  const bagsOutcome = calculateProductQuantity({
+    application: "concrete",
+    basis: "cementBags",
+    cementBags: 200,
+  });
+  const volumeOutcome = calculateProductQuantity({
+    application: "concrete",
+    basis: "concreteVolume",
+    concreteVolume: 20,
+  });
+  assert.equal(bagsOutcome.success, true);
+  assert.equal(bagsOutcome.result.amount, 20);
+  assert.equal(volumeOutcome.success, true);
+  assert.equal(volumeOutcome.result.amount, 20);
+  assert.equal(volumeOutcome.result.unit, "kg");
+  assert.equal(volumeOutcome.result.productName, "Concrete Application Fibre");
+  assert.equal(volumeOutcome.result.fiberLengthMm, 12);
+});
+
+test("concrete fibre preview rejects zero, non-finite, and out-of-range quantities", () => {
+  for (const cementBags of [0, Number.NaN, 100001]) {
+    const outcome = calculateProductQuantity({ application: "plastering", cementBags });
+    assert.equal(outcome.success, false);
+    assert.match(outcome.error, /quantity greater than 0/);
+  }
 });

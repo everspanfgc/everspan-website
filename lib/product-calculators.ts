@@ -68,59 +68,21 @@ export type CalculatorResult = {
   amount: number;
   unit: string;
   inputSummary: string;
-  cost?: number;
-  referenceCost?: number;
-  savings?: number;
-  savingsAmount?: number;
-  referenceName?: string;
+  productName: string;
+  fiberLengthMm: number;
 };
 
 export type CalculationOutcome =
   | { success: true; result: CalculatorResult }
   | { success: false; error: string };
 
-export type FiberCalculatorInput = {
-  productId: "fiber";
-  fiberType: "glass" | "pp";
-  dosage: number;
-  volume: number;
-};
-
-const fiberDemoRates = {
-  glass: { everspan: 235, reference: 285, label: "AR glass fibre" },
-  pp: { everspan: 110, reference: 140, label: "polypropylene fibre" },
-};
+export type FiberCalculatorInput =
+  | { application: "plastering"; cementBags: number }
+  | { application: "concrete"; basis: "cementBags"; cementBags: number }
+  | { application: "concrete"; basis: "concreteVolume"; concreteVolume: number };
 
 const isPositiveFinite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
-
-function quantityResult(amount: number, unit: string, inputSummary: string): CalculationOutcome {
-  if (!isPositiveFinite(amount)) {
-    return { success: false, error: "The entered values produce an invalid or out-of-range quantity." };
-  }
-  return { success: true, result: { amount, unit, inputSummary } };
-}
-
-function addDemoComparison(
-  result: CalculatorResult,
-  everspanRate: number,
-  referenceRate: number,
-  referenceName: string,
-): CalculatorResult {
-  const cost = Math.round(everspanRate * result.amount);
-  const referenceCost = Math.round(referenceRate * result.amount);
-  if (!Number.isFinite(cost) || !Number.isFinite(referenceCost) || referenceCost <= 0) return result;
-
-  const savingsAmount = referenceCost - cost;
-  return {
-    ...result,
-    cost,
-    referenceCost,
-    savingsAmount,
-    savings: Math.round((savingsAmount / referenceCost) * 100),
-    referenceName,
-  };
-}
 
 function getCostIncludingGst(cost: number, includesGst: boolean, gstPercentage: number) {
   return includesGst ? cost : cost * (1 + gstPercentage / 100);
@@ -360,27 +322,35 @@ export function calculateRebarFlooringEstimate(
 }
 
 export function calculateProductQuantity(input: FiberCalculatorInput): CalculationOutcome {
-  if (!isPositiveFinite(input.dosage) || input.dosage < 0.01 || input.dosage > 100) {
-    return { success: false, error: "Enter a dosage from 0.01 to 100 kg/m³." };
-  }
-  if (!isPositiveFinite(input.volume) || input.volume < 0.01 || input.volume > 100000) {
-    return { success: false, error: "Enter a concrete volume from 0.01 to 100,000 m³." };
+  const quantity = input.application === "concrete" && input.basis === "concreteVolume"
+    ? input.concreteVolume
+    : input.cementBags;
+  if (!isPositiveFinite(quantity) || quantity > 100_000) {
+    return { success: false, error: "Enter a quantity greater than 0 and no more than 100,000." };
   }
 
-  const fiberRates = fiberDemoRates[input.fiberType];
-  const outcome = quantityResult(
-    input.dosage * input.volume,
-    "kg",
-    `${fiberRates.label}, ${input.dosage} kg/m³ dosage, ${input.volume} m³ concrete`,
-  );
-  if (!outcome.success) return outcome;
+  const isConcreteVolume = input.application === "concrete" && input.basis === "concreteVolume";
+  const productName = input.application === "plastering"
+    ? "Plastering Fibre"
+    : "Concrete Application Fibre";
+  const fiberLengthMm = input.application === "plastering" ? 6 : 12;
+  const amount = isConcreteVolume ? quantity : quantity * 100 / 1000;
+  const inputSummary = isConcreteVolume
+    ? `${quantity} m³ concrete`
+    : `${quantity} cement bags`;
+  if (!isPositiveFinite(amount)) {
+    return { success: false, error: "The entered values produce an invalid or out-of-range quantity." };
+  }
 
-  const referenceName = input.fiberType === "pp"
-    ? "conventional polypropylene concrete fibre benchmark"
-    : "conventional concrete reinforcement fibre";
   return {
     success: true,
-    result: addDemoComparison(outcome.result, fiberRates.everspan, fiberRates.reference, referenceName),
+    result: {
+      amount,
+      unit: "kg",
+      inputSummary,
+      productName,
+      fiberLengthMm,
+    },
   };
 }
 
@@ -395,6 +365,6 @@ export const CALCULATOR_PRODUCTS: CalculatorProduct[] = [
   {
     id: "fiber",
     name: "Concrete Fiber",
-    description: "Enter the project dosage and concrete volume to estimate the required concrete fiber quantity. Confirm the fiber type and dosage with the mix design and supplier before use.",
+    description: "Choose plastering or concrete application and enter cement bags or concrete volume to preview an illustrative fibre requirement.",
   },
 ];

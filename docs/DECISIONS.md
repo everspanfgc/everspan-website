@@ -9,7 +9,7 @@ This is the decision record for project work. “Confirmed” below means an exp
 - **Preservation:** retain the existing homepage hero animation and approved design changes. Do not replace working components or revert recent changes without a clear reason.
 - **Stack:** Next.js App Router with TypeScript and React; Tailwind is configured, while custom CSS drives much of the design. See [PROJECT-HANDOFF.md](PROJECT-HANDOFF.md) for the inspected file map and versions.
 - **Visual system:** navy `#09265D`, charcoal `#414141`, accent blue `#1456A0`, light grey `#F2F4F7`, white `#FFFFFF`, and border grey `#D7DCE3`; Montserrat headings and Inter body/navigation.
-- **Calculator status:** the homepage selector offers the Flooring Cost & Savings Calculator and Concrete Fiber. The flooring calculator is also on the GFRP Rebar product page and compares TMT steel, same-diameter GFRP, and the next smaller configured GFRP diameter. Settings come from the published Sanity singleton; seeded values remain provisional. CO₂ output requires verified factors. Results are indicative estimates, not quotations, verified savings claims, structural-equivalence recommendations, or engineering advice.
+- **Calculator status:** the homepage selector offers the Flooring Cost & Savings Calculator and Concrete Fiber. The flooring calculator is also on the GFRP Rebar product page and compares TMT steel, same-diameter GFRP, and the next smaller configured GFRP diameter. Settings come from the published Sanity singleton; seeded values remain provisional. CO₂ output requires verified factors. The fiber calculator uses the provided illustrative dosage formulas for plastering and concrete; final application-specific dosage and fibre selection still need to be configured. Results are indicative estimates, not quotations, verified savings claims, structural-equivalence recommendations, or engineering advice.
 - **Contact/CMS decision:** the contact form uses a prefilled email draft to `everspan.fgc@gmail.com`; the visitor must send it themselves. Sanity manages blog posts, FAQs, applications, and PDF resources. The static website includes published content at build time; a new successful build and upload are needed after content changes.
 - **Catalogue asset:** the requester supplied `public/catalogue/Everspan_Catalogue.pdf` for the direct download button.
 - **Content status:** homepage product/application data includes provisional examples; placeholders are not client approvals. Homepage blog highlights use published Sanity posts; no sample CMS content is added by the static-export build.
@@ -18,23 +18,22 @@ This is the decision record for project work. “Confirmed” below means an exp
 
 ## Current navigation intent, not page approval
 
-The header currently lists these 15 future product paths:
+The header currently lists these 14 product paths:
 
 1. GFRP Rebar — `/products/gfrp-rebar`
 2. GFRP Bent Element — `/products/gfrp-bent-element`
 3. FRP Profiles — `/products/gfrp-profile`
 4. Concrete Fibers — `/products/concrete-fibers`
-5. Crack Control Fibres — `/products/crack-control-fibres`
-6. Fibre Glass Mesh — `/products/frp-mesh-for-plastering`
-7. GFRP Mesh — `/products/gfrp-mesh`
-8. FRP Manhole Covers — `/products/frp-manhole-covers`
-9. FRP Jali for Bathroom — `/products/frp-jali-bathroom`
-10. FRP Cable Tray — `/products/frp-cable-tray`
-11. FRP Moulded Grating — `/products/frp-moulded-grating`
-12. FRP Handrails — `/products/frp-handrails`
-13. FRP Benches — `/products/frp-benches`
-14. Ready Plaster — `/products/ready-plaster`
-15. Block Joint — `/products/block-joint`
+5. Fibre Glass Mesh — `/products/frp-mesh-for-plastering`
+6. GFRP Mesh — `/products/gfrp-mesh`
+7. FRP Manhole Covers — `/products/frp-manhole-covers`
+8. FRP Jali for Bathroom — `/products/frp-jali-bathroom`
+9. FRP Cable Tray — `/products/frp-cable-tray`
+10. FRP Moulded Grating — `/products/frp-moulded-grating`
+11. FRP Handrails — `/products/frp-handrails`
+12. FRP Benches — `/products/frp-benches`
+13. Ready Plaster — `/products/ready-plaster`
+14. Block Joint — `/products/block-joint`
 
 These are menu labels and URL paths in `components/site-header.tsx`; the product directory lists all 15 current product routes. Product names, specifications, and the complete catalog remain subject to client approval.
 

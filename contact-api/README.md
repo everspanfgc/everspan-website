@@ -53,7 +53,7 @@ Example request:
 - Name: trimmed and whitespace-normalized, up to 120 characters, must contain a letter or number.
 - Phone: up to 40 characters; accepts Indian 10-digit mobile or landline numbers, optional leading `0` or `+91`/`91`/`0091` country code, with common separators.
 - City: trimmed and whitespace-normalized, up to 100 characters, must contain a letter or number.
-- Product: optional; `rebar`, `fiber`, `profile`, `bent-elements`, `cable-tray`, `moulded-grating`, `ready-plaster`, `block-joint`, `crack-control-fibres`, or `other`.
+- Product: optional; `rebar`, `fiber`, `profile`, `bent-elements`, `cable-tray`, `moulded-grating`, `ready-plaster`, `block-joint`, or `other`.
 - Message: optional, up to 5,000 characters.
 - JSON request body: limited to 10 KB.
 

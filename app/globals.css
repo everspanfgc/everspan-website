@@ -3592,3 +3592,48 @@ html[data-theme="dark"] .flooring-pdf-gate-row input { color: var(--heading); }
   .flooring-result-actions .button { width: 100%; justify-content: center; }
   .flooring-pdf-gate-row { flex-direction: column; }
 }
+
+.fiber-calculator { padding: clamp(16px, 2.4vw, 24px); border: 1px solid var(--border); border-radius: 12px; }
+.fiber-application-picker > p,
+.fiber-basis-picker > p { margin: 0 0 10px; color: var(--heading, var(--navy)); font-size: 15px; font-weight: 700; }
+.fiber-application-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.fiber-application-option {
+  display: flex; align-items: flex-start; gap: 12px; min-height: 100px; padding: 16px;
+  border: 1px solid var(--border); border-radius: 14px; background: #F3F3F3; color: var(--heading, var(--navy));
+  text-align: left; cursor: pointer; transition: border-color .2s ease, background .2s ease;
+}
+.fiber-application-option > svg { flex: 0 0 auto; }
+.fiber-application-option > span { display: grid; gap: 5px; }
+.fiber-application-option strong { font-size: 15px; }
+.fiber-application-option small { color: #707070; font-size: 12px; line-height: 1.45; }
+.fiber-application-option:hover,
+.fiber-application-option.is-active { border-color: var(--blue); }
+.fiber-application-option.is-active { border-width: 2px; background: var(--surface, #fff); }
+.fiber-basis-picker { margin-top: 20px; }
+.fiber-basis-picker > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fiber-basis-picker button { min-height: 42px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #777; font-size: 13px; cursor: pointer; }
+.fiber-basis-picker button.is-active { border-color: var(--blue); color: var(--heading, var(--navy)); }
+.fiber-quantity-input { display: grid; gap: 9px; margin-top: 24px; }
+.fiber-quantity-input label { color: var(--heading, var(--navy)); font-size: 15px; font-weight: 700; }
+.fiber-quantity-input input { width: 100%; min-height: 50px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface, #fff); color: var(--heading, var(--navy)); font-size: 16px; }
+.fiber-quantity-input input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.fiber-calculator-result { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); }
+.fiber-calculator-result h3 { margin: 0 0 12px; color: var(--heading, var(--navy)); font-size: 16px; }
+.fiber-selected-product { display: grid; gap: 6px; padding: 10px 14px 14px; }
+.fiber-selected-product strong { color: var(--heading, var(--navy)); font: 700 20px/1.35 "Montserrat", sans-serif; }
+.fiber-selected-product small { color: var(--muted-copy, #747474); font-size: 12px; line-height: 1.5; }
+.fiber-estimated-requirement { display: grid; gap: 8px; margin-top: 12px; }
+.fiber-estimated-requirement h4 { margin: 0; color: var(--heading, var(--navy)); font-size: 16px; }
+.fiber-estimated-requirement strong { color: #16734A; font: 800 29px/1.2 "Montserrat", sans-serif; }
+.fiber-calculator-disclaimer { margin: 16px 0 0; color: var(--muted-copy, #747474); font-size: 12px; line-height: 1.55; }
+.fiber-calculation-error { margin: 10px 0; color: #9a3440; font-size: 13px; }
+html[data-theme="dark"] .fiber-application-option { background: var(--surface-raised, #13263C); }
+html[data-theme="dark"] .fiber-application-option small { color: var(--muted-copy); }
+html[data-theme="dark"] .fiber-basis-picker button { color: var(--muted-copy); }
+html[data-theme="dark"] .fiber-basis-picker button.is-active { color: var(--heading); }
+html[data-theme="dark"] .fiber-estimated-requirement strong { color: #62CA91; }
+
+@media (max-width: 560px) {
+  .fiber-application-options { grid-template-columns: 1fr; }
+  .fiber-application-option { min-height: 86px; }
+}

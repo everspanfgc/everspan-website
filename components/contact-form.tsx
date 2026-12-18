@@ -9,7 +9,6 @@ const productOptions = [
   { value: "fiber", label: "Concrete Fiber" },
   { value: "ready-plaster", label: "Ready Plaster" },
   { value: "block-joint", label: "Block Joint" },
-  { value: "crack-control-fibres", label: "Crack Control Fibres" },
   { value: "profile", label: "FRP Profiles" },
   { value: "bent-elements", label: "GFRP Bent Elements" },
   { value: "cable-tray", label: "FRP Cable Tray" },

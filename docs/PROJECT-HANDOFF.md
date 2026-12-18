@@ -81,11 +81,11 @@ The theme toggle stores the selected preview theme in local storage. Keep the he
 
 ## Site structure: implemented versus planned
 
-**Implemented:** the root homepage, shared header/footer, About page, product directory, all 15 product detail routes, `/faqs`, `/applications`, `/blogs`, `/resources`, generated blog/application detail pages, and `/contact`. Next.js exports static files to `out/`, including sitemap and robots output.
+**Implemented:** the root homepage, shared header/footer, About page, product directory, 14 product detail routes, `/faqs`, `/applications`, `/blogs`, `/resources`, generated blog/application detail pages, and `/contact`. Next.js exports static files to `out/`, including sitemap and robots output.
 
 **Still later work:** direct quote-request processing and any supporting backend/admin/database. Static files must be rebuilt and uploaded for Sanity changes to appear; automatic dispatch requires the documented owner-side webhook setup. The product catalogue PDF is stored at `public/catalogue/Everspan_Catalogue.pdf`.
 
-The header groups the 15 current product paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Product names and claims remain subject to client approval.
+The header groups the 14 current product paths below into reinforcement/profiles, FRP infrastructure/fabrication, and construction materials. Product names and claims remain subject to client approval.
 
 ## Product entries and URL paths
 
@@ -95,19 +95,18 @@ The header groups the 15 current product paths below into reinforcement/profiles
 | 2 | GFRP Bent Element | `/products/gfrp-bent-element` | Implemented |
 | 3 | FRP Profiles | `/products/gfrp-profile` | Implemented |
 | 4 | Concrete Fibers | `/products/concrete-fibers` | Updated with supplied product sheet |
-| 5 | Crack Control Fibres | `/products/crack-control-fibres` | Implemented from supplied product sheet |
-| 6 | Fibre Glass Mesh | `/products/frp-mesh-for-plastering` | Implemented from supplied poster |
-| 7 | GFRP Mesh | `/products/gfrp-mesh` | Implemented |
-| 8 | FRP Manhole Covers | `/products/frp-manhole-covers` | Implemented |
-| 9 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Implemented from supplied poster |
-| 10 | FRP Cable Tray | `/products/frp-cable-tray` | Updated with supplied product sheet |
-| 11 | FRP Moulded Grating | `/products/frp-moulded-grating` | Updated with supplied product sheet |
-| 12 | FRP Handrails | `/products/frp-handrails` | Implemented; placeholder imagery and details |
-| 13 | FRP Benches | `/products/frp-benches` | Implemented; placeholder imagery and details |
-| 14 | Ready Plaster | `/products/ready-plaster` | Implemented from supplied product sheet |
-| 15 | Block Joint | `/products/block-joint` | Implemented from supplied product sheet |
+| 5 | Fibre Glass Mesh | `/products/frp-mesh-for-plastering` | Implemented from supplied poster |
+| 6 | GFRP Mesh | `/products/gfrp-mesh` | Implemented |
+| 7 | FRP Manhole Covers | `/products/frp-manhole-covers` | Implemented |
+| 8 | FRP Jali for Bathroom | `/products/frp-jali-bathroom` | Implemented from supplied poster |
+| 9 | FRP Cable Tray | `/products/frp-cable-tray` | Updated with supplied product sheet |
+| 10 | FRP Moulded Grating | `/products/frp-moulded-grating` | Updated with supplied product sheet |
+| 11 | FRP Handrails | `/products/frp-handrails` | Implemented; placeholder imagery and details |
+| 12 | FRP Benches | `/products/frp-benches` | Implemented; placeholder imagery and details |
+| 13 | Ready Plaster | `/products/ready-plaster` | Implemented from supplied product sheet |
+| 14 | Block Joint | `/products/block-joint` | Implemented from supplied product sheet |
 
-The supplied crack-control fibre, concrete reinforcement fibre, FRP cable tray and FRP moulded grating sheets are preserved under `public/images/products/product-sheets/` and shown on their relevant detail pages.
+Supplied product sheets are preserved under `public/images/products/product-sheets/` as internal reference assets. Catalogue product pages no longer render product-sheet, specification-table, or reference-note sections.
 
 Product naming and claims are user-directed changes but should still be confirmed before treating them as permanent client-approved catalog details.
 

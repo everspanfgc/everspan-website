@@ -417,7 +417,7 @@ function CalculatorSection({ rebarSettings }: { rebarSettings: RebarCalculatorSe
         <p className="calculator-global-disclaimer">
           {activeCalculatorId === "rebar"
             ? "Calculations are indicative estimates based on the selected grid spacing and material specifications. Actual quantities may vary depending on structural design, site conditions, laps, wastage and cover requirements. Final reinforcement selection must be approved by a qualified structural engineer."
-            : "Illustrative estimates only—not a quote or engineering advice. Demo rates and formulas require confirmation before project use."}
+            : "Illustrative dosage preview only. Final application-specific dosage and fibre selection need to be configured."}
         </p>
       </div>
     </section>
