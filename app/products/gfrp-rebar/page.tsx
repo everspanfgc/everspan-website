@@ -4,18 +4,22 @@ import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 import { JsonLd } from "@/components/json-ld";
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
 import { ProductCalculator } from "@/components/product-calculator";
+import { ApplicationsDirectory } from "@/components/applications-directory";
+import { ProductFaqSection } from "@/components/product-faq-section";
+import { RequestFreeSample } from "@/components/request-free-sample";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { siteConfig } from "@/lib/site-data";
 import { siteUrl } from "@/lib/sanity/config";
-import { getRebarCalculatorSettings } from "@/lib/sanity/content";
+import { getApplicationsByProduct, getProductFaqs, getRebarCalculatorSettings } from "@/lib/sanity/content";
 import { createPageMetadata } from "@/lib/seo";
 import { REBAR_CALCULATOR } from "@/lib/product-calculators";
+import { productPortfolioImages } from "@/lib/product-catalogue";
 
 export const metadata = createPageMetadata({
   title: "GFRP Rebar in India",
   description: "Explore GFRP rebar product information and an illustrative calculator from Everspan in Hubballi (Hubli), Karnataka, India.",
   pathname: "/products/gfrp-rebar/",
-  image: "/images/products/gfrp-rebar/hero.jpg",
+  image: productPortfolioImages["gfrp-rebar"],
 });
 
 const rebarSizes = [
@@ -42,21 +46,17 @@ const benefits = [
   { title: "Easy handling", detail: "Lightweight material for easier handling." },
 ];
 
-const applications = [
-  "Buildings",
-  "Bridges",
-  "Precast elements",
-  "Industrial floors",
-  "Marine structures",
-];
-
 export default async function GfrpRebarPage() {
-  const rebarSettings = await getRebarCalculatorSettings();
+  const [rebarSettings, applicationsByProduct, faqs] = await Promise.all([
+    getRebarCalculatorSettings(),
+    getApplicationsByProduct("gfrp-rebar"),
+    getProductFaqs("gfrp-rebar", "GFRP Rebar"),
+  ]);
   const productStructuredData = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: "GFRP Rebar",
-    image: `${siteUrl}/images/products/gfrp-rebar/hero.jpg`,
+    image: `${siteUrl}${productPortfolioImages["gfrp-rebar"]}`,
     description: "GFRP rebar for concrete reinforcement. Everspan product information, applications, sizes and an illustrative quantity calculator.",
     category: "Concrete reinforcement",
     brand: { "@type": "Brand", name: "Everspan" },
@@ -96,13 +96,16 @@ export default async function GfrpRebarPage() {
               <li><Check size={17} /> High strength</li>
               <li><Check size={17} /> Lightweight</li>
             </ul>
-            <a className="button button--primary" href="#quote">
-              Request a quote <ArrowRight size={17} />
-            </a>
+            <div className="catalogue-hero-actions">
+              <a className="button button--primary" href="/get-a-quote/">
+                Request a quote <ArrowRight size={17} />
+              </a>
+              <RequestFreeSample productName="GFRP Rebar" />
+            </div>
           </div>
           <div className="gfrp-hero-media">
             <div className="gfrp-hero-image">
-              <GfrpRebarHeroImage />
+              <GfrpRebarHeroImage src={productPortfolioImages["gfrp-rebar"]} />
             </div>
             <span className="gfrp-image-caption">GFRP Rebar</span>
           </div>
@@ -202,12 +205,9 @@ export default async function GfrpRebarPage() {
       <section className="gfrp-section" aria-labelledby="gfrp-applications-heading">
         <div className="container">
           <div className="gfrp-section-heading">
-            <p className="eyebrow eyebrow--blue">APPLICATIONS</p>
-            <h2 id="gfrp-applications-heading">For a range of <span>concrete works.</span></h2>
+            <h2 id="gfrp-applications-heading">GFRP Rebar Application</h2>
           </div>
-          <ul className="gfrp-application-list">
-            {applications.map((application) => <li key={application}>{application}</li>)}
-          </ul>
+          <ApplicationsDirectory applications={applicationsByProduct} />
         </div>
       </section>
 
@@ -227,19 +227,6 @@ export default async function GfrpRebarPage() {
         </div>
       </section>
 
-      <section className="catalogue-faq-cta" aria-labelledby="gfrp-faq-heading">
-        <div className="container catalogue-faq-panel">
-          <div>
-            <p className="eyebrow eyebrow--blue">GFRP REBAR FAQs</p>
-            <h2 id="gfrp-faq-heading">Need a little more detail?</h2>
-            <p>Find answers about GFRP Rebar, its sizes and calculator assumptions.</p>
-          </div>
-          <Link href="/faqs/#gfrp-rebar" className="button button--outline">
-            Explore GFRP Rebar FAQs <ArrowUpRight size={17} />
-          </Link>
-        </div>
-      </section>
-
       <section className="gfrp-quote-section" id="quote" aria-labelledby="gfrp-quote-heading">
         <div className="container gfrp-quote-panel">
           <div className="gfrp-quote-copy">
@@ -251,13 +238,14 @@ export default async function GfrpRebarPage() {
             <a className="button button--white" href={`https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent("Hi Everspan, I am interested in GFRP Rebar. Please share product and project details.")}`} target="_blank" rel="noreferrer">
               <WhatsAppIcon size={19} /> Ask about GFRP Rebar on WhatsApp
             </a>
-            <a className="button button--white" href="/contact/">
+            <a className="button button--white" href="/get-a-quote/">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           </div>
         </div>
       </section>
+      <ProductFaqSection productName="GFRP Rebar" faqs={faqs} />
       <JsonLd data={productStructuredData} />
       <JsonLd data={breadcrumbStructuredData} />
     </main>

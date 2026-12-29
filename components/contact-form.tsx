@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowRight, CircleCheck } from "lucide-react";
+import { submitWebsiteRequest } from "@/lib/request-submission";
 
 const productOptions = [
   { value: "rebar", label: "GFRP Rebar" },
   { value: "fiber", label: "Concrete Fiber" },
   { value: "ready-plaster", label: "Ready Plaster" },
-  { value: "block-joint", label: "Block Joint" },
+  { value: "block-joint", label: "Block Joint Mortar" },
   { value: "profile", label: "FRP Profiles" },
   { value: "bent-elements", label: "GFRP Bent Elements" },
   { value: "cable-tray", label: "FRP Cable Tray" },
@@ -45,32 +46,10 @@ export function ContactForm({ initialProduct = "" }: ContactFormProps) {
       message: String(formData.get("message") ?? ""),
       website: String(formData.get("website") ?? ""),
     };
-    const isLocalDevelopment = ["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname);
-    const localEndpoint = new URL("/api/contact", window.location.origin);
-    localEndpoint.port = "3001";
-    const endpoint = isLocalDevelopment ? localEndpoint.toString() : "https://everspan.in/api/contact";
-
     isSubmitting.current = true;
     setStatus({ kind: "loading", message: "Sending your enquiry..." });
     try {
-      const response = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(requestBody),
-      });
-      const result: unknown = await response.json();
-      const payload = result && typeof result === "object" && !Array.isArray(result)
-        ? result as Record<string, unknown>
-        : {};
-
-      if (!response.ok) {
-        const validationDetails = payload.details && typeof payload.details === "object"
-          ? Object.values(payload.details).filter((detail): detail is string => typeof detail === "string")
-          : [];
-        const serverMessage = typeof payload.error === "string" ? payload.error : "";
-        throw new Error(validationDetails.join(" ") || serverMessage || "Unable to send your enquiry. Please try again.");
-      }
-
+      await submitWebsiteRequest(requestBody);
       setStatus({ kind: "success", message: "" });
     } catch (error) {
       setStatus({

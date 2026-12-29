@@ -1,4 +1,5 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { productSelectionOptions } from "../../lib/product-catalogue";
 
 export const faq = defineType({
   name: "faq",
@@ -23,19 +24,17 @@ export const faq = defineType({
       title: "Category",
       type: "string",
       options: {
-        list: [
-          "GFRP Rebar",
-          "GFRP Bent Elements",
-          "FRP Profiles",
-          "Concrete Fiber",
-          "GFRP Mesh",
-          "FRP Manhole Covers",
-          "Fibre Glass Mesh",
-          "FRP Jali for Bathroom",
-          "General",
-        ],
+        list: [...productSelectionOptions.map(({ title }) => title), "General"],
       },
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "products",
+      title: "Related products",
+      type: "array",
+      description: "Select the product pages where this FAQ should appear.",
+      of: [defineArrayMember({ type: "string", options: { list: productSelectionOptions } })],
+      validation: (Rule) => Rule.unique(),
     }),
     defineField({
       name: "displayOrder",

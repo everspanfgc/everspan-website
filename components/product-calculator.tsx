@@ -25,6 +25,7 @@ import {
 } from "@/lib/product-calculators";
 import type { RebarCalculatorSettings } from "@/lib/sanity/types";
 import { siteConfig } from "@/lib/site-data";
+import { RequestFreeSample } from "@/components/request-free-sample";
 
 const formatQuantity = (value: number) => new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
@@ -38,7 +39,7 @@ const formatINR = (value: number, maximumFractionDigits = 0) => new Intl.NumberF
   currency: "INR",
   maximumFractionDigits,
 }).format(value);
-const formatPercentage = (value: number) => `${Math.abs(value).toFixed(1)}%`;
+const formatSignedPercentage = (value: number) => `${value < 0 ? "−" : ""}${Math.abs(value).toFixed(1)}%`;
 const formatWeightPerMetre = (value: number) => new Intl.NumberFormat("en-IN", {
   minimumFractionDigits: 3,
   maximumFractionDigits: 3,
@@ -46,7 +47,7 @@ const formatWeightPerMetre = (value: number) => new Intl.NumberFormat("en-IN", {
 
 function formatSavings(value: number, percentage?: number, maximumFractionDigits = 0) {
   const amount = formatINR(Math.abs(value), maximumFractionDigits);
-  const percent = percentage === undefined ? "" : ` (${formatPercentage(percentage)})`;
+  const percent = percentage === undefined ? "" : ` (${formatSignedPercentage(percentage)})`;
   return value >= 0 ? `${amount}${percent} savings` : `${amount}${percent} extra cost`;
 }
 
@@ -96,7 +97,7 @@ function createRebarComparisonPdf(result: RebarFlooringResult) {
     if (!material || material.savingsAmount === undefined) return "Not available";
     const prefix = material.savingsAmount >= 0 ? "" : "Extra cost ";
     const amount = `INR ${formatQuantity(Math.abs(material.savingsAmount))}`;
-    return `${prefix}${amount}${material.savingsPercentage === undefined ? "" : ` (${formatPercentage(material.savingsPercentage)})`}`;
+    return `${prefix}${amount}${material.savingsPercentage === undefined ? "" : ` (${formatSignedPercentage(material.savingsPercentage)})`}`;
   };
   const rows: Array<[string, string, string, string]> = [
     ["Rebar diameter", ...materialCells((material) => `${material.diameterMm} mm`)],
@@ -240,7 +241,7 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
   const whatsappHref = result
     ? `https://wa.me/${siteConfig.whatsappNumber}?text=${encodeURIComponent(createRebarWhatsAppMessage(result))}`
     : "";
-  const quoteHref = "/contact/?product=rebar&request=quote";
+  const quoteHref = "/get-a-quote/";
 
   if (!settings) {
     return (
@@ -379,25 +380,29 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
                 <div className={`flooring-summary-card flooring-summary-card--savings${getSavingsTone(result.gfrp.savingsAmount)}`}>
                   <span>Same-dia GFRP · {result.gfrp.diameterMm} mm</span>
                   <strong>{formatSavings(result.gfrp.savingsAmount ?? 0)}</strong>
-                  <small>{formatPercentage(result.gfrp.savingsPercentage ?? 0)} · {formatINR(result.gfrp.savingsPerSquareFoot ?? 0, 2)} per sq.ft</small>
+                  <small><span className="flooring-summary-percentage">{formatSignedPercentage(result.gfrp.savingsPercentage ?? 0)}</span><span> · {formatINR(result.gfrp.savingsPerSquareFoot ?? 0, 2)} per sq.ft</span></small>
                 </div>
                 <div className={`flooring-summary-card flooring-summary-card--savings${getSavingsTone(result.gfrpLowerDiameter?.savingsAmount)}`}>
                   <span>Lower-dia GFRP{result.gfrpLowerDiameter ? ` · ${result.gfrpLowerDiameter.diameterMm} mm` : ""}</span>
                   <strong>{result.gfrpLowerDiameter ? formatSavings(result.gfrpLowerDiameter.savingsAmount ?? 0) : "Not available"}</strong>
-                  <small>{result.gfrpLowerDiameter ? `${formatPercentage(result.gfrpLowerDiameter.savingsPercentage ?? 0)} · ${formatINR(result.gfrpLowerDiameter.savingsPerSquareFoot ?? 0, 2)} per sq.ft` : "No smaller configured diameter"}</small>
+                  <small>{result.gfrpLowerDiameter ? <><span className="flooring-summary-percentage">{formatSignedPercentage(result.gfrpLowerDiameter.savingsPercentage ?? 0)}</span><span> · {formatINR(result.gfrpLowerDiameter.savingsPerSquareFoot ?? 0, 2)} per sq.ft</span></> : "No smaller configured diameter"}</small>
+                </div>
+                <div className={`flooring-summary-card flooring-summary-card--percentage${getSavingsTone(result.gfrpLowerDiameter?.savingsAmount)}`}>
+                  <span>Lower-dia savings percentage</span>
+                  <strong>{result.gfrpLowerDiameter ? formatSignedPercentage(result.gfrpLowerDiameter.savingsPercentage ?? 0) : "Not available"}</strong>
                 </div>
                 {result.gfrp.co2SavingsKg !== undefined ? (
                   <>
                     <div className={`flooring-summary-card flooring-summary-card--environment${getSavingsTone(result.gfrp.co2SavingsKg)}`}>
                       <span>Same-dia CO₂ savings</span>
                       <strong>{formatCo2Savings(result.gfrp)}</strong>
-                      <small>Verified factors · {formatPercentage(result.gfrp.co2SavingsPercentage ?? 0)}</small>
+                      <small>Verified factors · <span className="flooring-summary-percentage">{formatSignedPercentage(result.gfrp.co2SavingsPercentage ?? 0)}</span></small>
                     </div>
                     {result.gfrpLowerDiameter ? (
                       <div className={`flooring-summary-card flooring-summary-card--environment${getSavingsTone(result.gfrpLowerDiameter.co2SavingsKg)}`}>
                         <span>Lower-dia CO₂ savings</span>
                         <strong>{formatCo2Savings(result.gfrpLowerDiameter)}</strong>
-                        <small>Verified factors · {formatPercentage(result.gfrpLowerDiameter.co2SavingsPercentage ?? 0)}</small>
+                        <small>Verified factors · <span className="flooring-summary-percentage">{formatSignedPercentage(result.gfrpLowerDiameter.co2SavingsPercentage ?? 0)}</span></small>
                       </div>
                     ) : null}
                   </>
@@ -443,7 +448,7 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
                       <tr><th scope="row">Total cost</th><td>{formatINR(result.tmt.totalCost)}</td><td>{formatINR(result.gfrp.totalCost)}</td><td>{result.gfrpLowerDiameter ? formatINR(result.gfrpLowerDiameter.totalCost) : "Not available"}</td></tr>
                       <tr><th scope="row">Cost per sq.ft</th><td>{formatINR(result.tmt.costPerSquareFoot, 2)}</td><td>{formatINR(result.gfrp.costPerSquareFoot, 2)}</td><td>{result.gfrpLowerDiameter ? formatINR(result.gfrpLowerDiameter.costPerSquareFoot, 2) : "Not available"}</td></tr>
                       <tr className="flooring-savings-row"><th scope="row">Total savings</th><td>—</td><td className={isNegativeSavings(result.gfrp.savingsAmount) ? "flooring-negative-savings" : undefined}>{formatSavings(result.gfrp.savingsAmount ?? 0)}</td><td className={isNegativeSavings(result.gfrpLowerDiameter?.savingsAmount) ? "flooring-negative-savings" : undefined}>{result.gfrpLowerDiameter ? formatSavings(result.gfrpLowerDiameter.savingsAmount ?? 0) : "Not available"}</td></tr>
-                      <tr className="flooring-savings-row"><th scope="row">Savings %</th><td>—</td><td className={isNegativeSavings(result.gfrp.savingsAmount) ? "flooring-negative-savings" : undefined}>{formatPercentage(result.gfrp.savingsPercentage ?? 0)}</td><td className={isNegativeSavings(result.gfrpLowerDiameter?.savingsAmount) ? "flooring-negative-savings" : undefined}>{result.gfrpLowerDiameter ? formatPercentage(result.gfrpLowerDiameter.savingsPercentage ?? 0) : "Not available"}</td></tr>
+                      <tr className="flooring-savings-row flooring-savings-row--percentage"><th scope="row">Savings %</th><td>—</td><td className={isNegativeSavings(result.gfrp.savingsAmount) ? "flooring-negative-savings" : undefined}>{formatSignedPercentage(result.gfrp.savingsPercentage ?? 0)}</td><td className={isNegativeSavings(result.gfrpLowerDiameter?.savingsAmount) ? "flooring-negative-savings" : undefined}>{result.gfrpLowerDiameter ? formatSignedPercentage(result.gfrpLowerDiameter.savingsPercentage ?? 0) : "Not available"}</td></tr>
                       <tr className="flooring-savings-row"><th scope="row">Savings per sq.ft</th><td>—</td><td className={isNegativeSavings(result.gfrp.savingsAmount) ? "flooring-negative-savings" : undefined}>{formatSavings(result.gfrp.savingsPerSquareFoot ?? 0, undefined, 2)}</td><td className={isNegativeSavings(result.gfrpLowerDiameter?.savingsAmount) ? "flooring-negative-savings" : undefined}>{result.gfrpLowerDiameter ? formatSavings(result.gfrpLowerDiameter.savingsPerSquareFoot ?? 0, undefined, 2) : "Not available"}</td></tr>
                     </tbody>
                   </table>
@@ -460,6 +465,7 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
                 <button className="button button--outline flooring-pdf-trigger" type="button" onClick={() => { setPdfGateOpen((open) => !open); setPdfError(null); }}>
                   <Download size={17} /> Download comparison PDF
                 </button>
+                <RequestFreeSample productName="GFRP Rebar" />
               </div>
 
               {pdfGateOpen ? (
@@ -546,12 +552,10 @@ function FiberCalculator() {
       </div>
 
       <div className="fiber-calculator-result" aria-live="polite">
-        <h3>Automatically selected product</h3>
         {outcome.success ? (
           <>
             <div className="fiber-selected-product">
-              <strong>{outcome.result.productName}</strong>
-              <small>{outcome.result.fiberLengthMm} mm fibre · Product length and dosage configured by Everspan</small>
+              <strong>Suitable length {outcome.result.fiberLengthMm}mm</strong>
             </div>
             <div className="fiber-estimated-requirement">
               <h4>Estimated fibre requirement</h4>

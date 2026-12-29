@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 
-export function GfrpRebarHeroImage() {
+export function GfrpRebarHeroImage({ src }: { src: string }) {
   const [imageUnavailable, setImageUnavailable] = useState(false);
 
   if (imageUnavailable) {
@@ -16,7 +16,7 @@ export function GfrpRebarHeroImage() {
 
   return (
     <Image
-      src="/images/products/gfrp-rebar/hero.jpg"
+      src={src}
       alt="GFRP rebar for concrete reinforcement"
       fill
       priority

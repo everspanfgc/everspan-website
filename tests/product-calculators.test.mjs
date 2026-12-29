@@ -145,12 +145,12 @@ test("CO2 savings are included only after factors are verified", () => {
   assert.match(incompleteOutcome.error, /Verified CO₂ factors are incomplete/);
 });
 
-test("plastering fibre preview applies 100 g per cement bag and selects 6 mm fibre", () => {
+test("plastering fibre preview applies 100 g per cement bag and shows suitable 6 mm length", () => {
   const outcome = calculateProductQuantity({ application: "plastering", cementBags: 200 });
   assert.equal(outcome.success, true);
   assert.equal(outcome.result.amount, 20);
   assert.equal(outcome.result.unit, "kg");
-  assert.equal(outcome.result.productName, "Plastering Fibre");
+  assert.equal("productName" in outcome.result, false);
   assert.equal(outcome.result.fiberLengthMm, 6);
 });
 
@@ -170,7 +170,7 @@ test("concrete fibre preview supports cement bags and cubic metres with 12 mm fi
   assert.equal(volumeOutcome.success, true);
   assert.equal(volumeOutcome.result.amount, 20);
   assert.equal(volumeOutcome.result.unit, "kg");
-  assert.equal(volumeOutcome.result.productName, "Concrete Application Fibre");
+  assert.equal("productName" in volumeOutcome.result, false);
   assert.equal(volumeOutcome.result.fiberLengthMm, 12);
 });
 

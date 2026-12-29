@@ -104,7 +104,7 @@ The header groups the 14 current product paths below into reinforcement/profiles
 | 11 | FRP Handrails | `/products/frp-handrails` | Implemented; placeholder imagery and details |
 | 12 | FRP Benches | `/products/frp-benches` | Implemented; placeholder imagery and details |
 | 13 | Ready Plaster | `/products/ready-plaster` | Implemented from supplied product sheet |
-| 14 | Block Joint | `/products/block-joint` | Implemented from supplied product sheet |
+| 14 | Block Joint Mortar | `/products/block-joint` | Implemented from supplied product sheet |
 
 Supplied product sheets are preserved under `public/images/products/product-sheets/` as internal reference assets. Catalogue product pages no longer render product-sheet, specification-table, or reference-note sections.
 

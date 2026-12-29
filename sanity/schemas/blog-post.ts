@@ -1,4 +1,5 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
+import { productSelectionOptions } from "../../lib/product-catalogue";
 
 export const blogPost = defineType({
   name: "blogPost",
@@ -75,6 +76,15 @@ export const blogPost = defineType({
         list: ["Product information", "Applications", "Materials", "Project guidance"],
       },
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "products",
+      title: "Related products",
+      type: "array",
+      group: "content",
+      description: "Optional products related to this article.",
+      of: [defineArrayMember({ type: "string", options: { list: productSelectionOptions } })],
+      validation: (Rule) => Rule.unique(),
     }),
     defineField({
       name: "publishedAt",

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -52,7 +52,7 @@ const productGroups: ProductGroup[] = [
     title: "Construction Materials",
     items: [
       { name: "Ready Plaster", href: "/products/ready-plaster/" },
-      { name: "Block Joint", href: "/products/block-joint/" },
+      { name: "Block Joint Mortar", href: "/products/block-joint/" },
     ],
   },
 ];
@@ -72,6 +72,7 @@ const calculatorLinks: ProductLink[] = [
 const tickerItems = [
   "One stop solution for newage construction material",
   "Full range of FRP products",
+  "BIS Certified",
 ];
 
 function MenuArrow({ open }: { open: boolean }) {
@@ -108,6 +109,7 @@ export function SiteHeader() {
   const [openMenu, setOpenMenu] = useState<MenuKey | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const productsDropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -120,6 +122,20 @@ export function SiteHeader() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
+
+  useEffect(() => {
+    const closeProductsOnOutsidePointer = (event: PointerEvent) => {
+      if (
+        openMenu === "products"
+        && event.target instanceof Node
+        && !productsDropdownRef.current?.contains(event.target)
+      ) {
+        setOpenMenu(null);
+      }
+    };
+    document.addEventListener("pointerdown", closeProductsOnOutsidePointer);
+    return () => document.removeEventListener("pointerdown", closeProductsOnOutsidePointer);
+  }, [openMenu]);
 
   const closeMenus = () => {
     setOpenMenu(null);
@@ -200,7 +216,7 @@ export function SiteHeader() {
             <nav className="es-main-nav" aria-label="Main navigation">
               <Link href="/#home" className="es-nav-label" onClick={closeMenus}>Home</Link>
 
-              <div className={`es-nav-dropdown es-nav-company${openMenu === "company" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("company")} onMouseLeave={() => setOpenMenu(null)}>
+              <div className={`es-nav-dropdown es-nav-company${openMenu === "company" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu((current) => current === "products" ? current : "company")} onMouseLeave={() => setOpenMenu((current) => current === "company" ? null : current)}>
                 <button type="button" className="es-nav-trigger" aria-expanded={openMenu === "company"} onClick={() => toggleMenu("company")}>
                   <span>Company</span><MenuArrow open={openMenu === "company"} />
                 </button>
@@ -209,7 +225,7 @@ export function SiteHeader() {
                 </div>
               </div>
 
-              <div className={`es-nav-dropdown es-nav-products${openMenu === "products" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("products")} onMouseLeave={() => setOpenMenu(null)}>
+              <div ref={productsDropdownRef} className={`es-nav-dropdown es-nav-products${openMenu === "products" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("products")}>
                 <button type="button" className="es-nav-trigger" aria-haspopup="true" aria-expanded={openMenu === "products"} aria-controls="products-menu" onClick={() => { setSearchOpen(false); setOpenMenu("products"); }}>
                   <span>Products</span><MenuArrow open={openMenu === "products"} />
                 </button>
@@ -231,7 +247,7 @@ export function SiteHeader() {
               </div>
 
               <Link href="/applications/" className="es-nav-label" onClick={closeMenus}>Applications</Link>
-              <div className={`es-nav-dropdown es-nav-calculators${openMenu === "calculators" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu("calculators")} onMouseLeave={() => setOpenMenu(null)}>
+              <div className={`es-nav-dropdown es-nav-calculators${openMenu === "calculators" ? " is-open" : ""}`} onMouseEnter={() => setOpenMenu((current) => current === "products" ? current : "calculators")} onMouseLeave={() => setOpenMenu((current) => current === "calculators" ? null : current)}>
                 <button type="button" className="es-nav-trigger" aria-haspopup="true" aria-expanded={openMenu === "calculators"} aria-controls="calculators-menu" onClick={() => toggleMenu("calculators")}>
                   <span>Calculators</span><MenuArrow open={openMenu === "calculators"} />
                 </button>
@@ -244,7 +260,7 @@ export function SiteHeader() {
               <button type="button" className={`es-search-button${searchOpen ? " is-active" : ""}`} aria-label={searchOpen ? "Close search" : "Search the website"} aria-expanded={searchOpen} onClick={() => { setOpenMenu(null); setSearchOpen((open) => !open); }}>
                 {searchOpen ? <X size={19} /> : <Search size={20} />}
               </button>
-              <a href="/contact/" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
+              <a href="/get-a-quote/" className="button button--nav es-quote-button" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
               <a href="/catalogue/Everspan_Catalogue.pdf" download className="button button--nav es-catalogue-download" onClick={closeMenus}>
                 <Download size={16} aria-hidden="true" /><span>Download Catalogue</span>
               </a>
@@ -288,7 +304,7 @@ export function SiteHeader() {
               <DropdownLinkList items={calculatorLinks} close={closeMenus} />
             </details>
             <a className="es-mobile-direct-link" href="/contact/" onClick={closeMenus}>Contact Us</a>
-            <a href="/contact/" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
+            <a href="/get-a-quote/" className="es-mobile-quote" onClick={closeMenus}>Get a Quote <ArrowUpRight size={16} /></a>
             <a href="/catalogue/Everspan_Catalogue.pdf" download className="es-mobile-quote es-mobile-download" onClick={closeMenus}>
               Download Catalogue <Download size={16} />
             </a>

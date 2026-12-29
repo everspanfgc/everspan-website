@@ -3,14 +3,22 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 
 import { ProductCalculator } from "@/components/product-calculator";
+import { ApplicationsDirectory } from "@/components/applications-directory";
+import { ProductFaqSection } from "@/components/product-faq-section";
+import { RequestFreeSample } from "@/components/request-free-sample";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { JsonLd } from "@/components/json-ld";
 import { CALCULATOR_PRODUCTS } from "@/lib/product-calculators";
 import type { CatalogueProduct } from "@/lib/product-catalogue";
 import { siteUrl } from "@/lib/sanity/config";
 import { siteConfig } from "@/lib/site-data";
+import { getApplicationsByProduct, getProductFaqs } from "@/lib/sanity/content";
 
-export function CatalogueProductPage({ product }: { product: CatalogueProduct }) {
+export async function CatalogueProductPage({ product }: { product: CatalogueProduct }) {
+  const [applications, faqs] = await Promise.all([
+    getApplicationsByProduct(product.slug),
+    getProductFaqs(product.slug, product.name),
+  ]);
   const canonicalUrl = `${siteUrl}/products/${product.slug}/`;
   const productStructuredData = {
     "@context": "https://schema.org",
@@ -119,12 +127,9 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
       <section className="gfrp-section catalogue-applications" aria-labelledby={`${product.slug}-applications`}>
         <div className="container">
           <div className="gfrp-section-heading">
-            <p className="eyebrow eyebrow--blue">APPLICATIONS</p>
-            <h2 id={`${product.slug}-applications`}>Where it can <span>be used.</span></h2>
+            <h2 id={`${product.slug}-applications`}>{product.name} Application</h2>
           </div>
-          <ul className="gfrp-application-list">
-            {product.applications.map((application) => <li key={application}>{application}</li>)}
-          </ul>
+          <ApplicationsDirectory applications={applications} />
         </div>
       </section>
 
@@ -146,19 +151,6 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
         </section>
       )}
 
-      <section className="catalogue-faq-cta" aria-labelledby={`${product.slug}-faq-heading`}>
-        <div className="container catalogue-faq-panel">
-          <div>
-            <p className="eyebrow eyebrow--blue">NEED MORE INFORMATION?</p>
-            <h2 id={`${product.slug}-faq-heading`}>Questions about {product.name}?</h2>
-            <p>Contact Everspan for product-specific information and project requirements.</p>
-          </div>
-          <Link href="/contact/" className="button button--outline">
-            Ask Everspan <ArrowUpRight size={17} />
-          </Link>
-        </div>
-      </section>
-
       <section className="gfrp-quote-section" id="quote" aria-labelledby={`${product.slug}-quote-heading`}>
         <div className="container gfrp-quote-panel">
           <div className="gfrp-quote-copy">
@@ -170,13 +162,15 @@ export function CatalogueProductPage({ product }: { product: CatalogueProduct })
             <a className="button button--white" href={whatsappHref} target="_blank" rel="noreferrer">
               <WhatsAppIcon size={19} /> Ask about this product on WhatsApp
             </a>
-            <a className="button button--white" href="/contact/">
+            <a className="button button--white" href="/get-a-quote/">
               <Mail size={17} /> Request a quote <ArrowUpRight size={16} />
             </a>
+            <RequestFreeSample productName={product.name} />
             <a href={`tel:${siteConfig.phone}`}><Phone size={16} /> {siteConfig.phoneDisplay}</a>
           </div>
         </div>
       </section>
+      <ProductFaqSection productName={product.name} faqs={faqs} />
       <JsonLd data={productStructuredData} />
       <JsonLd data={breadcrumbStructuredData} />
     </main>

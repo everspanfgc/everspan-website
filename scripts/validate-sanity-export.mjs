@@ -240,7 +240,9 @@ if (rebarSettings) {
   "Missing rebar calculator settings must be explained on the homepage and GFRP Rebar page.");
 }
 assert(fiberCalculatorPage.includes("What is your application?")
-  && fiberCalculatorPage.includes("Plastering Fibre")
+  && /Suitable length(?:<!-- -->|\s)*6(?:<!-- -->|\s)*mm/.test(fiberCalculatorPage)
+  && !fiberCalculatorPage.includes("Automatically selected product")
+  && !fiberCalculatorPage.includes("Concrete Application Fibre")
   && fiberCalculatorPage.includes("Number of cement bags")
   && /<strong>20\.00(?:<!-- -->)? kg<\/strong>/.test(fiberCalculatorPage)
   && !fiberCalculatorPage.includes("Supplied dosage examples")
@@ -280,7 +282,7 @@ const sitemap = await readFile(path.join(exportDirectory, "sitemap.xml"), "utf8"
 const sitemapUrls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1].replaceAll("&amp;", "&"));
 const sitemapPaths = sitemapUrls.map((url) => new URL(url).pathname);
 assert(sitemapPaths.includes("/"), "Sitemap is missing the homepage.");
-for (const route of ["/about/", "/products/", "/resources/"]) {
+for (const route of ["/about/", "/products/", "/resources/", "/get-a-quote/"]) {
   assert(sitemapPaths.includes(route), `Sitemap is missing static route: ${route}`);
 }
 for (const route of productRoutes) {

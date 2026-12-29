@@ -23,6 +23,23 @@ export type CatalogueProduct = {
   productSheet?: { image: string; alt: string; width: number; height: number };
 };
 
+export const productPortfolioImages: Record<string, string> = {
+  "gfrp-rebar": "/product-portfolio-images/gfrp-rebar (2).webp",
+  "gfrp-bent-element": "/product-portfolio-images/Fiberglass Rebar Bends Showcase.webp",
+  "gfrp-profile": "/product-portfolio-images/FRP Profile Sections in Studio Arrangement.webp",
+  "concrete-fibers": "/product-portfolio-images/Translucent Concrete Fiber Strands.webp",
+  "ready-plaster": "/product-portfolio-images/KI’S Continental Ready Plaster Bag.webp",
+  "block-joint": "/product-portfolio-images/KI’S Continental Block Jointing Mortar Bag.webp",
+  "gfrp-mesh": "/product-portfolio-images/Fiberglass Mesh Roll Close-Up.webp",
+  "frp-manhole-covers": "/product-portfolio-images/FRP Manhole Cover Set.webp",
+  "frp-mesh-for-plastering": "/product-portfolio-images/Fibreglass Mesh Rolls Display.webp",
+  "frp-jali-bathroom": "/product-portfolio-images/Minimal White Square Drain Grate.webp",
+  "frp-benches": "/product-portfolio-images/Ornate Reddish-Brown Park Bench.webp",
+  "frp-cable-tray": "/product-portfolio-images/FRP Cable Trays in Perspective.webp",
+  "frp-moulded-grating": "/product-portfolio-images/Colourful FRP Grating Panels and Industrial Beams.webp",
+  "frp-handrails": "/product-portfolio-images/frp-handrails.webp",
+};
+
 export const catalogueProducts: CatalogueProduct[] = [
   {
     slug: "gfrp-bent-element",
@@ -30,7 +47,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CUSTOM CONCRETE REINFORCEMENT",
     subtitle: "Custom shapes for stronger structures.",
     description: "GFRP Bent Elements are precision-bent from high-strength GFRP rebar, providing the same corrosion resistance and durability in customized shapes for your construction needs.",
-    image: "/images/products/gfrp-bent-element/hero.jpg",
+    image: productPortfolioImages["gfrp-bent-element"],
     imageAlt: "GFRP bent reinforcement elements for concrete construction",
     highlights: ["Rust free", "Precise shapes", "Lightweight"],
     benefits: [
@@ -62,7 +79,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "COMPOSITE STRUCTURAL PROFILES",
     subtitle: "Rust-free profiles for frames and outdoor fabrication.",
     description: "Lightweight composite profiles for frames, structures and outdoor fabrication, with a surface finish that needs no routine painting and resistance to corrosion, pests and many chemicals.",
-    image: "/images/products/gfrp-profile/hero.jpg",
+    image: productPortfolioImages["gfrp-profile"],
     imageAlt: "FRP composite profiles for construction and fabrication",
     highlights: ["Rust free", "No routine painting", "Lightweight"],
     benefits: [
@@ -95,7 +112,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "DISPERSED CONCRETE REINFORCEMENT",
     subtitle: "Fibre options for concrete crack-control requirements.",
     description: "AR glass fibre and polypropylene (PP) fibre options for dispersed reinforcement in selected applications.",
-    image: "/images/products/concrete-fibers/hero.jpg",
+    image: productPortfolioImages["concrete-fibers"],
     imageAlt: "Concrete reinforcement fibres for construction applications",
     highlights: ["AR glass fibre", "PP fibre", "Multiple fibre lengths"],
     benefits: [
@@ -156,7 +173,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CEMENT-BASED WALL PLASTER",
     subtitle: "Polymer-modified ready-mix plaster for efficient wall finishing.",
     description: "The supplied product sheet describes KI's Ready Plaster as a polymer-modified, ready-mix cement-based wall plaster for efficient and consistent plastering. It lists high bond strength, crack resistance and easy application.",
-    image: "/product-portfolio-images/ready-plaster.webp",
+    image: productPortfolioImages["ready-plaster"],
     imageAlt: "Ready Plaster product for construction use",
     highlights: ["High bond strength", "Crack resistant", "Water resistant", "Easy application", "2 days curing"],
     benefits: [
@@ -195,12 +212,12 @@ export const catalogueProducts: CatalogueProduct[] = [
   },
   {
     slug: "block-joint",
-    name: "Block Joint",
+    name: "Block Joint Mortar",
     eyebrow: "THIN-BED BLOCK JOINTING MORTAR",
     subtitle: "KI's Continental thin-bed mortar for block masonry.",
     description: "The supplied product sheet describes KI's Continental Block Joint Mortar as a factory-formulated thin-bed mortar for AAC, CLC, concrete blocks and fly-ash bricks, providing strong bonding for block masonry.",
-    image: "/product-portfolio-images/block-joint.webp",
-    imageAlt: "Block Joint mortar product for masonry",
+    image: productPortfolioImages["block-joint"],
+    imageAlt: "Block Joint Mortar product for masonry",
     highlights: ["High bond strength", "Thin-bed application", "Crack resistant", "Saves time and labour"],
     benefits: [
       { title: "Thin-bed mortar", description: "The supplied sheet describes 3–5 mm thin joints for block masonry." },
@@ -232,7 +249,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CONCRETE REINFORCEMENT",
     subtitle: "Lightweight, non-corrosive mesh for concrete and civil applications.",
     description: "GFRP Mesh is a high-strength, non-corrosive reinforcement solution for concrete, precast and other civil applications, with durability in harsh environments and ease of handling and installation.",
-    image: "/product-portfolio-images/gfrp-mesh.webp",
+    image: productPortfolioImages["gfrp-mesh"],
     imageAlt: "GFRP mesh reinforcement product",
     highlights: ["Non-corrosive", "Lightweight", "Long service life"],
     benefits: [
@@ -263,7 +280,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "INFRASTRUCTURE",
     subtitle: "FRP cover options for municipal, industrial and commercial applications.",
     description: "FRP Manhole Covers offer a durable solution for modern infrastructure, with square and round size options.",
-    image: "/product-portfolio-images/frp-manhole-cover.webp",
+    image: productPortfolioImages["frp-manhole-covers"],
     imageAlt: "FRP manhole cover product",
     highlights: ["Non-corrosive", "Lightweight", "Square and round options"],
     benefits: [
@@ -306,7 +323,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "WALL AND PLASTER REINFORCEMENT",
     subtitle: "Fiberglass mesh options for plaster reinforcement and repair work.",
     description: "Fiberglass mesh for plaster reinforcement, masonry joints, corners, openings, waterproofing and renovation work.",
-    image: "/product-portfolio-images/fibre-glass-mesh.webp",
+    image: productPortfolioImages["frp-mesh-for-plastering"],
     imageAlt: "Fibre glass mesh for plaster reinforcement",
     highlights: ["Durable", "Flexible", "Easy to use"],
     benefits: [
@@ -334,7 +351,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "BATHROOM AND WET-AREA DRAINAGE",
     subtitle: "FRP drainage jali options for modern wet areas.",
     description: "FRP jali for bathrooms, shower areas and wet zones, with a smooth finish and rounded corners.",
-    image: "/product-portfolio-images/frp-jali-for-bathroom.webp",
+    image: productPortfolioImages["frp-jali-bathroom"],
     imageAlt: "FRP jali product for bathroom use",
     highlights: ["Water resistant", "Lightweight", "Easy to clean"],
     benefits: [
@@ -363,7 +380,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "FRP SEATING SOLUTIONS",
     subtitle: "Bench options for public, commercial and project spaces.",
     description: "Everspan lists FRP benches in its product range. Contact the team for current designs, dimensions, finishes, fixing arrangements and suitability for your site.",
-    image: "/product-portfolio-images/frp-benches.webp",
+    image: productPortfolioImages["frp-benches"],
     imageAlt: "FRP bench product in the Everspan range",
     highlights: ["Designs to confirm", "Dimensions on request", "Project suitability to confirm"],
     benefits: [
@@ -380,7 +397,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "CABLE MANAGEMENT",
     subtitle: "Lightweight, durable cable trays for cable-routing projects.",
     description: "The supplied Everspan product sheet shows perforated and ladder FRP/GRP cable trays, with accessory options for common routing layouts.",
-    image: "/product-portfolio-images/frp-cable-tray.webp",
+    image: productPortfolioImages["frp-cable-tray"],
     imageAlt: "FRP cable tray product",
     highlights: ["Corrosion resistant", "Lightweight", "Non-conductive", "Low maintenance"],
     benefits: [
@@ -414,7 +431,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "GRATING AND ACCESS SYSTEMS",
     subtitle: "Moulded and pultruded grating options for access and utility projects.",
     description: "The supplied Everspan product sheet presents FRP/GRP moulded and pultruded grating, with panel-size and colour options for project enquiries.",
-    image: "/product-portfolio-images/frp-moulded-grating.webp",
+    image: productPortfolioImages["frp-moulded-grating"],
     imageAlt: "FRP moulded grating product",
     highlights: ["Moulded and pultruded options", "Two standard panel sizes", "Multiple colour options", "Project loads to confirm"],
     benefits: [
@@ -458,7 +475,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     eyebrow: "HANDRAIL AND ACCESS SYSTEMS",
     subtitle: "Handrail options for access and perimeter applications.",
     description: "Everspan lists FRP handrails in its product range. Contact the team for available configurations, dimensions, connection details, fixing requirements and project-specific suitability.",
-    image: "/product-portfolio-images/frp-handrails.webp",
+    image: productPortfolioImages["frp-handrails"],
     imageAlt: "FRP handrail product",
     highlights: ["Configurations to confirm", "Fixing details on request", "Site suitability to confirm"],
     benefits: [
@@ -472,13 +489,13 @@ export const catalogueProducts: CatalogueProduct[] = [
 ];
 
 export const productDirectoryItems = [
-  { slug: "gfrp-rebar", name: "GFRP Rebar", category: "CONCRETE REINFORCEMENT", image: undefined, imageAlt: undefined, variant: "rebar" },
+  { slug: "gfrp-rebar", name: "GFRP Rebar", category: "CONCRETE REINFORCEMENT", image: productPortfolioImages["gfrp-rebar"], imageAlt: "GFRP rebar product image", variant: "rebar" },
   ...catalogueProducts.map((product) => ({
     slug: product.slug,
     name: product.name,
     category: product.eyebrow,
-    image: product.image.startsWith("/product-portfolio-images/") ? product.image : undefined,
-    imageAlt: product.image.startsWith("/product-portfolio-images/") ? product.imageAlt : undefined,
+    image: product.image,
+    imageAlt: product.imageAlt,
     variant: product.slug.includes("mesh")
       ? "mesh"
       : product.slug.includes("fiber")
@@ -492,5 +509,10 @@ export const productDirectoryItems = [
               : "structures",
   })),
 ];
+
+export const productSelectionOptions = productDirectoryItems.map(({ slug, name }) => ({
+  title: name,
+  value: slug,
+}));
 
 export const getCatalogueProduct = (slug: string) => catalogueProducts.find((product) => product.slug === slug);

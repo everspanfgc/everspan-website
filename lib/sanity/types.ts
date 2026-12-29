@@ -15,6 +15,7 @@ export type ApplicationDocument = {
   title: string;
   slug: string;
   category: string;
+  products?: string[];
   location?: string;
   projectSize?: string;
   tags?: string[];
@@ -38,6 +39,7 @@ export type BlogPostDocument = {
   body: TypedObject[];
   author: string;
   category: string;
+  products?: string[];
   publishedAt: string;
   seoTitle?: string;
   seoDescription?: string;
@@ -49,6 +51,7 @@ export type FaqDocument = {
   question: string;
   answer: TypedObject[];
   category: string;
+  products?: string[];
   displayOrder: number;
 };
 

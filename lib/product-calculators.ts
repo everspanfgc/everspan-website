@@ -68,7 +68,6 @@ export type CalculatorResult = {
   amount: number;
   unit: string;
   inputSummary: string;
-  productName: string;
   fiberLengthMm: number;
 };
 
@@ -330,9 +329,6 @@ export function calculateProductQuantity(input: FiberCalculatorInput): Calculati
   }
 
   const isConcreteVolume = input.application === "concrete" && input.basis === "concreteVolume";
-  const productName = input.application === "plastering"
-    ? "Plastering Fibre"
-    : "Concrete Application Fibre";
   const fiberLengthMm = input.application === "plastering" ? 6 : 12;
   const amount = isConcreteVolume ? quantity : quantity * 100 / 1000;
   const inputSummary = isConcreteVolume
@@ -348,7 +344,6 @@ export function calculateProductQuantity(input: FiberCalculatorInput): Calculati
       amount,
       unit: "kg",
       inputSummary,
-      productName,
       fiberLengthMm,
     },
   };

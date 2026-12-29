@@ -1,10 +1,12 @@
 import { sanityFetch } from "@/lib/sanity/client";
 import {
   applicationBySlugQuery,
+  applicationsByProductQuery,
   applicationsQuery,
   blogPostBySlugQuery,
   blogPostsQuery,
   faqsQuery,
+  productFaqsQuery,
   rebarCalculatorSettingsQuery,
   resourcesQuery,
 } from "@/lib/sanity/queries";
@@ -27,6 +29,10 @@ export function getApplicationBySlug(slug: string) {
   return sanityFetch<ApplicationDocument | null>(applicationBySlugQuery, { slug });
 }
 
+export function getApplicationsByProduct(productSlug: string) {
+  return sanityFetch<ApplicationDocument[]>(applicationsByProductQuery, { productSlug });
+}
+
 export function getBlogPosts() {
   return sanityFetch<BlogPostDocument[]>(blogPostsQuery);
 }
@@ -37,6 +43,10 @@ export function getBlogPostBySlug(slug: string) {
 
 export function getFaqs() {
   return sanityFetch<FaqDocument[]>(faqsQuery);
+}
+
+export function getProductFaqs(productSlug: string, productName: string) {
+  return sanityFetch<FaqDocument[]>(productFaqsQuery, { productSlug, productName });
 }
 
 export function getResources() {

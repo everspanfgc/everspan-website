@@ -9,6 +9,7 @@ export const applicationsQuery = groq`*[_type == "application" && defined(slug.c
   title,
   "slug": slug.current,
   category,
+  products,
   location,
   projectSize,
   tags,
@@ -27,6 +28,26 @@ export const applicationBySlugQuery = groq`*[_type == "application" && slug.curr
   title,
   "slug": slug.current,
   category,
+  products,
+  location,
+  projectSize,
+  tags,
+  specifications[]{label, value},
+  cardDescription,
+  body,
+  "coverImage": coverImage${imageProjection},
+  "gallery": gallery[]${imageProjection},
+  seoTitle,
+  seoDescription,
+  _updatedAt
+}`;
+
+export const applicationsByProductQuery = groq`*[_type == "application" && $productSlug in products && defined(slug.current) && defined(coverImage.asset)] | order(displayOrder asc, _createdAt desc) {
+  _id,
+  title,
+  "slug": slug.current,
+  category,
+  products,
   location,
   projectSize,
   tags,
@@ -50,6 +71,7 @@ export const blogPostsQuery = groq`*[_type == "blogPost" && defined(slug.current
   body,
   author,
   category,
+  products,
   publishedAt,
   seoTitle,
   seoDescription,
@@ -66,6 +88,7 @@ export const blogPostBySlugQuery = groq`*[_type == "blogPost" && slug.current ==
   body,
   author,
   category,
+  products,
   publishedAt,
   seoTitle,
   seoDescription,
@@ -77,6 +100,16 @@ export const faqsQuery = groq`*[_type == "faq"] | order(displayOrder asc, _creat
   question,
   answer,
   category,
+  products,
+  displayOrder
+}`;
+
+export const productFaqsQuery = groq`*[_type == "faq" && ($productSlug in products || (!defined(products) && category == $productName))] | order(displayOrder asc, _createdAt asc) {
+  _id,
+  question,
+  answer,
+  category,
+  products,
   displayOrder
 }`;
 

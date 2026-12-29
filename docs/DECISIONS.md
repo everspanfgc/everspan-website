@@ -33,7 +33,7 @@ The header currently lists these 14 product paths:
 11. FRP Handrails — `/products/frp-handrails`
 12. FRP Benches — `/products/frp-benches`
 13. Ready Plaster — `/products/ready-plaster`
-14. Block Joint — `/products/block-joint`
+14. Block Joint Mortar — `/products/block-joint`
 
 These are menu labels and URL paths in `components/site-header.tsx`; the product directory lists all 15 current product routes. Product names, specifications, and the complete catalog remain subject to client approval.
 

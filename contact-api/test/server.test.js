@@ -78,6 +78,18 @@ test("successful enquiry without email sends the expected Resend message", async
   });
 });
 
+test("block-joint enquiries use the Block Joint Mortar product name", async () => {
+  await withServer(async ({ baseUrl, sentEmails }) => {
+    const response = await post(baseUrl, "/api/contact", {
+      ...defaultPayload,
+      product: "block-joint",
+    });
+
+    assert.equal(response.status, 200);
+    assert.match(sentEmails[0].text, /Product: Block Joint Mortar/);
+  });
+});
+
 test("honeypot submission is silently rejected without sending email", async () => {
   await withServer(async ({ baseUrl, sentEmails }) => {
     const response = await post(baseUrl, "/contact", {
@@ -115,7 +127,7 @@ test("invalid phone numbers and malformed payloads are rejected", async () => {
 
     const unexpectedField = await post(baseUrl, "/contact", {
       ...defaultPayload,
-      email: "not-accepted@example.com",
+      unexpected: "not-accepted",
     });
     assert.equal(unexpectedField.status, 400);
 
@@ -138,6 +150,73 @@ test("product and project message are optional", async () => {
       product: "",
       message: "",
       website: "",
+    });
+
+    test("quote requests accept optional city and comment and use a quote subject", async () => {
+      await withServer(async ({ baseUrl, sentEmails }) => {
+        const response = await post(baseUrl, "/contact", {
+          requestType: "quote",
+          name: "Asha Kumar",
+          phone: "+91 98765 43210",
+          city: "",
+          message: "Please quote 2,000 metres of GFRP Rebar.",
+          website: "",
+        });
+
+        assert.equal(response.status, 200);
+        assert.match(sentEmails[0].subject, /Quote Request/);
+        assert.match(sentEmails[0].text, /Please quote 2,000 metres/);
+        assert.doesNotMatch(sentEmails[0].text, /City:/);
+      });
+    });
+
+    test("sample requests require delivery address and include submitted details", async () => {
+      await withServer(async ({ baseUrl, sentEmails }) => {
+        const response = await post(baseUrl, "/contact", {
+          requestType: "sample",
+          name: "Asha Kumar",
+          company: "Example Builders",
+          phone: "+91 98765 43210",
+          email: "asha@example.com",
+          profession: "engineer",
+          address: "12 Example Road",
+          city: "Bengaluru",
+          productName: "GFRP Rebar",
+          website: "",
+        });
+
+        assert.equal(response.status, 200);
+        assert.match(sentEmails[0].subject, /Free Sample Request/);
+        assert.match(sentEmails[0].text, /Sample delivery address: 12 Example Road/);
+        assert.match(sentEmails[0].text, /Product: GFRP Rebar/);
+        assert.match(sentEmails[0].html, /asha@example\.com/);
+
+        const missingAddress = await post(baseUrl, "/contact", {
+          requestType: "sample",
+          name: "Asha Kumar",
+          phone: "+91 98765 43210",
+          website: "",
+        });
+        assert.equal(missingAddress.status, 400);
+        assert.equal((await missingAddress.json()).details.address, "This field is required.");
+      });
+    });
+
+    test("sample requests reject malformed emails and unsupported professions", async () => {
+      await withServer(async ({ baseUrl, sentEmails }) => {
+        const response = await post(baseUrl, "/contact", {
+          requestType: "sample",
+          name: "Asha Kumar",
+          phone: "+91 98765 43210",
+          address: "12 Example Road",
+          email: "not-an-email",
+          profession: "architect",
+          website: "",
+        });
+        assert.equal(response.status, 400);
+        assert.equal((await response.json()).details.email, "Enter a valid email address.");
+        assert.equal(sentEmails.length, 0);
+      });
     });
 
     assert.equal(response.status, 200);

@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { productSelectionOptions } from "../../lib/product-catalogue";
 
 const applicationCategories = [
   "Profile / Handrail",
@@ -47,6 +48,15 @@ export const application = defineType({
       description: "Choose the closest application category. For example: Profile / Handrail.",
       options: { list: applicationCategories },
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "products",
+      title: "Related products",
+      type: "array",
+      group: "project",
+      description: "Select each website product shown in this application.",
+      of: [defineArrayMember({ type: "string", options: { list: productSelectionOptions } })],
+      validation: (Rule) => Rule.unique(),
     }),
     defineField({
       name: "location",

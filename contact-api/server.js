@@ -21,15 +21,21 @@ const products = new Map([
   ["cable-tray", "FRP Cable Tray"],
   ["moulded-grating", "FRP Moulded Grating"],
   ["ready-plaster", "Ready Plaster"],
-  ["block-joint", "Block Joint"],
+  ["block-joint", "Block Joint Mortar"],
   ["other", "Other / not sure"],
 ]);
 const allowedFields = new Set([
+  "requestType",
   "name",
   "phone",
   "city",
   "product",
+  "productName",
   "message",
+  "company",
+  "email",
+  "profession",
+  "address",
   "website",
 ]);
 
@@ -61,15 +67,20 @@ function escapeHtml(value) {
   })[character]);
 }
 
-function readContact(body) {
+function readContact(body, requestType) {
   const errors = {};
   const values = {};
   const fields = {
     name: { required: true, maxLength: 120 },
     phone: { required: true, maxLength: 40 },
-    city: { required: true, maxLength: 100 },
+    city: { required: requestType === "contact", maxLength: 100 },
     product: { required: false, maxLength: 40 },
+    productName: { required: false, maxLength: 120 },
     message: { required: false, maxLength: 5000 },
+    company: { required: false, maxLength: 120 },
+    email: { required: false, maxLength: 254 },
+    profession: { required: false, maxLength: 20 },
+    address: { required: requestType === "sample", maxLength: 300 },
   };
 
   for (const [field, rules] of Object.entries(fields)) {
@@ -89,7 +100,7 @@ function readContact(body) {
     }
 
     let value = input.normalize("NFC").trim();
-    if (field === "name" || field === "city") {
+    if (field === "name" || field === "city" || field === "company") {
       value = value.replace(/\s+/g, " ");
     } else if (field === "phone") {
       value = value.replace(/\s+/g, " ");
@@ -137,6 +148,13 @@ function readContact(body) {
 
   if (values.product && !products.has(values.product)) {
     errors.product = "Select a valid product.";
+  }
+
+  if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) {
+    errors.email = "Enter a valid email address.";
+  }
+  if (values.profession && !["engineer", "builder", "other"].includes(values.profession)) {
+    errors.profession = "Select a valid profession.";
   }
 
   return { errors, values };
@@ -198,7 +216,12 @@ function createApp(options = {}) {
         return res.status(400).json({ error: "Request contains unexpected fields." });
       }
 
-      const { errors, values } = readContact(req.body);
+      const requestType = req.body.requestType ?? "contact";
+      if (typeof requestType !== "string" || !["contact", "quote", "sample"].includes(requestType)) {
+        return res.status(400).json({ details: { requestType: "Select a valid request type." } });
+      }
+
+      const { errors, values } = readContact(req.body, requestType);
       if (Object.keys(errors).length > 0) {
         return res.status(400).json({
           error: "Validation failed.",
@@ -211,27 +234,47 @@ function createApp(options = {}) {
       }
 
       const productLabel = products.get(values.product) || "Not selected";
+      const requestLabel = {
+        contact: "Website Enquiry",
+        quote: "Quote Request",
+        sample: "Free Sample Request",
+      }[requestType];
+      const professionLabel = {
+        engineer: "Engineer",
+        builder: "Builder",
+        other: "Others (for personal project)",
+      }[values.profession] || "Not provided";
       const htmlMessage = escapeHtml(values.message).replace(/\n/g, "<br>");
+      const htmlDetails = [
+        `<p><strong>Name:</strong> ${escapeHtml(values.name)}</p>`,
+        `<p><strong>Phone:</strong> ${escapeHtml(values.phone)}</p>`,
+        ...(values.company ? [`<p><strong>Company:</strong> ${escapeHtml(values.company)}</p>`] : []),
+        ...(values.email ? [`<p><strong>Email:</strong> ${escapeHtml(values.email)}</p>`] : []),
+        ...(values.profession ? [`<p><strong>Profession:</strong> ${escapeHtml(professionLabel)}</p>`] : []),
+        ...(values.address ? [`<p><strong>Sample delivery address:</strong> ${escapeHtml(values.address)}</p>`] : []),
+        ...(values.city ? [`<p><strong>City:</strong> ${escapeHtml(values.city)}</p>`] : []),
+        ...(requestType === "contact" || values.product ? [`<p><strong>Product:</strong> ${escapeHtml(productLabel)}</p>`] : []),
+        ...(values.productName ? [`<p><strong>Product:</strong> ${escapeHtml(values.productName)}</p>`] : []),
+        ...(values.message ? [`<p><strong>Project details:</strong><br>${htmlMessage}</p>`] : []),
+      ];
       const email = {
         from: sender,
         to: recipient,
-        subject,
+        subject: requestType === "contact" ? subject : `New ${requestLabel} – Everspan`,
         text: [
+          `Request type: ${requestLabel}`,
           `Name: ${values.name}`,
           `Phone: ${values.phone}`,
-          `City: ${values.city}`,
-          `Product: ${productLabel}`,
+          ...(values.company ? [`Company: ${values.company}`] : []),
+          ...(values.email ? [`Email: ${values.email}`] : []),
+          ...(values.profession ? [`Profession: ${professionLabel}`] : []),
+          ...(values.address ? [`Sample delivery address: ${values.address}`] : []),
+          ...(values.city ? [`City: ${values.city}`] : []),
+          ...(requestType === "contact" || values.product ? [`Product: ${productLabel}`] : []),
+          ...(values.productName ? [`Product: ${values.productName}`] : []),
           ...(values.message ? ["", "Project details:", values.message] : []),
         ].join("\n"),
-        html: [
-          `<p><strong>Name:</strong> ${escapeHtml(values.name)}</p>`,
-          `<p><strong>Phone:</strong> ${escapeHtml(values.phone)}</p>`,
-          `<p><strong>City:</strong> ${escapeHtml(values.city)}</p>`,
-          `<p><strong>Product:</strong> ${escapeHtml(productLabel)}</p>`,
-          ...(values.message
-            ? [`<p><strong>Project details:</strong><br>${htmlMessage}</p>`]
-            : []),
-        ].join(""),
+        html: [`<p><strong>Request type:</strong> ${escapeHtml(requestLabel)}</p>`, ...htmlDetails].join(""),
       };
 
       try {

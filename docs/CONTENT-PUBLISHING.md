@@ -4,6 +4,8 @@ The website is a Next.js static export hosted on the existing Hosting.com accoun
 
 Supported Sanity document types are `blogPost`, `faq`, `application`, `resource`, and the singleton `rebarCalculatorSettings`. Resources have a required PDF and title, a category, display order, optional short description and cover image, and an optional publication date. Create them from **Resources** in the same Sanity Studio used for posts and applications. The rebar calculator singleton provides editable rates, weights, GST treatment, grid options, tensile-load capacity, and verified CO₂ factors. The frontend fetches with the `published` perspective and `useCdn: false`; drafts are not public. The export validator checks CMS documents, PDF file type, published calculator settings when present, generated pages and actual Sanity PDF download URLs, exact CMS sitemap routes, product routes, local assets, and generated HTML internal links. Fetch or validation errors stop deployment before upload.
 
+Blog articles support product tags and an optional YouTube video block in the article editor. Add a YouTube video block and paste its HTTPS video link; only supported YouTube video URLs render as an embedded player. Applications and FAQs also have a **Related products** selector covering the products in the website directory. Published applications tagged for a product appear on that product page, and related product FAQs appear at the end of the matching page.
+
 ## One-time setup
 
 Complete the staging check before configuring the webhook. The first manual workflow run must target staging.
