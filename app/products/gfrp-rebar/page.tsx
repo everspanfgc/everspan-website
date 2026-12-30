@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, Mail, Phone } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Mail, Phone } from "lucide-react";
 
 import { JsonLd } from "@/components/json-ld";
 import { GfrpRebarHeroImage } from "@/components/gfrp-rebar-hero-image";
 import { ProductCalculator } from "@/components/product-calculator";
 import { ApplicationsDirectory } from "@/components/applications-directory";
 import { ProductFaqSection } from "@/components/product-faq-section";
+import { ProductFeatureIcon } from "@/components/product-feature-icon";
+import { ProductSectionNav } from "@/components/product-section-nav";
 import { RequestFreeSample } from "@/components/request-free-sample";
 import { WhatsAppIcon } from "@/components/whatsapp-icon";
 import { siteConfig } from "@/lib/site-data";
@@ -92,9 +94,9 @@ export default async function GfrpRebarPage() {
               Manufactured with high quality Owens Corning ECR class fibre and advanced 4-part resin system, GFRP rebar offers a strong, durable and non-corrosive alternative to steel for concrete reinforcement.
             </p>
             <ul className="gfrp-hero-benefits" aria-label="Product highlights">
-              <li><Check size={17} /> Corrosion resistant</li>
-              <li><Check size={17} /> High strength</li>
-              <li><Check size={17} /> Lightweight</li>
+              <li><ProductFeatureIcon label="Corrosion resistant" size={17} /> Corrosion resistant</li>
+              <li><ProductFeatureIcon label="High strength" size={17} /> High strength</li>
+              <li><ProductFeatureIcon label="Lightweight" size={17} /> Lightweight</li>
             </ul>
             <div className="catalogue-hero-actions">
               <a className="button button--primary" href="/get-a-quote/">
@@ -121,6 +123,29 @@ export default async function GfrpRebarPage() {
         </div>
       </section>
 
+      <ProductSectionNav name="GFRP Rebar" links={[
+        { id: "calculator", label: "Calculator" },
+        { id: "gfrp-sizes-heading", label: "Sizes" },
+        { id: "gfrp-applications-heading", label: "Applications" },
+        { id: "faq", label: "FAQ" },
+      ]} />
+
+      <section className="calculator-section gfrp-calculator-section" id="calculator" aria-labelledby="gfrp-calculator-heading">
+        <div className="container calculator-section-inner">
+          <div className="calculator-section-intro">
+            <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
+            <h2 id="gfrp-calculator-heading">GFRP Rebar <span>Calculator.</span></h2>
+            <p>Compare indicative TMT steel, same-diameter Shinestar GFRP and lower-diameter GFRP flooring estimates.</p>
+          </div>
+          <div className="gfrp-calculator-wrap">
+            <ProductCalculator product={REBAR_CALCULATOR} rebarSettings={rebarSettings} />
+          </div>
+          <p className="calculator-global-disclaimer">
+            Calculations are indicative estimates based on the selected grid spacing and material specifications. Actual quantities may vary depending on structural design, site conditions, laps, wastage and cover requirements. Final reinforcement selection must be approved by a qualified structural engineer.
+          </p>
+        </div>
+      </section>
+
       <section className="gfrp-section" aria-labelledby="gfrp-benefits-heading">
         <div className="container">
           <div className="gfrp-section-heading">
@@ -130,7 +155,7 @@ export default async function GfrpRebarPage() {
           <ul className="gfrp-benefit-grid">
             {benefits.map((benefit) => (
               <li className="gfrp-benefit-card" key={benefit.title}>
-                <span className="gfrp-benefit-check" aria-hidden="true"><Check size={19} /></span>
+                <span className="gfrp-benefit-check"><ProductFeatureIcon label={benefit.title} /></span>
                 <h3>{benefit.title}</h3>
                 <p>{benefit.detail}</p>
               </li>
@@ -196,8 +221,8 @@ export default async function GfrpRebarPage() {
             <h2 id="gfrp-supply-heading">Supply options for <span>your project.</span></h2>
           </div>
           <ul className="gfrp-supply-list">
-            <li><Check size={19} /><span>100 metre coils</span></li>
-            <li><Check size={19} /><span>Custom-length straight bars as required</span></li>
+            <li><ProductFeatureIcon label="100 metre coils" /><span>100 metre coils</span></li>
+            <li><ProductFeatureIcon label="Custom-length straight bars as required" /><span>Custom-length straight bars as required</span></li>
           </ul>
         </div>
       </section>
@@ -208,22 +233,6 @@ export default async function GfrpRebarPage() {
             <h2 id="gfrp-applications-heading">GFRP Rebar Application</h2>
           </div>
           <ApplicationsDirectory applications={applicationsByProduct} />
-        </div>
-      </section>
-
-      <section className="calculator-section gfrp-calculator-section" id="calculator" aria-labelledby="gfrp-calculator-heading">
-        <div className="container calculator-section-inner">
-          <div className="calculator-section-intro">
-            <div className="eyebrow eyebrow--light"><span className="eyebrow-line" /> PROJECT PLANNING</div>
-            <h2 id="gfrp-calculator-heading">GFRP Rebar <span>Calculator.</span></h2>
-            <p>Compare indicative TMT steel, same-diameter Shinestar GFRP and lower-diameter GFRP flooring estimates.</p>
-          </div>
-          <div className="gfrp-calculator-wrap">
-            <ProductCalculator product={REBAR_CALCULATOR} rebarSettings={rebarSettings} />
-          </div>
-          <p className="calculator-global-disclaimer">
-            Calculations are indicative estimates based on the selected grid spacing and material specifications. Actual quantities may vary depending on structural design, site conditions, laps, wastage and cover requirements. Final reinforcement selection must be approved by a qualified structural engineer.
-          </p>
         </div>
       </section>
 
@@ -245,7 +254,7 @@ export default async function GfrpRebarPage() {
           </div>
         </div>
       </section>
-      <ProductFaqSection productName="GFRP Rebar" faqs={faqs} />
+      <div id="faq"><ProductFaqSection productName="GFRP Rebar" faqs={faqs} /></div>
       <JsonLd data={productStructuredData} />
       <JsonLd data={breadcrumbStructuredData} />
     </main>

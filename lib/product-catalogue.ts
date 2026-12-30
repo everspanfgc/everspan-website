@@ -6,6 +6,8 @@ export type CatalogueTable = {
   rows: string[][];
 };
 
+export type CatalogueBenefitIcon = "shield-check" | "paintbrush" | "feather" | "settings" | "sun" | "plug-zap";
+
 export type CatalogueProduct = {
   slug: string;
   name: string;
@@ -15,12 +17,11 @@ export type CatalogueProduct = {
   image: string;
   imageAlt: string;
   highlights: string[];
-  benefits: { title: string; description: string }[];
+  benefits: { title: string; description: string; icon?: CatalogueBenefitIcon }[];
   applications: string[];
   tables?: CatalogueTable[];
   notes?: string[];
   calculatorId?: ProductId;
-  productSheet?: { image: string; alt: string; width: number; height: number };
 };
 
 export const productPortfolioImages: Record<string, string> = {
@@ -83,12 +84,12 @@ export const catalogueProducts: CatalogueProduct[] = [
     imageAlt: "FRP composite profiles for construction and fabrication",
     highlights: ["Rust free", "No routine painting", "Lightweight"],
     benefits: [
-      { title: "Rust free", description: "Non-corrosive profile material." },
-      { title: "No routine painting", description: "Surface finish that needs no routine painting." },
-      { title: "Lightweight", description: "Composite profile options for structures and fabrication." },
-      { title: "Low maintenance", description: "Low-maintenance profile option." },
-      { title: "Weather resistant", description: "Weather-resistant profile material." },
-      { title: "Electrical insulator", description: "Electrical insulation properties." },
+      { title: "Rust free", description: "Non-corrosive profile material.", icon: "shield-check" },
+      { title: "No routine painting", description: "Surface finish that needs no routine painting.", icon: "paintbrush" },
+      { title: "Lightweight", description: "Composite profile options for structures and fabrication.", icon: "feather" },
+      { title: "Low maintenance", description: "Low-maintenance profile option.", icon: "settings" },
+      { title: "Weather resistant", description: "Weather-resistant profile material.", icon: "sun" },
+      { title: "Electrical insulator", description: "Electrical insulation properties.", icon: "plug-zap" },
     ],
     applications: ["Poultry sheds", "Solar panel frames", "Parking structures and canopies", "Overhead tank structures", "Roofing and outdoor sheds", "Staircases and railings"],
     tables: [{
@@ -125,7 +126,7 @@ export const catalogueProducts: CatalogueProduct[] = [
     applications: ["Paint and waterproofing", "Plaster", "Concrete, RMC, RCC and slabs", "Industrial flooring", "PQC and PCC"],
     tables: [
       {
-        title: "Fibre length and typical application",
+        title: "Size and Typical Applications",
         columns: ["Fibre length", "Typical application"],
         rows: [
           ["1 mm", "Glass powder for paint and waterproofing"],
@@ -136,7 +137,7 @@ export const catalogueProducts: CatalogueProduct[] = [
         ],
       },
       {
-        title: "Supplied dosage examples",
+        title: "Typical Dosage Guide",
         columns: ["Fibre length", "Dosage example"],
         rows: [
           ["6 mm", "100 g per 50 kg cement bag"],
@@ -160,33 +161,27 @@ export const catalogueProducts: CatalogueProduct[] = [
       "Test results are from the supplied test material; performance depends on mix design, dosage and test conditions.",
     ],
     calculatorId: "fiber",
-    productSheet: {
-      image: "/images/products/product-sheets/concrete-reinforcement-fibre.jpg",
-      alt: "Everspan concrete reinforcement fibre product information and dosage examples",
-      width: 1024,
-      height: 1536,
-    },
   },
   {
     slug: "ready-plaster",
     name: "Ready Plaster",
     eyebrow: "CEMENT-BASED WALL PLASTER",
     subtitle: "Polymer-modified ready-mix plaster for efficient wall finishing.",
-    description: "The supplied product sheet describes KI's Ready Plaster as a polymer-modified, ready-mix cement-based wall plaster for efficient and consistent plastering. It lists high bond strength, crack resistance and easy application.",
+    description: "KI's Ready Plaster is a polymer-modified, ready-mix cement-based wall plaster for efficient and consistent plastering, with high bond strength, crack resistance and easy application.",
     image: productPortfolioImages["ready-plaster"],
     imageAlt: "Ready Plaster product for construction use",
     highlights: ["High bond strength", "Crack resistant", "Water resistant", "Easy application", "2 days curing"],
     benefits: [
-      { title: "Ready-mix plaster", description: "The supplied sheet describes a polymer-modified, ready-mix cement-based wall plaster." },
+      { title: "Ready-mix plaster", description: "A polymer-modified, ready-mix cement-based wall plaster." },
       { title: "Bond and crack resistance", description: "High bond strength and crack resistance are listed product attributes." },
-      { title: "Water resistant", description: "The supplied sheet lists water resistance as a product attribute." },
-      { title: "Easy application", description: "The sheet describes the product as easy to apply and consistent to use." },
-      { title: "Two-day curing", description: "The sheet states that further finishing is possible in two days; confirm site conditions and instructions with Everspan." },
+      { title: "Water resistant", description: "Designed for water-resistant wall finishing." },
+      { title: "Easy application", description: "Easy to apply and consistent to use." },
+      { title: "Two-day curing", description: "Further finishing may be possible in two days; confirm site conditions and instructions with Everspan." },
     ],
     applications: ["Interior wall plastering", "Exterior wall plastering", "Residential buildings", "Commercial buildings", "Masonry and concrete walls"],
     tables: [
       {
-        title: "Technical information from the supplied sheet",
+        title: "Technical information",
         columns: ["Property", "Result"],
         rows: [
           ["Appearance", "Ready-mix powder"],
@@ -200,14 +195,14 @@ export const catalogueProducts: CatalogueProduct[] = [
         ],
       },
       {
-        title: "Coverage listed in the supplied sheet",
+        title: "Coverage",
         columns: ["Pack and thickness", "Coverage"],
         rows: [["40 kg bag at 10–12 mm", "15–20 sq. ft."]],
       },
     ],
     notes: [
       "Coverage may vary with surface condition. Shelf life is listed as 12 months from manufacture for unopened product; store cool and dry, away from moisture.",
-      "Technical figures are transcribed from the supplied product sheet. Confirm current specifications, preparation and application guidance with Everspan before use.",
+      "Confirm current specifications, preparation and application guidance with Everspan before use.",
     ],
   },
   {
@@ -215,19 +210,19 @@ export const catalogueProducts: CatalogueProduct[] = [
     name: "Block Joint Mortar",
     eyebrow: "THIN-BED BLOCK JOINTING MORTAR",
     subtitle: "KI's Continental thin-bed mortar for block masonry.",
-    description: "The supplied product sheet describes KI's Continental Block Joint Mortar as a factory-formulated thin-bed mortar for AAC, CLC, concrete blocks and fly-ash bricks, providing strong bonding for block masonry.",
+    description: "KI's Continental Block Joint Mortar is a factory-formulated thin-bed mortar for AAC, CLC, concrete blocks and fly-ash bricks, providing strong bonding for block masonry.",
     image: productPortfolioImages["block-joint"],
     imageAlt: "Block Joint Mortar product for masonry",
     highlights: ["High bond strength", "Thin-bed application", "Crack resistant", "Saves time and labour"],
     benefits: [
-      { title: "Thin-bed mortar", description: "The supplied sheet describes 3–5 mm thin joints for block masonry." },
+      { title: "Thin-bed mortar", description: "Suitable for thin 3–5 mm joints in block masonry." },
       { title: "Strong bonding", description: "High bond strength is listed as a product attribute." },
-      { title: "Workability", description: "Excellent workability and time and labour savings are listed in the supplied sheet." },
+      { title: "Workability", description: "Excellent workability helps save time and labour." },
       { title: "Crack resistance", description: "Crack resistance is listed as a product attribute." },
     ],
     applications: ["AAC block masonry", "CLC block construction", "Fly-ash block masonry", "Concrete block construction", "Interior and exterior block walls"],
     tables: [{
-      title: "Technical information from the supplied sheet",
+      title: "Technical information",
       columns: ["Property", "Result"],
       rows: [
         ["Appearance", "Thin-bed jointing mortar"],
@@ -239,7 +234,7 @@ export const catalogueProducts: CatalogueProduct[] = [
       ],
     }],
     notes: [
-      "The supplied sheet also lists 10–12 mm as a recommended application thickness, which differs from its 3–5 mm thin-joint description. Confirm the application thickness with Everspan before use.",
+      "A 10–12 mm application thickness is also listed, which differs from the 3–5 mm thin-joint description. Confirm the application thickness with Everspan before use.",
       "Shelf life is listed as 24 months. Store in a cool, dry place, protected from moisture, and keep sealed until use. Confirm current specifications and application guidance with Everspan.",
     ],
   },
@@ -396,47 +391,41 @@ export const catalogueProducts: CatalogueProduct[] = [
     name: "FRP Cable Tray",
     eyebrow: "CABLE MANAGEMENT",
     subtitle: "Lightweight, durable cable trays for cable-routing projects.",
-    description: "The supplied Everspan product sheet shows perforated and ladder FRP/GRP cable trays, with accessory options for common routing layouts.",
+    description: "Everspan offers perforated and ladder FRP/GRP cable trays, with accessory options for common routing layouts.",
     image: productPortfolioImages["frp-cable-tray"],
     imageAlt: "FRP cable tray product",
     highlights: ["Corrosion resistant", "Lightweight", "Non-conductive", "Low maintenance"],
     benefits: [
-      { title: "Perforated trays", description: "The product sheet describes ventilation and cable support for general industrial and commercial use." },
-      { title: "Ladder trays", description: "The product sheet describes high strength and load-bearing capacity for heavy-duty applications." },
+      { title: "Perforated trays", description: "Ventilation and cable support for general industrial and commercial use." },
+      { title: "Ladder trays", description: "High strength and load-bearing capacity for heavy-duty applications." },
       { title: "FRP/GRP construction", description: "Listed product attributes include corrosion resistance, light weight and non-conductivity." },
-      { title: "Tray accessories", description: "The sheet shows bends, tees, crosses, coupler plates and reducers for routing layouts." },
+      { title: "Tray accessories", description: "Bends, tees, crosses, coupler plates and reducers for routing layouts." },
     ],
     applications: ["Industrial platforms", "Process plants", "Marine and offshore", "Water treatment plants", "Commercial buildings", "Cable routing and utility areas"],
     tables: [{
       title: "Tray styles and accessories",
-      columns: ["Configuration", "Product-sheet details"],
+      columns: ["Configuration", "Details"],
       rows: [
         ["Perforated tray", "Ventilation and cable support; shown for general industrial and commercial use."],
-        ["Ladder tray", "Shown for heavy-duty applications; the sheet notes high strength and load-bearing capacity."],
+        ["Ladder tray", "Shown for heavy-duty applications with high strength and load-bearing capacity."],
         ["Perforated tray accessories", "90° and 45° horizontal bends; inside and outside vertical bends; coupler plates; tee and cross bends."],
         ["Ladder tray accessories", "Straight sections; inside and outside vertical radius bends; horizontal tees, bends and radius crosses; straight and left/right reducers."],
       ],
     }],
     notes: ["Confirm dimensions, load ratings, supports, fixings and installation requirements with Everspan for the intended project."],
-    productSheet: {
-      image: "/images/products/product-sheets/frp-cable-trays.jpg",
-      alt: "Everspan FRP and GRP cable tray information with accessory configurations and applications",
-      width: 1254,
-      height: 1254,
-    },
   },
   {
     slug: "frp-moulded-grating",
     name: "FRP Moulded Grating",
     eyebrow: "GRATING AND ACCESS SYSTEMS",
     subtitle: "Moulded and pultruded grating options for access and utility projects.",
-    description: "The supplied Everspan product sheet presents FRP/GRP moulded and pultruded grating, with panel-size and colour options for project enquiries.",
+    description: "Everspan offers FRP/GRP moulded and pultruded grating, with panel-size and colour options for project enquiries.",
     image: productPortfolioImages["frp-moulded-grating"],
     imageAlt: "FRP moulded grating product",
     highlights: ["Moulded and pultruded options", "Two standard panel sizes", "Multiple colour options", "Project loads to confirm"],
     benefits: [
-      { title: "Moulded grating", description: "The sheet describes fibreglass-and-resin grating as lightweight, durable and corrosion resistant, with a non-slip surface." },
-      { title: "Pultruded grating", description: "The sheet describes high-strength, durable grating with load-bearing capacity for heavy-duty access uses." },
+      { title: "Moulded grating", description: "Lightweight, durable and corrosion-resistant fibreglass-and-resin grating with a non-slip surface." },
+      { title: "Pultruded grating", description: "High-strength, durable grating with load-bearing capacity for heavy-duty access uses." },
       { title: "Non-conductive", description: "Listed as an attribute of the moulded grating." },
       { title: "Fire retardant", description: "Listed as an attribute of the pultruded grating." },
       { title: "Low maintenance", description: "Listed as an attribute of the pultruded grating." },
@@ -454,7 +443,7 @@ export const catalogueProducts: CatalogueProduct[] = [
       },
       {
         title: "Grating types",
-        columns: ["Type", "Product-sheet details"],
+        columns: ["Type", "Details"],
         rows: [
           ["Moulded", "Fibreglass-and-resin grating; lightweight, corrosion resistant and shown with a non-slip surface."],
           ["Pultruded", "High-strength and durable grating shown for heavy-duty platforms, walkways and stair treads."],
@@ -462,12 +451,6 @@ export const catalogueProducts: CatalogueProduct[] = [
       },
     ],
     notes: ["Confirm the panel type, load data, support spacing, fire documentation, fixing details and project suitability with Everspan."],
-    productSheet: {
-      image: "/images/products/product-sheets/frp-moulded-grating.jpg",
-      alt: "Everspan FRP and GRP moulded and pultruded grating product information",
-      width: 1733,
-      height: 2600,
-    },
   },
   {
     slug: "frp-handrails",
