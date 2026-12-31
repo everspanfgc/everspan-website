@@ -72,7 +72,6 @@ export const catalogueProducts: CatalogueProduct[] = [
         ["Custom shapes", "As per drawing"],
       ],
     }],
-    notes: ["Available shapes start from 6 mm."],
   },
   {
     slug: "gfrp-profile",

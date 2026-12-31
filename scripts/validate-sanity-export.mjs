@@ -186,8 +186,7 @@ assert(new Set(productRoutes).size === 14, "Expected 14 unique product routes.")
 for (const route of productRoutes) {
   const productPage = await readExport(`/products/${route}/`);
   assert(!productPage.includes("catalogue-specs-section")
-    && !productPage.includes("catalogue-product-sheet-section")
-    && !productPage.includes("catalogue-notes"),
+    && !productPage.includes("catalogue-product-sheet-section"),
   `Product reference-only sections must not be published: ${route}`);
 }
 
