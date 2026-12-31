@@ -171,7 +171,7 @@ function createRebarComparisonPdf(result: RebarFlooringResult) {
   }
   pdf.setFontSize(8);
   pdf.text(
-    "GFRP tensile loads marked illustrative use a 500 MPa placeholder; they are not verified product specifications. Sanity values override.",
+    "Values marked illustrative are temporary placeholders, not approved product specifications.",
     14,
     180,
     { maxWidth: pageWidth - 28 },
@@ -232,10 +232,6 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
     setResult(outcome.result);
     setPdfGateOpen(false);
   };
-
-  const hasIllustrativeTensileLoad = Boolean(
-    result?.gfrp.tensileLoadIsIllustrative || result?.gfrpLowerDiameter?.tensileLoadIsIllustrative,
-  );
 
   const downloadPdf = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -422,11 +418,6 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
 
               <div className="flooring-table-section">
                 <h3>Detailed Comparison</h3>
-                {hasIllustrativeTensileLoad ? (
-                  <p className="calculator-global-disclaimer">
-                    GFRP tensile loads marked illustrative use a provisional 500 MPa assumption only when that diameter is blank in Sanity. This is not a verified product specification or engineering advice; client-approved Sanity values take precedence.
-                  </p>
-                ) : null}
                 <div className="flooring-table-scroll" role="region" aria-label="Detailed material comparison" tabIndex={0}>
                   <table className="flooring-comparison-table">
                     <thead>
@@ -439,7 +430,7 @@ function RebarFlooringCalculator({ settings }: { settings?: RebarCalculatorSetti
                     </thead>
                     <tbody>
                       <tr><th scope="row">Rebar diameter</th><td>{result.tmt.diameterMm} mm</td><td>{result.gfrp.diameterMm} mm</td><td>{result.gfrpLowerDiameter ? `${result.gfrpLowerDiameter.diameterMm} mm` : "Not available"}</td></tr>
-                      <tr><th scope="row">Tensile load capacity</th><td>{formatTensileLoad(result.tmt.tensileLoadKN)}</td><td>{formatTensileLoad(result.gfrp.tensileLoadKN, result.gfrp.tensileLoadIsIllustrative)}</td><td>{result.gfrpLowerDiameter ? formatTensileLoad(result.gfrpLowerDiameter.tensileLoadKN, result.gfrpLowerDiameter.tensileLoadIsIllustrative) : "Not available"}</td></tr>
+                      <tr><th scope="row">Tensile load capacity</th><td>{formatTensileLoad(result.tmt.tensileLoadKN, result.tmt.tensileLoadIsIllustrative)}</td><td>{formatTensileLoad(result.gfrp.tensileLoadKN, result.gfrp.tensileLoadIsIllustrative)}</td><td>{result.gfrpLowerDiameter ? formatTensileLoad(result.gfrpLowerDiameter.tensileLoadKN, result.gfrpLowerDiameter.tensileLoadIsIllustrative) : "Not available"}</td></tr>
                       <tr><th scope="row">Weight per metre</th><td>{formatWeightPerMetre(result.tmt.weightPerMetreKg)} kg</td><td>{formatWeightPerMetre(result.gfrp.weightPerMetreKg)} kg</td><td>{result.gfrpLowerDiameter ? `${formatWeightPerMetre(result.gfrpLowerDiameter.weightPerMetreKg)} kg` : "Not available"}</td></tr>
                       <tr><th scope="row">Length required</th><td>{formatQuantity(result.runningMetres)} m</td><td>{formatQuantity(result.runningMetres)} m</td><td>{result.gfrpLowerDiameter ? `${formatQuantity(result.runningMetres)} m` : "Not available"}</td></tr>
                       <tr><th scope="row">Cost per metre</th><td>{formatINR(result.tmt.costPerMetre, 2)}</td><td>{formatINR(result.gfrp.costPerMetre, 2)}</td><td>{result.gfrpLowerDiameter ? formatINR(result.gfrpLowerDiameter.costPerMetre, 2) : "Not available"}</td></tr>

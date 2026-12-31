@@ -84,9 +84,9 @@ export type FiberCalculatorInput =
 const isPositiveFinite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
 
-const ILLUSTRATIVE_GFRP_TENSILE_STRESS_MPA = 500;
+const ILLUSTRATIVE_TENSILE_STRESS_MPA = 500;
 
-function getGfrpTensileLoad(diameterMm: number, configuredLoad?: number | null) {
+function getTensileLoad(diameterMm: number, configuredLoad?: number | null) {
   if (configuredLoad !== undefined && configuredLoad !== null) {
     return {
       tensileLoadKN: isPositiveFinite(configuredLoad) ? configuredLoad : undefined,
@@ -98,7 +98,7 @@ function getGfrpTensileLoad(diameterMm: number, configuredLoad?: number | null) 
   }
   const crossSectionAreaMm2 = Math.PI * diameterMm ** 2 / 4;
   return {
-    tensileLoadKN: crossSectionAreaMm2 * ILLUSTRATIVE_GFRP_TENSILE_STRESS_MPA / 1000,
+    tensileLoadKN: crossSectionAreaMm2 * ILLUSTRATIVE_TENSILE_STRESS_MPA / 1000,
     isIllustrative: true,
   };
 }
@@ -271,15 +271,20 @@ export function calculateRebarFlooringEstimate(
     settings.gfrpPriceIncludesGst,
     settings.gstPercentage,
   );
+  const tmtTensileLoad = getTensileLoad(
+    selectedDiameter.diameterMm,
+    selectedDiameter.tmtTensileLoadKN,
+  );
   const tmt = makeMaterialEstimate(
     quantity.runningMetres,
     floorAreaSqFt,
     selectedDiameter.diameterMm,
     selectedDiameter.tmtWeightKgPerMetre,
     tmtCostPerMetre,
-    selectedDiameter.tmtTensileLoadKN,
+    tmtTensileLoad.tensileLoadKN,
+    tmtTensileLoad.isIllustrative,
   );
-  const gfrpTensileLoad = getGfrpTensileLoad(
+  const gfrpTensileLoad = getTensileLoad(
     selectedDiameter.diameterMm,
     selectedDiameter.tensileLoadKN,
   );
@@ -302,7 +307,7 @@ export function calculateRebarFlooringEstimate(
     return { success: false, error: "Weights and prices are incomplete for the lower-diameter GFRP option. Update them in Sanity." };
   }
   const lowerGfrpTensileLoad = lowerDiameter
-    ? getGfrpTensileLoad(lowerDiameter.diameterMm, lowerDiameter.tensileLoadKN)
+    ? getTensileLoad(lowerDiameter.diameterMm, lowerDiameter.tensileLoadKN)
     : undefined;
   const gfrpLowerDiameter = lowerDiameter
     ? makeMaterialEstimate(
