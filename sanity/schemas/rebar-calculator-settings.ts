@@ -132,7 +132,7 @@ export const rebarCalculatorSettings = defineType({
               name: "tensileLoadKN",
               title: "GFRP tensile load capacity per bar (kN)",
               type: "number",
-              description: "Leave blank until an approved value is available. This calculator is not engineering advice.",
+              description: "Client-approved values take precedence. If blank, the website uses an illustrative placeholder based on 500 MPa; this is not a verified product specification or engineering advice. Replace it with approved data.",
               validation: (Rule) => Rule.min(0.0001),
             }),
           ],

@@ -33,6 +33,7 @@ export type FlooringMaterialEstimate = {
   diameterMm: number;
   weightPerMetreKg: number;
   tensileLoadKN?: number;
+  tensileLoadIsIllustrative?: boolean;
   costPerMetre: number;
   totalCost: number;
   costPerSquareFoot: number;
@@ -82,6 +83,25 @@ export type FiberCalculatorInput =
 
 const isPositiveFinite = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value) && value > 0;
+
+const ILLUSTRATIVE_GFRP_TENSILE_STRESS_MPA = 500;
+
+function getGfrpTensileLoad(diameterMm: number, configuredLoad?: number | null) {
+  if (configuredLoad !== undefined && configuredLoad !== null) {
+    return {
+      tensileLoadKN: isPositiveFinite(configuredLoad) ? configuredLoad : undefined,
+      isIllustrative: false,
+    };
+  }
+  if (!isPositiveFinite(diameterMm)) {
+    return { tensileLoadKN: undefined, isIllustrative: false };
+  }
+  const crossSectionAreaMm2 = Math.PI * diameterMm ** 2 / 4;
+  return {
+    tensileLoadKN: crossSectionAreaMm2 * ILLUSTRATIVE_GFRP_TENSILE_STRESS_MPA / 1000,
+    isIllustrative: true,
+  };
+}
 
 function getCostIncludingGst(cost: number, includesGst: boolean, gstPercentage: number) {
   return includesGst ? cost : cost * (1 + gstPercentage / 100);
@@ -133,11 +153,13 @@ function makeMaterialEstimate(
   weightPerMetreKg: number,
   costPerMetre: number,
   tensileLoadKN?: number | null,
+  tensileLoadIsIllustrative = false,
 ): FlooringMaterialEstimate {
   return {
     diameterMm,
     weightPerMetreKg,
     tensileLoadKN: isPositiveFinite(tensileLoadKN) ? tensileLoadKN : undefined,
+    ...(tensileLoadIsIllustrative ? { tensileLoadIsIllustrative: true } : {}),
     costPerMetre,
     totalCost: runningMetres * costPerMetre,
     costPerSquareFoot: runningMetres * costPerMetre / floorAreaSqFt,
@@ -257,13 +279,18 @@ export function calculateRebarFlooringEstimate(
     tmtCostPerMetre,
     selectedDiameter.tmtTensileLoadKN,
   );
+  const gfrpTensileLoad = getGfrpTensileLoad(
+    selectedDiameter.diameterMm,
+    selectedDiameter.tensileLoadKN,
+  );
   const gfrp = makeMaterialEstimate(
     quantity.runningMetres,
     floorAreaSqFt,
     selectedDiameter.diameterMm,
     selectedDiameter.gfrpWeightKgPerMetre,
     gfrpCostPerMetre,
-    selectedDiameter.tensileLoadKN,
+    gfrpTensileLoad.tensileLoadKN,
+    gfrpTensileLoad.isIllustrative,
   );
   const lowerDiameter = diameterIndex > 0 ? diameters[diameterIndex - 1] : undefined;
   if (
@@ -274,6 +301,9 @@ export function calculateRebarFlooringEstimate(
   ) {
     return { success: false, error: "Weights and prices are incomplete for the lower-diameter GFRP option. Update them in Sanity." };
   }
+  const lowerGfrpTensileLoad = lowerDiameter
+    ? getGfrpTensileLoad(lowerDiameter.diameterMm, lowerDiameter.tensileLoadKN)
+    : undefined;
   const gfrpLowerDiameter = lowerDiameter
     ? makeMaterialEstimate(
       quantity.runningMetres,
@@ -285,7 +315,8 @@ export function calculateRebarFlooringEstimate(
         settings.gfrpPriceIncludesGst,
         settings.gstPercentage,
       ),
-      lowerDiameter.tensileLoadKN,
+      lowerGfrpTensileLoad?.tensileLoadKN,
+      lowerGfrpTensileLoad?.isIllustrative,
     )
     : undefined;
   const gfrpWithSavings = addSavingsAndCo2(gfrp, tmt, floorAreaSqFt, quantity.runningMetres, settings);

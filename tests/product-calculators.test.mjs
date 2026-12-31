@@ -66,6 +66,25 @@ test("area-only estimate matches the 10,000 sq.ft and 6-inch grid example", () =
   assert.equal(outcome.result.gfrp.savingsPerSquareFoot, outcome.result.gfrp.savingsAmount / 10000);
 });
 
+test("missing GFRP tensile loads use an illustrative placeholder and Sanity values override it", () => {
+  const illustrativeOutcome = calculateRebarFlooringEstimate({ ...areaInput, diameterMm: 10 }, settings);
+  assert.equal(illustrativeOutcome.success, true);
+  assert.ok(Math.abs(illustrativeOutcome.result.gfrp.tensileLoadKN - (Math.PI * 10 ** 2 / 4 * 500 / 1000)) < 1e-9);
+  assert.equal(illustrativeOutcome.result.gfrp.tensileLoadIsIllustrative, true);
+  assert.equal(illustrativeOutcome.result.gfrpLowerDiameter.tensileLoadKN, 45);
+  assert.equal(illustrativeOutcome.result.gfrpLowerDiameter.tensileLoadIsIllustrative, undefined);
+
+  const configuredOutcome = calculateRebarFlooringEstimate({ ...areaInput, diameterMm: 10 }, {
+    ...settings,
+    diameters: settings.diameters.map((diameter) => diameter.diameterMm === 10
+      ? { ...diameter, tensileLoadKN: 123 }
+      : diameter),
+  });
+  assert.equal(configuredOutcome.success, true);
+  assert.equal(configuredOutcome.result.gfrp.tensileLoadKN, 123);
+  assert.equal(configuredOutcome.result.gfrp.tensileLoadIsIllustrative, undefined);
+});
+
 test("length × breadth includes boundary rods and converts the dimensions consistently", () => {
   const outcome = calculateRebarFlooringEstimate({
     ...areaInput,
